@@ -6,3 +6,7 @@ summary
 # zfcht.cellcounter.datapkg.v9001 (development version)
 
 * Ensure Roxygen loaded
+
+# zfcht.cellcounter.datapkg.v9002 (development version)
+
+* Loaded in embeddings + imagewise, cellwise gen ds comparision

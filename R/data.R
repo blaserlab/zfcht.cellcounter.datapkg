@@ -139,3 +139,95 @@
 #'   \item{unmatched_cell_ids}{Legacy/summary placeholder column (character).}
 #' }
 "chem_screen_annot_agmt"
+
+
+#' Image-level ground truth label + image metrics from `a02_dataset_metrics_calc.py`
+#'
+#' One row per image patch processed by the benchmark comparison dataloader at `a01_install_comp_ds.py`.
+#' These metrics summarize robust intensity distribution, foreground/background separation,
+#' gradient-based background texture, ROI detectability prevalence, and foreground
+#' occupancy.
+#'
+#' @format A data frame with one row per image and 37 variables:
+#' \describe{
+#'   \item{dataset_id}{Character. Dataset source name provided by the loader.}
+#'   \item{image_id}{Integer-like identifier within `dataset_id`.}
+#'   \item{n_rois}{Integer. Number of labeled ROIs (`labels > 0`) in the image.}
+#'   \item{img_p01, img_p05, img_p25, img_p50, img_p75, img_p95, img_p99}{Numeric. Quantiles of baseline-corrected image intensity.}
+#'   \item{bg_p01, bg_p05, bg_p25, bg_p50, bg_p75, bg_p95, bg_p99}{Numeric. Quantiles of baseline-corrected background pixels (`labels == 0`).}
+#'   \item{roi_p01, roi_p05, roi_p25, roi_p50, roi_p75, roi_p95, roi_p99}{Numeric. Quantiles of baseline-corrected foreground pixels (`labels > 0`).}
+#'   \item{img_dynamic_range}{Numeric. `img_p99 - img_p01`.}
+#'   \item{bg_grad_median}{Numeric. Median Sobel gradient magnitude in background pixels.}
+#'   \item{bg_grad_mad}{Numeric. Robust MAD of Sobel gradient magnitude in background pixels.}
+#'   \item{roi_pos_frac_z3}{Numeric in [0, 1]. Fraction of ROIs with `roi_vs_bg_z > 3`.}
+#'   \item{bg_px}{Integer. Count of background pixels.}
+#'   \item{fg_px}{Integer. Count of foreground pixels.}
+#'   \item{bg_frac}{Numeric. `bg_px / (bg_px + fg_px)`.}
+#'   \item{fg_frac}{Numeric. `fg_px / (bg_px + fg_px)`.}
+#'   \item{bg_to_fg}{Numeric. `bg_px / fg_px` (with epsilon stabilization).}
+#' }
+#' @source `python/experiments/benchmark_comp/a02_dataset_metrics_calc.py`
+"gen_comp_gt_imagewise_df"
+
+#' ROI-level detectability metrics from `a02_dataset_metrics_calc.py`
+#' Image patch were from benchmark comparison dataloader at `a01_install_comp_ds.py`.
+
+#' One row per labeled ROI (`labels > 0`) with geometry, local neighborhood,
+#' intensity contrast, and gradient-based edge detectability metrics.
+#' Current comparision focuses on 23 datsaets and
+#'
+#' @format A data frame with one row per ROI and 22 variables:
+#' \describe{
+#'   \item{dataset_id}{Character. Dataset source name provided by the loader.}
+#'   \item{image_id}{Integer-like identifier within `dataset_id`.}
+#'   \item{roi_id}{Integer ROI label value in the source mask.}
+#'   \item{area_px}{Integer. ROI area in pixels.}
+#'   \item{equiv_diam_px}{Numeric. Equivalent circular diameter from `area_px`.}
+#'   \item{centroid_x, centroid_y}{Numeric. ROI centroid coordinates in pixels.}
+#'   \item{r_band}{Integer. Size-scaled boundary band radius used for ROI-local operations.}
+#'   \item{r_outer}{Integer. Size-scaled outer-ring radius used for local background sampling.}
+#'   \item{nn1_dist_px}{Numeric. Distance to nearest other ROI centroid.}
+#'   \item{nn5_dist_px}{Numeric. Distance to the 5th nearest other ROI centroid (if available).}
+#'   \item{roi_med}{Numeric. Median baseline-corrected intensity inside ROI.}
+#'   \item{outer_med}{Numeric. Median baseline-corrected intensity in local outer ring.}
+#'   \item{outer_mad}{Numeric. Robust MAD of baseline-corrected intensity in local outer ring.}
+#'   \item{roi_vs_bg_z}{Numeric. Robust contrast Z-score: `(roi_med - outer_med) / (outer_mad + eps)`.}
+#'   \item{edge_g}{Numeric. Median Sobel gradient magnitude at ROI boundary pixels.}
+#'   \item{bg_g}{Numeric. Median Sobel gradient magnitude in local outer ring.}
+#'   \item{bg_g_mad}{Numeric. Robust MAD of Sobel gradient magnitude in local outer ring.}
+#'   \item{S_edge}{Numeric. Edge-to-background gradient ratio: `edge_g / (bg_g + eps)`.}
+#'   \item{S_gsnr}{Numeric. Gradient SNR-like score: `edge_g / (bg_g_mad + eps)`.}
+#'   \item{S_dI}{Numeric. Smoothed mean intensity contrast Z-score across ROI vs. local outer ring.}
+#' }
+#' @source `python/experiments/benchmark_comp/a02_dataset_metrics_calc.py`
+"gen_comp_gt_cellwise_df"
+
+
+#' CLIP image embeddings from `a03_clip_embed_comp.py`
+#' Image processed by the benchmark comparison dataloader at `a01_install_comp_ds.py`.
+#' One row per sampled image patch encoded by CLIP (`model.encode_image`) after
+#' L2 normalization. The table includes source identifiers plus embedding
+#' dimensions (`e0 ... eD-1`; `D = 512` for the default ViT-B/32 model).
+#'
+#' @format A data frame with one row per sampled image and at least these variables:
+#' \describe{
+#'   \item{key}{Character. Dataset source name from the benchmark loader.}
+#'   \item{path}{Character. Unique sample id formatted as `dataset::sample_XXXXXXXX`.}
+#'   \item{e0, e1, ..., e(D-1)}{Numeric. L2-normalized CLIP embedding coordinates.}
+#' }
+#' @source `python/experiments/benchmark_comp/a03_clip_embed_comp.py`
+"embed_raw"
+
+#' Pairwise cosine similarity matrix from `a03_clip_embed_comp.py`
+#' Image processed by the benchmark comparison dataloader at `a01_install_comp_ds.py`.
+#' Square matrix exported as a CSV where rows/columns are sample `path`
+#' identifiers and cell values are cosine similarities computed from normalized
+#' CLIP embeddings (`S = X %*% t(X)`). Value of 1 = Most similar images
+#'
+#' @format A matrix-like data frame with:
+#' \describe{
+#'   \item{row names / first column}{Sample `path` ids from `embeddings`.}
+#'   \item{one column per sample path}{Numeric cosine similarity to each sample.}
+#' }
+#' @source `python/experiments/benchmark_comp/a03_clip_embed_comp.py`
+"embed_cos_max"
