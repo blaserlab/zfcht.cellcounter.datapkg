@@ -16,6 +16,11 @@ summary
 
 * brad rebuild to debug loading errors
 
-# zfcht.cellcounter.datapkg.v9004 (development version)
+# zfcht.cellcounter.datapkg.v9005 (development version)
 
 * changed lazydata: false
+
+# zfcht.cellcounter.datapkg.v9006 (development version)
+
+* added stray rda files to pacakge
+* gen_ds_pal and rownames_g... are just character vectors and should be incorporated into the code probably

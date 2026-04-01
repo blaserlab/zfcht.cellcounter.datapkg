@@ -231,3 +231,22 @@
 #' }
 #' @source `python/experiments/benchmark_comp/a03_clip_embed_comp.py`
 "embed_cos_max"
+
+#' @title DATASET_TITLE
+"gen_ds_pal"
+
+#' @title DATASET_TITLE
+"rownames_gen_ds_heatmap"
+
+#' @title DATASET_TITLE
+#' @description DATASET_DESCRIPTION
+#' @format A data frame with 13 rows and 5 variables:
+#' \describe{
+#'   \item{\code{dataset}}{character COLUMN_DESCRIPTION}
+#'   \item{\code{micro_sam}}{logical COLUMN_DESCRIPTION}
+#'   \item{\code{cellpose_sam}}{logical COLUMN_DESCRIPTION}
+#'   \item{\code{stardist}}{logical COLUMN_DESCRIPTION}
+#'   \item{\code{membership_code}}{character COLUMN_DESCRIPTION}
+#'}
+#' @details DETAILS
+"gen_ds_membership"
