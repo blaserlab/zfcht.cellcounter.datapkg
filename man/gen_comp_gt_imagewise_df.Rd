@@ -16,7 +16,7 @@ A data frame with one row per image and 37 variables:
 \item{img_dynamic_range}{Numeric. \code{img_p99 - img_p01}.}
 \item{bg_grad_median}{Numeric. Median Sobel gradient magnitude in background pixels.}
 \item{bg_grad_mad}{Numeric. Robust MAD of Sobel gradient magnitude in background pixels.}
-\item{roi_pos_frac_z3}{Numeric in \link{0, 1}. Fraction of ROIs with \code{roi_vs_bg_z > 3}.}
+\item{roi_pos_frac_z3}{Numeric in btwn 0, 1. Fraction of ROIs with \code{roi_vs_bg_z > 3}.}
 \item{bg_px}{Integer. Count of background pixels.}
 \item{fg_px}{Integer. Count of foreground pixels.}
 \item{bg_frac}{Numeric. \code{bg_px / (bg_px + fg_px)}.}

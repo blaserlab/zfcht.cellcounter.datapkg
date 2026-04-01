@@ -11,3 +11,7 @@ summary
 
 * Loaded in embeddings + imagewise, cellwise gen ds comparision
 
+
+# zfcht.cellcounter.datapkg.v9003 (development version)
+
+* brad rebuild to debug loading errors
