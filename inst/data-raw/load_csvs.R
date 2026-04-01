@@ -16,12 +16,18 @@ own_dbs_image_simplemetrics_df <- read_csv("~/network/X/Labs/Blaser/share/shared
 save(own_dbs_cell_simplemetrics_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_dbs_cell_simplemetrics_df.rda")
 save(own_dbs_image_simplemetrics_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_dbs_image_simplemetrics_df.rda")
 
-gen_comp_gt_imagewise_df <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/torchem_dataset_download/all_image_metrics_ms.csv")
-gen_comp_gt_cellwise_df <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/torchem_dataset_download/all_roi_metrics_ms.csv")
 save(gen_comp_gt_imagewise_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_comp_gt_imagewise_df.rda")
 save(gen_comp_gt_cellwise_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_comp_gt_cellwise_df.rda")
+save(embed_cos_max, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/embed_cos_max.rda")
+save(embed_raw, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/embed_raw.rda")
 
 embed_cos_max <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/prelim_paper_viz/benchmark_comp/embedding_cosine_matrix.csv")
 embed_raw <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/prelim_paper_viz/benchmark_comp/embeddings.csv")
-save(embed_cos_max, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/embed_cos_max.rda")
-save(embed_raw, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/embed_raw.rda")
+save(gen_comp_gt_imagewise_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_dbs_cell_simplemetrics_df.rda")
+save(gen_comp_gt_cellwise_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_dbs_image_simplemetrics_df.rda")
+
+## TEMP LOADING WHILE NO SERVER ACCESS DEL LATER
+# gen_comp_gt_imagewise_df <- read_csv("X:/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/torchem_dataset_download/all_image_metrics_ms.csv")
+# gen_comp_gt_cellwise_df <- read_csv("X:/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/torchem_dataset_download/all_roi_metrics_ms.csv")
+# embed_cos_max <- read_csv("X:/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/prelim_paper_viz/benchmark_comp/embedding_cosine_matrix.csv")
+# embed_raw <- read_csv("X:/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/prelim_paper_viz/benchmark_comp/embeddings.csv")

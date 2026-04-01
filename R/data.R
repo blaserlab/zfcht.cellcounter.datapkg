@@ -113,8 +113,7 @@
 #' `python/experiments/interhuman/run_annot_agreement.py`, which calls
 #' `zf_cht_cell_counter.eval.annotator_agreement.compute_annot_agreement_hungarian`.
 #' The output table contains one row per image plus a final `summary` row.
-#' Note that the summary row uses `count_sec_annotator` (legacy naming), while
-#' per-image rows use `count_second_annotator`.
+#'
 #'
 #' @source
 #' Internal zebrafish CHT microscopy Chem Screen dataset.
@@ -140,7 +139,10 @@
 #' }
 "chem_screen_annot_agmt"
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 53a19964c716d3539755503034270e49e7e0e60b
 #' Image-level ground truth label + image metrics from `a02_dataset_metrics_calc.py`
 #'
 #' One row per image patch processed by the benchmark comparison dataloader at `a01_install_comp_ds.py`.
@@ -159,7 +161,11 @@
 #'   \item{img_dynamic_range}{Numeric. `img_p99 - img_p01`.}
 #'   \item{bg_grad_median}{Numeric. Median Sobel gradient magnitude in background pixels.}
 #'   \item{bg_grad_mad}{Numeric. Robust MAD of Sobel gradient magnitude in background pixels.}
+<<<<<<< HEAD
 #'   \item{roi_pos_frac_z3}{Numeric in btwn 0, 1. Fraction of ROIs with `roi_vs_bg_z > 3`.}
+=======
+#'   \item{roi_pos_frac_z3}{Numeric in [0, 1]. Fraction of ROIs with `roi_vs_bg_z > 3`.}
+>>>>>>> 53a19964c716d3539755503034270e49e7e0e60b
 #'   \item{bg_px}{Integer. Count of background pixels.}
 #'   \item{fg_px}{Integer. Count of foreground pixels.}
 #'   \item{bg_frac}{Numeric. `bg_px / (bg_px + fg_px)`.}
