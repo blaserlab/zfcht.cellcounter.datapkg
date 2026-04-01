@@ -15,3 +15,7 @@ summary
 # zfcht.cellcounter.datapkg.v9003 (development version)
 
 * brad rebuild to debug loading errors
+
+# zfcht.cellcounter.datapkg.v9004 (development version)
+
+* changed lazydata: false
