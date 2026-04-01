@@ -162,10 +162,14 @@
 #'   \item{bg_grad_median}{Numeric. Median Sobel gradient magnitude in background pixels.}
 #'   \item{bg_grad_mad}{Numeric. Robust MAD of Sobel gradient magnitude in background pixels.}
 <<<<<<< HEAD
+<<<<<<< HEAD
 #'   \item{roi_pos_frac_z3}{Numeric in btwn 0, 1. Fraction of ROIs with `roi_vs_bg_z > 3`.}
 =======
 #'   \item{roi_pos_frac_z3}{Numeric in [0, 1]. Fraction of ROIs with `roi_vs_bg_z > 3`.}
 >>>>>>> 53a19964c716d3539755503034270e49e7e0e60b
+=======
+#'   \item{roi_pos_frac_z3}{Numeric in btwn 0, 1. Fraction of ROIs with `roi_vs_bg_z > 3`.}
+>>>>>>> 8410216f4d7de5efa21086eaa2969569509feba6
 #'   \item{bg_px}{Integer. Count of background pixels.}
 #'   \item{fg_px}{Integer. Count of foreground pixels.}
 #'   \item{bg_frac}{Numeric. `bg_px / (bg_px + fg_px)`.}
@@ -237,3 +241,22 @@
 #' }
 #' @source `python/experiments/benchmark_comp/a03_clip_embed_comp.py`
 "embed_cos_max"
+
+#' @title DATASET_TITLE
+"gen_ds_pal"
+
+#' @title DATASET_TITLE
+"rownames_gen_ds_heatmap"
+
+#' @title DATASET_TITLE
+#' @description DATASET_DESCRIPTION
+#' @format A data frame with 13 rows and 5 variables:
+#' \describe{
+#'   \item{\code{dataset}}{character COLUMN_DESCRIPTION}
+#'   \item{\code{micro_sam}}{logical COLUMN_DESCRIPTION}
+#'   \item{\code{cellpose_sam}}{logical COLUMN_DESCRIPTION}
+#'   \item{\code{stardist}}{logical COLUMN_DESCRIPTION}
+#'   \item{\code{membership_code}}{character COLUMN_DESCRIPTION}
+#'}
+#' @details DETAILS
+"gen_ds_membership"

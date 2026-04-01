@@ -11,3 +11,16 @@ summary
 
 * Loaded in embeddings + imagewise, cellwise gen ds comparision
 
+
+# zfcht.cellcounter.datapkg.v9003 (development version)
+
+* brad rebuild to debug loading errors
+
+# zfcht.cellcounter.datapkg.v9005 (development version)
+
+* changed lazydata: false
+
+# zfcht.cellcounter.datapkg.v9006 (development version)
+
+* added stray rda files to pacakge
+* gen_ds_pal and rownames_g... are just character vectors and should be incorporated into the code probably
