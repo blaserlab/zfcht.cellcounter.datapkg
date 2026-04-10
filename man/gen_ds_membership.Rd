@@ -3,7 +3,7 @@
 \docType{data}
 \name{gen_ds_membership}
 \alias{gen_ds_membership}
-\title{DATASET_TITLE}
+\title{gen_ds_membership}
 \format{
 A data frame with 13 rows and 5 variables:
 \describe{

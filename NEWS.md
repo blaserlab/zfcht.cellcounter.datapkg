@@ -24,3 +24,8 @@ summary
 
 * added stray rda files to pacakge
 * gen_ds_pal and rownames_g... are just character vectors and should be incorporated into the code probably
+
+# zfcht.cellcounter.datapkg.v9007 (development version)
+
+* added f1 runs + cht final training data to package 
+
