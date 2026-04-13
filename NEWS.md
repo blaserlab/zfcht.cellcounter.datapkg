@@ -33,3 +33,6 @@ summary
 
 * added more f1 runs - esp cht-cropping runs 
 
+# zfcht.cellcounter.datapkg.v9009 (development version)
+
+* fixed paths to rt training metrics 

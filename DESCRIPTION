@@ -1,6 +1,6 @@
 Package: zfcht.cellcounter.datapkg
 Title: Processed Data for the Zebrafish CHT AI Imaging Project
-Version: 0.0.0.9008
+Version: 0.0.0.9009
 Authors@R: 
     person("Xavier", "Vesco", , "vesco.16@osu.edu", role = c("aut", "cre"))
     person("Bradley", "Blaser", , "blaser.4@osu.edu", role = c("aut", "cre"))
