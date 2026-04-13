@@ -29,3 +29,7 @@ summary
 
 * added f1 runs + cht final training data to package 
 
+# zfcht.cellcounter.datapkg.v9008 (development version)
+
+* added more f1 runs - esp cht-cropping runs 
+

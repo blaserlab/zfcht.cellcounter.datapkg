@@ -186,11 +186,37 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
   out
 }
 
-keyence_output_dir <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/own_lab_sweep/keyence"
+output_dir <- ("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/own_lab_sweep")
+keyence_output_dir <- file.path(output_dir, "keyence")
+chem_screen_dir <-  file.path(output_dir, "chem_screen")
 weighted_bce_output <- file.path(keyence_output_dir, "updated_hspc_aug_sweep_trainfxn")
 other_fxn_output <- file.path(keyence_output_dir, "updated_hspc_aug_sweep_other_train_fxn")
 own_fxn_output <- combine_hspc_output_tables(output_dir = weighted_bce_output)
 other_fxn_output <- combine_hspc_output_tables(output_dir = other_fxn_output)
+k_three_quarter_path <- file.path(keyence_output_dir, "three_quarter_hspc_aug_sweep_trainfxn")
+k_three_quarter_output <- combine_hspc_output_tables(output_dir = k_three_quarter_path)
+c_three_quarter_path <- file.path(chem_screen_dir, "three_quarter_hspc_aug_sweep_trainfxn")
+c_three_quarter_output <- combine_hspc_output_tables(output_dir = c_three_quarter_path)
+
+best_combo_three_quarter <- rbind(k_three_quarter_output$validation_df, c_three_quarter_output$validation_df) |>
+  filter(abs(threshold - 0.5) <= 1e-4) |>
+  mutate(
+    ap = ifelse(tp + fp > 0, tp / (tp + fp), 0),
+    recall = ifelse(tp + fn > 0, tp / (tp + fn), 0),
+    f1 = ifelse(
+      !is.na(ap) & !is.na(recall) & (ap + recall) > 0,
+      2 * ap * recall / (ap + recall),
+      0
+    )
+  )|>
+  group_by(best_json_path, loss_function, loss_cht_only, loss_weightmap_use, learning_rate, dataset_source) |>
+  summarise(per_img_f1 = mean(f1))
+
+view_metrics <- rbind(other_fxn_output$metrics_df, own_fxn_output$metrics_df) |>
+  group_by(best_json_path, loss_function, loss_cht_only, loss_weightmap_use, learning_rate) |>
+  ggplot(aes(x = epochs_list, y = test_dc, color = loss_function, linetype = interaction(loss_weightmap_use, loss_cht_only))) +
+  geom_line() +
+  facet_wrap(~dataset_source)
 
 library(tidyverse)
 comb_validation <- rbind(other_fxn_output$validation_df, own_fxn_output$validation_df) |>
@@ -206,4 +232,6 @@ comb_validation <- rbind(other_fxn_output$validation_df, own_fxn_output$validati
    )|>
     group_by(best_json_path, loss_function, loss_cht_only, loss_weightmap_use, learning_rate) |>
     summarise(per_img_f1 = mean(f1))
+
+
 
