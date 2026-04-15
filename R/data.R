@@ -796,10 +796,76 @@
 #'   \item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
 #'   \item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
 #' }
-#' @details
-#' Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
+#' @details Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
 #' @source the function to sweep many different training params
 #' \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
 #' for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
 "own_hspc_validation_all"
 
+#' Compare instance segmentation methods across image types
+#'
+#' Computes paired statistical tests, adjusted p-values, annotation-ready
+#' significance labels, and summary statistics for each image type.
+#'
+#' @param df A data frame containing at least `img_type`, `inst_type`,
+#'   `f1_img`, and any grouping columns needed for the paired tests.
+#'
+#' @return A named list with four tibbles:
+#' \describe{
+#'   \item{`paired_tests`}{
+#'     Tibble with one row per `img_type` and columns:
+#'     \itemize{
+#'       \item `img_type`: image domain.
+#'       \item `n`: number of paired observations.
+#'       \item `p_cc_vs_recop`: paired-test p-value for cc vs recop.
+#'       \item `p_cc_vs_fps`: paired-test p-value for cc vs fps.
+#'       \item `p_recop_vs_fps`: paired-test p-value for recop vs fps.
+#'     }
+#'   }
+#'   \item{`paired_tests_long`}{
+#'     Long-format tibble with one row per `img_type` × comparison.
+#'     Columns include:
+#'     \itemize{
+#'       \item `img_type`
+#'       \item `n`
+#'       \item `comparison`
+#'       \item `p`: raw p-value
+#'       \item `p_adj`: multiple-testing adjusted p-value
+#'     }
+#'   }
+#'   \item{`p_annot`}{
+#'     Annotation-ready tibble for significance brackets in plots.
+#'     Columns include:
+#'     \itemize{
+#'       \item `img_type`
+#'       \item `n`
+#'       \item `comparison`
+#'       \item `p`
+#'       \item `p_adj`
+#'       \item `group1`
+#'       \item `group2`
+#'       \item `label`: significance label such as `"ns"`, `"*"`, `"**"`, or `"***"`
+#'       \item `ymax`
+#'       \item `y.position`
+#'     }
+#'   }
+#'   \item{`sum_df`}{
+#'     Summary tibble with one row per `img_type` × `inst_type`.
+#'     Columns include:
+#'     \itemize{
+#'       \item `img_type`
+#'       \item `inst_type`
+#'       \item `n`
+#'       \item `mean_f1_img`
+#'       \item `se_f1`
+#'       \item `mean_cell_size`
+#'     }
+#'   }
+#' }
+#'
+#' @details
+#' Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
+#' @source the function to calculate differences and create flows
+#' \code{/cellpose_r_modeling/python/experiments/analysis/instance_seg_comparision.py}
+#' for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
+"inst_comparision_obj"

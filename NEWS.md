@@ -40,3 +40,7 @@ summary
 # zfcht.cellcounter.datapkg.v9010 (development version)
 
 * add first batch of own method hspc training data + fix cellpose combined ap metrics path 
+
+# zfcht.cellcounter.datapkg.v9011 (development version)
+
+* add inst seg

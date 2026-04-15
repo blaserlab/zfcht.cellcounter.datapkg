@@ -1,3 +1,5 @@
+library(tidyverse)
+
 make_inst_stats <- function(
     filepaths,
     img_types = NULL,
@@ -221,7 +223,7 @@ paths <- c(
 
 img_types <- c("keyence", "chem_screen", "uw")
 
-average_cell_area <- data(own_dbs_cell_simplemetrics_df) |>
+average_cell_area <- own_dbs_cell_simplemetrics_df |>
   group_by(img_type) |>
   summarise(mean_cell_size = round(mean(area, na.rm = TRUE)), .groups = "drop")
 
@@ -231,3 +233,4 @@ inst_comparision_obj <- build_inst_seg_analysis(
   threshold_keep = 0.5,
   average_cell_area = average_cell_area
 )
+save(inst_comparision_obj, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj.rda")
