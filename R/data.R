@@ -591,3 +591,215 @@
 #'
 "chosen_cht_model_val_data"
 
+#' @title Runtime and Training Summary Across Own Method HSPC Training Experiments
+#' @description
+#' Consolidated runtime for gpu measuring etc across many different own_methods hspc
+#'
+#' @format A data frame with 1601 rows and 72 variables:
+#' \describe{
+#'   \item{\code{source_group}}{character label for the run family or ingestion source (for example, grouped benchmark source).}
+#'   \item{\code{epoch}}{integer epoch index represented by the row for epoch-level records.}
+#'   \item{\code{epoch_span}}{integer number of logical epochs covered by a summarized epoch record.}
+#'   \item{\code{epoch_seconds}}{double elapsed wall-clock seconds for the epoch record.}
+#'   \item{\code{epoch_seconds_per_logical_epoch}}{double epoch runtime normalized by \code{epoch_span}.}
+#'   \item{\code{mean_step_seconds}}{double mean time per optimization step during the epoch.}
+#'   \item{\code{max_step_seconds}}{double maximum observed step time during the epoch.}
+#'   \item{\code{samples_seen}}{integer number of samples processed in the epoch summary.}
+#'   \item{\code{throughput_samples_per_sec}}{double estimated throughput in samples per second.}
+#'   \item{\code{cpu_ram_peak_gb}}{double peak CPU RAM usage in GB during the epoch tracker window.}
+#'   \item{\code{gpu_vram_peak_gb}}{double peak GPU VRAM usage in GB during the epoch tracker window.}
+#'   \item{\code{gpu_query_note}}{character note about GPU memory query availability or fallback behavior.}
+#'   \item{\code{epoch_metrics_csv_path}}{character path to the CSV file containing per-epoch runtime metrics.}
+#'   \item{\code{run_name}}{character unique run identifier/name.}
+#'   \item{\code{host}}{character machine or host where training was executed.}
+#'   \item{\code{gpu_type}}{character GPU model used for the run.}
+#'   \item{\code{batch_size}}{integer mini-batch size used in training.}
+#'   \item{\code{patch_size}}{character input patch or tile size configuration.}
+#'   \item{\code{upscale_factor}}{double image scaling factor applied before or during training.}
+#'   \item{\code{trainable_parameters}}{integer count of trainable model parameters.}
+#'   \item{\code{total_wall_clock_seconds}}{double total training runtime in seconds.}
+#'   \item{\code{epochs_ran}}{integer number of epochs actually executed.}
+#'   \item{\code{epoch_of_best}}{integer epoch at which best validation/test criterion was achieved.}
+#'   \item{\code{steps_to_best}}{integer cumulative optimization steps completed when best model was reached.}
+#'   \item{\code{seconds_to_best}}{double wall-clock seconds elapsed until the best epoch/model checkpoint.}
+#'   \item{\code{peak_cpu_ram_gb}}{double run-level peak CPU RAM usage in GB.}
+#'   \item{\code{peak_gpu_vram_gb}}{double run-level peak GPU VRAM usage in GB.}
+#'   \item{\code{preprocess_seconds}}{double preprocessing duration in seconds before training/evaluation.}
+#'   \item{\code{disk_burden_gb}}{double approximate on-disk footprint in GB attributable to run artifacts.}
+#'   \item{\code{stop_reason}}{character reason training ended (for example, completed epochs or early stopping).}
+#'   \item{\code{training_summary_json_path}}{character path to the run-level training summary JSON.}
+#'   \item{\code{date}}{character run date string recorded in metadata.}
+#'   \item{\code{time}}{character run time string recorded in metadata.}
+#'   \item{\code{mach_date_time}}{character machine-readable datetime stamp for the run.}
+#'   \item{\code{user}}{character user or account associated with the run.}
+#'   \item{\code{dataset_source}}{character upstream dataset source identifier.}
+#'   \item{\code{train_size}}{double size of the training set (often pre-augmentation image count).}
+#'   \item{\code{test_size}}{integer number of test/validation samples used for evaluation.}
+#'   \item{\code{mask_suffix}}{character mask filename suffix convention used for labels.}
+#'   \item{\code{train_dim}}{integer training dimensionality indicator (for example, 2 for 2D).}
+#'   \item{\code{aug_type}}{character augmentation recipe/type used to create training variants.}
+#'   \item{\code{rgb_to_grey}}{character/flag indicating whether RGB channels were converted to grayscale.}
+#'   \item{\code{train_aug_multiply}}{integer augmentation multiplier applied to each training image.}
+#'   \item{\code{learning_rate}}{double optimizer learning rate.}
+#'   \item{\code{epochs}}{integer configured maximum number of training epochs.}
+#'   \item{\code{epochs_completed}}{integer number of epochs completed before stopping.}
+#'   \item{\code{fract_cell_threshold}}{double minimum cell-area fraction threshold used in sample filtering/label handling.}
+#'   \item{\code{needs_interpol}}{logical whether interpolation was required for input/mask alignment.}
+#'   \item{\code{mask_type}}{character mask representation type used for supervision.}
+#'   \item{\code{weighted_BCEWithLogitsLoss}}{logical whether weighted BCE-with-logits loss was enabled.}
+#'   \item{\code{loss_function}}{character primary training loss function name.}
+#'   \item{\code{loss_cht_only}}{logical whether loss was restricted to CHT-only regions/classes.}
+#'   \item{\code{loss_weightmap_use}}{logical whether pixel-wise weight maps were used in loss computation.}
+#'   \item{\code{optimizer}}{character optimizer algorithm (for example, AdamW/SGD).}
+#'   \item{\code{number_non_improve}}{integer patience-like count of allowed non-improving epochs.}
+#'   \item{\code{final_train_loss}}{double final recorded training loss.}
+#'   \item{\code{final_test_loss}}{double final recorded test/validation loss.}
+#'   \item{\code{final_train_dice}}{double final recorded training Dice score.}
+#'   \item{\code{final_test_dice}}{double final recorded test/validation Dice score.}
+#'   \item{\code{best_test_loss}}{double best (minimum) test/validation loss observed.}
+#'   \item{\code{best_score}}{double best selection score (typically threshold-optimized metric).}
+#'   \item{\code{best_threshold}}{double probability/cell threshold selected as best on validation data.}
+#'   \item{\code{model_path}}{character path to the final saved model checkpoint/artifact.}
+#'   \item{\code{best_model_path}}{character path to the best-model checkpoint/artifact.}
+#'   \item{\code{metric_csv}}{character path to per-epoch or per-run scalar metric CSV output.}
+#'   \item{\code{ap_metrics_csv}}{character path to average-precision metrics CSV output.}
+#'   \item{\code{med_cell_area}}{double median cell area statistic used by thresholding/weighting utilities.}
+#'   \item{\code{ninety_five_perc_area}}{double 95th-percentile cell area statistic.}
+#'   \item{\code{best_json_path}}{character path to JSON file storing best-threshold or best-score metadata.}
+#'   \item{\code{variant}}{character experiment variant label (for architecture/training condition).}
+#'   \item{\code{dataset}}{character dataset split or dataset family label used for the run.}
+#'   \item{\code{weight_mode}}{character weight-map scaling mode (for example, sqrt, three_quarter_root, linear).}
+#' }
+#'
+#' @details
+#' @source the function to sweep many different training params `cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py`
+#' for the configs :`cellpose_r_modeling/python/experiments/training/configs`
+#'
+#' \code{own_hspc_runtime_all}
+"own_hspc_runtime_all"
+
+#' @title DICE+ Loss Training Summary Across Own Method HSPC Training Experiments
+#' @format A data frame with 1634 rows and 49 variables:
+#' \describe{
+#'   \item{\code{source_group}}{Identifier for the experiment batch or grouping used when aggregating runs.}
+#'   \item{\code{epochs_list}}{Epoch index for a metric row within a run (1-based training epoch counter).}
+#'   \item{\code{train_loss}}{Training loss value recorded at the corresponding epoch.}
+#'   \item{\code{test_loss}}{Test/holdout loss value recorded at the corresponding epoch.}
+#'   \item{\code{train_dc}}{Training DICE coefficient recorded at the corresponding epoch.}
+#'   \item{\code{test_dc}}{Test/holdout DICE coefficient recorded at the corresponding epoch.}
+#'   \item{\code{metrics_csv_path}}{Filesystem path to the per-epoch loss/DICE metrics CSV used as a source.}
+#'   \item{\code{date}}{Run date stamp saved at training time (month/day/year string).}
+#'   \item{\code{time}}{Run time stamp saved at training time (HH:MM:SS).}
+#'   \item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
+#'   \item{\code{user}}{System username that launched the training run.}
+#'   \item{\code{dataset_source}}{Root directory of the dataset split used for training/testing.}
+#'   \item{\code{train_size}}{Number of unique training images before augmentation expansion.}
+#'   \item{\code{test_size}}{Number of test images in the run split.}
+#'   \item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
+#'   \item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation.}
+#'   \item{\code{aug_type}}{Augmentation preset applied to training images.}
+#'   \item{\code{rgb_to_grey}}{Channel conversion mode used to convert RGB inputs to grayscale representation.}
+#'   \item{\code{train_aug_multiply}}{Augmentation multiplier controlling synthetic training sample expansion.}
+#'   \item{\code{batch_size}}{Mini-batch size used by the optimizer.}
+#'   \item{\code{learning_rate}}{Learning rate used for model optimization.}
+#'   \item{\code{epochs}}{Requested maximum number of training epochs.}
+#'   \item{\code{epochs_completed}}{Actual number of epochs completed (can be less than \code{epochs} due to early stopping).}
+#'   \item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
+#'   \item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
+#'   \item{\code{mask_type}}{Segmentation target type, e.g. HSPC instance mask vs tail mask workflow.}
+#'   \item{\code{weighted_BCEWithLogitsLoss}}{Whether positive-class weighting was enabled for BCEWithLogits loss.}
+#'   \item{\code{loss_function}}{Primary loss function name used for training.}
+#'   \item{\code{loss_cht_only}}{Whether loss computation was constrained to the CHT region of interest.}
+#'   \item{\code{loss_weightmap_use}}{Whether pixel-wise weight maps were applied during loss computation.}
+#'   \item{\code{optimizer}}{Optimizer algorithm used for parameter updates (for example \code{AdamW}).}
+#'   \item{\code{number_non_improve}}{Early-stopping patience: number of non-improving epochs tolerated before stopping.}
+#'   \item{\code{final_train_loss}}{Final training loss at the last completed epoch.}
+#'   \item{\code{final_test_loss}}{Final test loss at the last completed epoch.}
+#'   \item{\code{final_train_dice}}{Final training DICE score at the last completed epoch.}
+#'   \item{\code{final_test_dice}}{Final test DICE score at the last completed epoch.}
+#'   \item{\code{best_test_loss}}{Best (minimum) test loss observed across the run.}
+#'   \item{\code{best_score}}{Best threshold-selection score for the run (F1 for HSPC workflows).}
+#'   \item{\code{best_threshold}}{Probability threshold that achieved \code{best_score}.}
+#'   \item{\code{model_path}}{Filesystem path to the final saved model checkpoint for the run.}
+#'   \item{\code{best_model_path}}{Filesystem path to the best-performing checkpoint selected during training.}
+#'   \item{\code{metric_csv}}{Filesystem path to the exported per-epoch metrics CSV for the run.}
+#'   \item{\code{ap_metrics_csv}}{Filesystem path to exported AP/precision-recall metrics (when available).}
+#'   \item{\code{med_cell_area}}{Median segmented cell area estimated from training data masks.}
+#'   \item{\code{ninety_five_perc_area}}{95th percentile of segmented cell area estimated from training data masks.}
+#'   \item{\code{best_json_path}}{Filesystem path to the JSON sidecar summarizing best-model run metadata.}
+#'   \item{\code{variant}}{Experiment variant label (typically encoding the hyperparameter/config combination).}
+#'   \item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
+#'   \item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
+#' }
+#' @details
+#' Combined training summary for HSPC experiments generated from per-run JSON and metric CSV outputs.
+#' @source the function to sweep many different training params
+#' \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
+#' for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
+"own_hspc_metrics_all"
+
+#' @title Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments
+#' @format A data frame with 26055 rows and 54 variables:
+#' \describe{
+#'   \item{\code{source_group}}{Character label for the run family or ingestion source (for example, grouped benchmark source).}
+#'   \item{\code{file}}{Image filename evaluated for instance metrics (typically a \code{.png} basename).}
+#'   \item{\code{threshold}}{Evaluation IoU threshold used for AP/TP/FP/FN matching.}
+#'   \item{\code{cellprob_threshold}}{Cell-probability cutoff used to convert probability maps into instance masks.}
+#'   \item{\code{epoch}}{Training epoch associated with the metric snapshot or exported evaluation row.}
+#'   \item{\code{inst_seg_type}}{Instance-segmentation evaluation mode or post-processing strategy label.}
+#'   \item{\code{train_test}}{Split indicator for where the image belongs (for example \code{train}, \code{test}, or \code{validation}).}
+#'   \item{\code{ap}}{Average precision score for the image at the stated threshold configuration.}
+#'   \item{\code{tp}}{True-positive instance count at the stated threshold configuration.}
+#'   \item{\code{fp}}{False-positive instance count at the stated threshold configuration.}
+#'   \item{\code{fn}}{False-negative instance count at the stated threshold configuration.}
+#'   \item{\code{validation_csv_path}}{Filesystem path to the validation/instance-metrics CSV used as a source row file.}
+#'   \item{\code{date}}{Run date stamp saved at training time (month/day/year string).}
+#'   \item{\code{time}}{Run time stamp saved at training time (HH:MM:SS).}
+#'   \item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
+#'   \item{\code{user}}{System username that launched the training run.}
+#'   \item{\code{dataset_source}}{Root directory of the dataset split used for training/testing.}
+#'   \item{\code{train_size}}{Number of unique training images before augmentation expansion.}
+#'   \item{\code{test_size}}{Number of test images in the run split.}
+#'   \item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
+#'   \item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation.}
+#'   \item{\code{aug_type}}{Augmentation preset applied to training images.}
+#'   \item{\code{rgb_to_grey}}{Channel conversion mode used to convert RGB inputs to grayscale representation.}
+#'   \item{\code{train_aug_multiply}}{Augmentation multiplier controlling synthetic training sample expansion.}
+#'   \item{\code{batch_size}}{Mini-batch size used by the optimizer.}
+#'   \item{\code{learning_rate}}{Learning rate used for model optimization.}
+#'   \item{\code{epochs}}{Requested maximum number of training epochs.}
+#'   \item{\code{epochs_completed}}{Actual number of epochs completed (can be less than \code{epochs} due to early stopping).}
+#'   \item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
+#'   \item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
+#'   \item{\code{mask_type}}{Segmentation target type, e.g. HSPC instance mask vs tail mask workflow.}
+#'   \item{\code{weighted_BCEWithLogitsLoss}}{Whether positive-class weighting was enabled for BCEWithLogits loss.}
+#'   \item{\code{loss_function}}{Primary loss function name used for training.}
+#'   \item{\code{loss_cht_only}}{Whether loss computation was constrained to the CHT region of interest.}
+#'   \item{\code{loss_weightmap_use}}{Whether pixel-wise weight maps were applied during loss computation.}
+#'   \item{\code{optimizer}}{Optimizer algorithm used for parameter updates (for example \code{AdamW}).}
+#'   \item{\code{number_non_improve}}{Early-stopping patience: number of non-improving epochs tolerated before stopping.}
+#'   \item{\code{final_train_loss}}{Final training loss at the last completed epoch.}
+#'   \item{\code{final_test_loss}}{Final test loss at the last completed epoch.}
+#'   \item{\code{final_train_dice}}{Final training DICE score at the last completed epoch.}
+#'   \item{\code{final_test_dice}}{Final test DICE score at the last completed epoch.}
+#'   \item{\code{best_test_loss}}{Best (minimum) test loss observed across the run.}
+#'   \item{\code{best_score}}{Best threshold-selection score for the run (F1 for HSPC workflows).}
+#'   \item{\code{best_threshold}}{Probability threshold that achieved \code{best_score}.}
+#'   \item{\code{model_path}}{Filesystem path to the final saved model checkpoint for the run.}
+#'   \item{\code{best_model_path}}{Filesystem path to the best-performing checkpoint selected during training.}
+#'   \item{\code{metric_csv}}{Filesystem path to the exported per-epoch loss/DICE metrics CSV for the run.}
+#'   \item{\code{ap_metrics_csv}}{Filesystem path to exported AP/precision-recall metrics (when available).}
+#'   \item{\code{med_cell_area}}{Median segmented cell area estimated from training data masks.}
+#'   \item{\code{ninety_five_perc_area}}{95th percentile of segmented cell area estimated from training data masks.}
+#'   \item{\code{best_json_path}}{Filesystem path to the JSON sidecar summarizing best-model run metadata.}
+#'   \item{\code{variant}}{Experiment variant label (typically encoding the hyperparameter/config combination).}
+#'   \item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
+#'   \item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
+#' }
+#' @details
+#' Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
+#' @source the function to sweep many different training params
+#' \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
+#' for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
+"own_hspc_validation_all"
+

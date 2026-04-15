@@ -1,3 +1,5 @@
+library(tidyverse)
+
 extract_scalar_fields <- function(payload) {
   if (!is.list(payload)) {
     return(list())
@@ -41,18 +43,35 @@ safe_read_csv <- function(csv_path) {
   )
 }
 
-combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
+combine_hspc_output_tables <- function(
+    output_dir,
+    spec_dir = NULL,
+    variant = NULL,
+    dataset = NULL,
+    weight_mode = NULL
+) {
   base_dir <- normalizePath(path.expand(output_dir), winslash = "/", mustWork = TRUE)
   if (!is.null(spec_dir) && nzchar(spec_dir)) {
     base_dir <- normalizePath(file.path(base_dir, spec_dir), winslash = "/", mustWork = TRUE)
   }
 
-  best_json_paths <- list.files(
+  extra_meta <- list(
+    variant = variant,
+    dataset = dataset,
+    weight_mode = weight_mode
+  )
+  extra_meta <- extra_meta[!vapply(extra_meta, is.null, logical(1))]
+
+  json_paths <- list.files(
     path = base_dir,
-    pattern = "^best_.*\\.json$",
+    pattern = "\\.json$",
     recursive = TRUE,
     full.names = TRUE
   )
+
+  best_json_paths <- json_paths[
+    !grepl("_training_summary\\.json$", basename(json_paths))
+  ]
 
   if (length(best_json_paths) == 0) {
     stop(sprintf("No best_*.json files found under: %s", base_dir))
@@ -68,23 +87,17 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
     shared_best$best_json_path <- best_json_path
 
     run_root <- dirname(best_json_path)
-    run_name <- ""
-    if (!is.null(best_meta$run_name)) {
-      run_name <- trimws(as.character(best_meta$run_name))
-    }
 
-    epoch_csv <- NULL
-    train_summary_json <- NULL
     epoch_csvs <- list.files(
-        path = run_root,
-        pattern = "_epoch_metrics\\.csv$",
-        full.names = TRUE
+      path = run_root,
+      pattern = "_epoch_metrics\\.csv$",
+      full.names = TRUE
     )
-    print(epoch_csvs)
+
     summary_jsons <- list.files(
-        path = run_root,
-        pattern = "_training_summary\\.json$",
-        full.names = TRUE
+      path = run_root,
+      pattern = "_training_summary\\.json$",
+      full.names = TRUE
     )
 
     epoch_csv <- if (length(epoch_csvs) > 0) epoch_csvs[[1]] else NULL
@@ -107,6 +120,9 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
         for (nm in names(shared_best)) {
           epoch_df[[nm]] <- shared_best[[nm]]
         }
+        for (nm in names(extra_meta)) {
+          epoch_df[[nm]] <- extra_meta[[nm]]
+        }
         runtime_rows[[length(runtime_rows) + 1]] <- epoch_df
       }
     }
@@ -115,7 +131,11 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
     if (!is.null(metric_csv)) {
       metric_csv_path <- metric_csv
       if (!startsWith(metric_csv_path, "/")) {
-        metric_csv_path <- normalizePath(file.path(run_root, metric_csv_path), winslash = "/", mustWork = FALSE)
+        metric_csv_path <- normalizePath(
+          file.path(run_root, metric_csv_path),
+          winslash = "/",
+          mustWork = FALSE
+        )
       }
       if (file.exists(metric_csv_path)) {
         metric_df <- safe_read_csv(metric_csv_path)
@@ -123,6 +143,9 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
           metric_df$metrics_csv_path <- metric_csv_path
           for (nm in names(shared_best)) {
             metric_df[[nm]] <- shared_best[[nm]]
+          }
+          for (nm in names(extra_meta)) {
+            metric_df[[nm]] <- extra_meta[[nm]]
           }
           metrics_rows[[length(metrics_rows) + 1]] <- metric_df
         }
@@ -148,6 +171,9 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
         for (nm in names(shared_best)) {
           validation_df[[nm]] <- shared_best[[nm]]
         }
+        for (nm in names(extra_meta)) {
+          validation_df[[nm]] <- extra_meta[[nm]]
+        }
         validation_rows[[length(validation_rows) + 1]] <- validation_df
       }
     }
@@ -156,7 +182,7 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
   out <- list(saved_paths = list())
 
   if (length(runtime_rows) > 0) {
-    runtime_df <- do.call(rbind, runtime_rows)
+    runtime_df <- dplyr::bind_rows(runtime_rows)
     runtime_out <- file.path(base_dir, "combined_epoch_runtime_metrics.csv")
     utils::write.csv(runtime_df, runtime_out, row.names = FALSE)
     out$runtime_df <- runtime_df
@@ -164,7 +190,7 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
   }
 
   if (length(metrics_rows) > 0) {
-    metrics_df <- do.call(rbind, metrics_rows)
+    metrics_df <- dplyr::bind_rows(metrics_rows)
     metrics_out <- file.path(base_dir, "combined_metrics.csv")
     utils::write.csv(metrics_df, metrics_out, row.names = FALSE)
     out$metrics_df <- metrics_df
@@ -172,7 +198,7 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
   }
 
   if (length(validation_rows) > 0) {
-    validation_df <- do.call(rbind, validation_rows)
+    validation_df <- dplyr::bind_rows(validation_rows)
     validation_out <- file.path(base_dir, "combined_validation_crop_and_rotated_metrics.csv")
     utils::write.csv(validation_df, validation_out, row.names = FALSE)
     out$validation_df <- validation_df
@@ -186,16 +212,31 @@ combine_hspc_output_tables <- function(output_dir, spec_dir = NULL) {
   out
 }
 
+bind_output_part <- function(outputs, part) {
+  dplyr::bind_rows(
+    Filter(Negate(is.null), lapply(outputs, `[[`, part)),
+    .id = "source_group"
+  ) |>
+  dplyr::mutate(
+      dataset = dplyr::case_when(
+        grepl("chem_screen", dataset_source) ~ "chem_screen",
+        grepl("keyence", dataset_source) ~ "keyence",
+        grepl("combined", dataset_source) ~ "combined",
+        TRUE ~ NA_character_
+    )
+  )
+
+}
+
 output_dir <- ("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/own_lab_sweep")
-keyence_output_dir <- file.path(output_dir, "keyence")
-chem_screen_dir <-  file.path(output_dir, "chem_screen")
-weighted_bce_output <- file.path(keyence_output_dir, "updated_hspc_aug_sweep_trainfxn")
-other_fxn_output <- file.path(keyence_output_dir, "updated_hspc_aug_sweep_other_train_fxn")
+
+other_fxn_output <- file.path(output_dir, "keyence", "updated_hspc_aug_sweep_other_train_fxn")
+weighted_bce_output <- file.path(output_dir, "keyence", "updated_hspc_aug_sweep_trainfxn")
 own_fxn_output <- combine_hspc_output_tables(output_dir = weighted_bce_output)
 other_fxn_output <- combine_hspc_output_tables(output_dir = other_fxn_output)
-k_three_quarter_path <- file.path(keyence_output_dir, "three_quarter_hspc_aug_sweep_trainfxn")
+k_three_quarter_path <- file.path(output_dir, "keyence", "three_quarter_hspc_aug_sweep_trainfxn")
 k_three_quarter_output <- combine_hspc_output_tables(output_dir = k_three_quarter_path)
-c_three_quarter_path <- file.path(chem_screen_dir, "three_quarter_hspc_aug_sweep_trainfxn")
+c_three_quarter_path <- file.path(output_dir, "chem_screen", "three_quarter_hspc_aug_sweep_trainfxn")
 c_three_quarter_output <- combine_hspc_output_tables(output_dir = c_three_quarter_path)
 
 best_combo_three_quarter <- rbind(k_three_quarter_output$validation_df, c_three_quarter_output$validation_df) |>
@@ -218,7 +259,6 @@ view_metrics <- rbind(other_fxn_output$metrics_df, own_fxn_output$metrics_df) |>
   geom_line() +
   facet_wrap(~dataset_source)
 
-library(tidyverse)
 comb_validation <- rbind(other_fxn_output$validation_df, own_fxn_output$validation_df) |>
   filter(abs(threshold - 0.5) <= 1e-4) |>
   mutate(
@@ -234,4 +274,67 @@ comb_validation <- rbind(other_fxn_output$validation_df, own_fxn_output$validati
     summarise(per_img_f1 = mean(f1))
 
 
+key_aug_sweep <- combine_hspc_output_tables(output_dir = file.path(output_dir, "keyence",  "updated_hspc_aug_sweep"),
+                                            variant = "own_method",
+                                            dataset = "keyence",
+                                            weight_mode = "sqrt")
+
+key_wbc <- combine_hspc_output_tables(output_dir = file.path(output_dir, "keyence",  "updated_hspc_aug_sweep_trainfxn"),
+                                      variant = "own_method",
+                                      dataset = "keyence",
+                                      weight_mode = "sqrt")
+
+key_other_fxn <- combine_hspc_output_tables(output_dir = file.path(output_dir, "keyence",  "updated_hspc_aug_sweep_other_train_fxn"),
+                                            variant = "own_method",
+                                            dataset = "keyence",
+                                            weight_mode = "sqrt")
+
+cs_aug_sweep <- combine_hspc_output_tables(output_dir = file.path(output_dir, "chem_screen",  "updated_hspc_aug_sweep"),
+                                           variant = "own_method",
+                                           dataset = "chem_screen",
+                                           weight_mode = "sqrt")
+
+cs_wbc <- combine_hspc_output_tables(output_dir = file.path(output_dir, "chem_screen",  "updated_hspc_aug_sweep_trainfxn"),
+                                     variant = "own_method",
+                                     dataset = "chem_screen",
+                                     weight_mode = "sqrt")
+
+cs_other_fxn <- combine_hspc_output_tables(output_dir = file.path(output_dir, "chem_screen",  "updated_hspc_aug_sweep_other_train_fxn"),
+                                           variant = "own_method",
+                                           dataset = "chem_screen",
+                                           weight_mode = "sqrt")
+
+cbd_aug_sweep <- combine_hspc_output_tables(output_dir = file.path(output_dir, "combined",  "updated_hspc_aug_sweep"),
+                                            variant = "own_method",
+                                            dataset = "combined",
+                                            weight_mode = "sqrt")
+
+cbd_wbc <- combine_hspc_output_tables(output_dir = file.path(output_dir, "combined",  "updated_hspc_aug_sweep_trainfxn"),
+                                      variant = "own_method",
+                                      dataset = "combined",
+                                      weight_mode = "sqrt")
+
+cbd_other_fxn <- combine_hspc_output_tables(output_dir = file.path(output_dir, "combined",  "updated_hspc_aug_sweep_other_train_fxn"),
+                                            variant = "own_method",
+                                            dataset = "combined",
+                                            weight_mode = "sqrt")
+outputs <- list(
+  key_aug = key_aug_sweep,
+  key_wbc = key_wbc,
+  key_other = key_other_fxn,
+  cs_aug = cs_aug_sweep,
+  cs_wbc = cs_wbc,
+  cs_other = cs_other_fxn,
+  cbd_aug = cbd_aug_sweep,
+  cbd_wbc = cbd_wbc,
+  cbd_other = cbd_other_fxn
+)
+
+own_hspc_runtime_all    <- bind_output_part(outputs, "runtime_df")
+own_hspc_metrics_all    <- bind_output_part(outputs, "metrics_df")
+own_hspc_validation_all <- bind_output_part(outputs, "validation_df")
+
+save(own_hspc_runtime_all, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_hspc_runtime_all.rda")
+save(own_hspc_metrics_all, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_hspc_metrics_all.rda")
+save(own_hspc_validation_all, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_hspc_validation_all.rda")
 

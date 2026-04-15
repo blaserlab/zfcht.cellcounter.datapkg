@@ -36,3 +36,7 @@ summary
 # zfcht.cellcounter.datapkg.v9009 (development version)
 
 * fixed paths to rt training metrics 
+
+# zfcht.cellcounter.datapkg.v9010 (development version)
+
+* add first batch of own method hspc training data + fix cellpose combined ap metrics path 
