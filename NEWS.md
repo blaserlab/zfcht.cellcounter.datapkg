@@ -44,3 +44,7 @@ summary
 # zfcht.cellcounter.datapkg.v9011 (development version)
 
 * add inst seg
+
+# zfcht.cellcounter.datapkg.v9012 (development version)
+
+* add comb no scale + micro-sam patchwise chem screen runs 
