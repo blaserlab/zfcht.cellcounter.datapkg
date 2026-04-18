@@ -48,3 +48,7 @@ summary
 # zfcht.cellcounter.datapkg.v9012 (development version)
 
 * add comb no scale + micro-sam patchwise chem screen runs 
+
+# zfcht.cellcounter.datapkg.v9013 (development version)
+
+* add full pipeline runs for own method cht + hspc 
