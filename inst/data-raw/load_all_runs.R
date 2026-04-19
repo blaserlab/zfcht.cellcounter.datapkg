@@ -151,8 +151,13 @@ build_metrics_df <- function(specs, thresh_val = NULL) {
       extra_cols      = extra_cols
     )
   }) |>
-  mutate(file = if_else(is.na(file), paste0(root_name, ".png"), file))
-}
+  mutate(
+    file = if_else(is.na(file), paste0(root_name, ".png"), file),
+    root_name = coalesce(
+      root_name,
+      sub("\\.(tif|tiff|png)$", "", basename(file), ignore.case = TRUE)
+    )
+  )}
 
 empty_runtime_epoch_row <- function() {
   tibble(

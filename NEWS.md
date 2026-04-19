@@ -52,3 +52,8 @@ summary
 # zfcht.cellcounter.datapkg.v9013 (development version)
 
 * add full pipeline runs for own method cht + hspc 
+
+# zfcht.cellcounter.datapkg.v9014 (development version)
+
+* updated relabelling + stardist full_img combined run 
+
