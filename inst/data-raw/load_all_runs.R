@@ -117,6 +117,67 @@ read_metrics_one <- function(
   out
 }
 
+get_stitched_dir <- function(path) {
+  path <- normalizePath(path, winslash = "/", mustWork = FALSE)
+
+  default_dir <- file.path(dirname(path), "stitched")
+
+  if (dir.exists(default_dir)) {
+    return(default_dir)
+  }
+
+  if (grepl("cellpose_sam", path, fixed = TRUE)) {
+    run_dir <- dirname(path)
+    run_name <- basename(run_dir)
+    model_dir <- dirname(run_dir)
+
+    alt_dir <- file.path(model_dir, "stitched", run_name, "stitched")
+
+    if (dir.exists(alt_dir)) {
+      return(alt_dir)
+    }
+  }
+
+  NA_character_
+}
+
+get_overlap_info <- function(file, root_name) {
+  file <- normalizePath(file, winslash = "/", mustWork = FALSE)
+
+  # default: dirname(file)/stitched
+  default_dir <- file.path(dirname(file), "stitched")
+
+  if (dir.exists(default_dir)) {
+    overlap_path <- file.path(default_dir, paste0(root_name, "_overlap.png"))
+    return(list(
+      overlap_path = overlap_path,
+      overlap_exists = file.exists(overlap_path)
+    ))
+  }
+
+  # special fallback for cellpose_sam
+  if (grepl("cellpose_sam", file, fixed = TRUE)) {
+    run_dir <- dirname(file)
+    run_name <- basename(run_dir)
+    model_dir <- dirname(run_dir)
+
+    alt_dir <- file.path(model_dir, "validation", run_name, "stitched")
+
+    if (dir.exists(alt_dir)) {
+      overlap_path <- file.path(alt_dir, paste0(root_name, "_overlap.png"))
+      return(list(
+        overlap_path = overlap_path,
+        overlap_exists = file.exists(overlap_path)
+      ))
+    }
+  }
+
+  list(
+    overlap_path = NA_character_,
+    overlap_exists = FALSE
+  )
+}
+
 build_metrics_df <- function(specs, thresh_val = NULL) {
   specs <- tibble::as_tibble(specs)
 
@@ -157,7 +218,16 @@ build_metrics_df <- function(specs, thresh_val = NULL) {
       root_name,
       sub("\\.(tif|tiff|png)$", "", basename(file), ignore.case = TRUE)
     )
-  )}
+    )|>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      overlap_info = list(get_overlap_info(file = inst_df_csv, root_name = root_name)),
+      overlap_path = overlap_info$overlap_path,
+      overlap_exists = overlap_info$overlap_exists
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::select(-overlap_info)
+}
 
 empty_runtime_epoch_row <- function() {
   tibble(
