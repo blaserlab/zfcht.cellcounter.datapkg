@@ -1,0 +1,55 @@
+### all test split
+
+## stardist
+sd_key <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/stardist/keyence/stardist_oob_test_04202026_025016.csv") |>
+  mutate(dataset = "keyence")
+sd_cs <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/stardist/chem_screen/stardist_oob_test_w0of1_04212026_225556.csv") |>
+  mutate(dataset = "chem_screen")
+shared_sd_cols <- intersect(names(sd_key), names(sd_cs))
+stardist_inf <- bind_rows(
+  sd_key |> select(all_of(shared_sd_cols)),
+  sd_cs  |> select(all_of(shared_sd_cols))
+)
+save(stardist_inf, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/stardist_inf.rda")
+
+## cellpose
+cp_key <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/cellpose_sam/keyence/cellpose_sam_oob_test_04202026_041147.csv") |>
+  mutate(dataset = "keyence")
+cp_cs_zero <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/cellpose_sam/chem_screen/cellpose_sam_oob_test_w0of2_04282026_094442.csv") |>
+  mutate(dataset = "chem_screen")
+cp_cs_one <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/cellpose_sam/chem_screen/cellpose_sam_oob_test_w1of2_04282026_094327.csv") |>
+  mutate(dataset = "chem_screen")
+shared_cp_cols <- Reduce(intersect, list(names(cp_key), names(cp_cs_zero), names(cp_cs_one)))
+cellpose_inf <- bind_rows(
+  cp_key |> select(all_of(shared_cp_cols)),
+  cp_cs_zero  |> select(all_of(shared_cp_cols)),
+  cp_cs_one  |> select(all_of(shared_cp_cols)),
+)
+save(cellpose_inf, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cellpose_inf.rda")
+
+### all validation best
+## stardist
+sd_best_key <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/stardist/keyence/stardist_oob_validation_w0of1_04222026_085759.csv") |>
+  mutate(dataset = "keyence")
+sd_best_cs <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/stardist/chem_screen/stardist_oob_validation_w0of1_04222026_085709.csv") |>
+  mutate(dataset = "chem_screen")
+shared_sd_best_cols <- intersect(names(sd_best_key), names(sd_best_cs))
+stardist_inf_best <- bind_rows(
+  sd_best_key |> select(all_of(shared_sd_best_cols)),
+  sd_best_cs  |> select(all_of(shared_sd_best_cols))
+) |>
+  filter(abs(threshold - 0.5) < 1e-3)
+save(stardist_inf_best, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/stardist_inf_best.rda")
+
+## cellpose-sam
+cp_best_key <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/cellpose_sam/keyence/cellpose_sam_oob_validation_w0of1_04302026_100334.csv") |>
+  mutate(dataset = "keyence")
+cp_best_cs <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/cellpose_sam/chem_screen/cellpose_sam_oob_validation_w0of1_04302026_095904.csv") |>
+  mutate(dataset = "chem_screen")
+shared_cp_best_cols <- intersect(names(cp_best_key), names(cp_best_cs))
+cellpose_inf_best <- bind_rows(
+  cp_best_key |> select(all_of(shared_cp_best_cols)),
+  cp_best_cs  |> select(all_of(shared_cp_best_cols))
+) |> filter(abs(threshold - 0.5) < 1e-3)
+save(cellpose_inf_best, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cellpose_inf_best.rda")
+
