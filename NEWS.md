@@ -61,4 +61,8 @@ summary
 
 * add in overlap paths
 
+# zfcht.cellcounter.datapkg.v9016 (development version)
+
+* add in cellpose-sam + micro-sam inference
+
 
