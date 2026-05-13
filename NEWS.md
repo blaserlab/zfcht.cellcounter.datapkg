@@ -63,6 +63,10 @@ summary
 
 # zfcht.cellcounter.datapkg.v9016 (development version)
 
-* add in cellpose-sam + micro-sam inference
+* add in cellpose-sam + stardist inference
+
+# zfcht.cellcounter.datapkg.v9017 (development version)
+
+* add in  micro-sam keyence inference
 
 
