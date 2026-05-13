@@ -1,3 +1,4 @@
+library(glue)
 ### all test split
 
 ## stardist
@@ -27,6 +28,19 @@ cellpose_inf <- bind_rows(
 )
 save(cellpose_inf, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cellpose_inf.rda")
 
+## micro-sam
+ms_base_dir <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/micro_sam/keyence"
+ms_key <- map_dfr(0:3, function(i) {
+  read_csv(
+    glue("{ms_base_dir}/micro_sam_oob_test_checkpoint_w{i}of4.csv"),
+    show_col_types = FALSE
+  ) |>
+    mutate(dataset = "keyence")
+})
+microsam_inf <- ms_key
+## SILL NEEDS CHEM SCREEN DATA
+save(microsam_inf, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/microsam_inf.rda")
+
 ### all validation best
 ## stardist
 sd_best_key <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/stardist/keyence/stardist_oob_validation_w0of1_04222026_085759.csv") |>
@@ -52,4 +66,7 @@ cellpose_inf_best <- bind_rows(
   cp_best_cs  |> select(all_of(shared_cp_best_cols))
 ) |> filter(abs(threshold - 0.5) < 1e-3)
 save(cellpose_inf_best, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cellpose_inf_best.rda")
+
+
+
 

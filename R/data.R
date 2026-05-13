@@ -1062,3 +1062,46 @@
 #' @details
 #' These records are the best-configuration subset of \code{cellpose_inf}.
 "cellpose_inf_best"
+
+#' Inference metrics from microSAM parameter sweeps on test split
+#'
+#' Per-image evaluation metrics for microSAM inference runs across parameter
+#' combinations.
+#'
+#' @format A data frame with 55200 rows and 31 variables:
+#' \describe{
+#'   \item{\code{file}}{Image file name.}
+#'   \item{\code{threshold}}{IoU threshold used for AP computation.}
+#'   \item{\code{cellprob_threshold}}{Cell probability threshold passed to Cellpose.}
+#'   \item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
+#'   \item{\code{inst_seg_type}}{Instance segmentation model family label.}
+#'   \item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
+#'   \item{\code{ap}}{Average precision at the specified threshold.}
+#'   \item{\code{tp}}{Number of true positives.}
+#'   \item{\code{fp}}{Number of false positives.}
+#'   \item{\code{fn}}{Number of false negatives.}
+#'   \item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
+#'   \item{\code{tp_in_cht}}{True positives inside the CHT region.}
+#'   \item{\code{fp_in_cht}}{False positives inside the CHT region.}
+#'   \item{\code{fn_in_cht}}{False negatives inside the CHT region.}
+#'   \item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
+#'   \item{\code{tp_out_cht}}{True positives outside the CHT region.}
+#'   \item{\code{fp_out_cht}}{False positives outside the CHT region.}
+#'   \item{\code{fn_out_cht}}{False negatives outside the CHT region.}
+#'   \item{\code{mode}}{character ais or amg, mode of instance segmentation}
+#'   \item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
+#'   \item{\code{min_size}}{double minimum size to count as positive cell}
+#'   \item{\code{tile_shape}}{character shape of tile given to micro-sam ais}
+#'   \item{\code{halo}}{character tile overlap}
+#'   \item{\code{center_distance_threshold}}{double Threshold for center-seed predictions used to initialize objects.}
+#'   \item{\code{boundary_distance_threshold}}{double Threshold for boundary-distance predictions used to separate touching objects.}
+#'   \item{\code{foreground_threshold}}{double Threshold for foreground probability used to define object-containing pixels.}
+#'   \item{\code{distance_smoothing}}{double Gaussian smoothing applied to distance prediction maps before watershed.}
+#'   \item{\code{foreground_smoothing}}{double Gaussian smoothing applied to foreground prediction map before thresholding.}
+#'   \item{\code{combo_uid}}{character unique combo identifier used with workers}
+#'   \item{\code{worker_rank}}{double Worker index that produced the record.}
+#'   \item{\code{dataset}}{Dataset identifier.}
+#'
+#' These records represent broad parameter-sweep inference outputs for StarDist.
+#'
+"stardist_inf"
