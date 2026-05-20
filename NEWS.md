@@ -69,4 +69,7 @@ summary
 
 * add in  micro-sam keyence inference
 
+# zfcht.cellcounter.datapkg.v9018 (development version)
+
+* add in updated uw image instance seg object
 
