@@ -1,4 +1,5 @@
 library(tidyverse)
+load("data/own_dbs_cell_simplemetrics_df.rda")
 
 make_inst_stats <- function(
     filepaths,
@@ -213,6 +214,12 @@ build_inst_seg_analysis <- function(
 
 }
 
+average_cell_area <- own_dbs_cell_simplemetrics_df |>
+  group_by(img_type) |>
+  summarise(mean_cell_size = round(mean(area, na.rm = TRUE)), .groups = "drop")
+
+img_types <- c("keyence", "chem_screen", "uw")
+
 base_p <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/instance_seg_comp"
 
 paths <- c(
@@ -221,11 +228,12 @@ paths <- c(
   file.path(base_p, "uw_comp_inst_seg_AI_Manuscript_Images_040226.csv")
 )
 
-img_types <- c("keyence", "chem_screen", "uw")
+upd_paths <- c(
+  file.path(base_p, "keyence_comp_inst_seg_AI_Manuscript_Images_051926.csv"),
+  file.path(base_p, "chem_screen_comp_inst_seg_AI_Manuscript_Images_051926.csv"),
+  file.path(base_p, "uw_comp_inst_seg_AI_Manuscript_Images_051926.csv")
+)
 
-average_cell_area <- own_dbs_cell_simplemetrics_df |>
-  group_by(img_type) |>
-  summarise(mean_cell_size = round(mean(area, na.rm = TRUE)), .groups = "drop")
 
 inst_comparision_obj <- build_inst_seg_analysis(
   filepaths = paths,
@@ -234,3 +242,13 @@ inst_comparision_obj <- build_inst_seg_analysis(
   average_cell_area = average_cell_area
 )
 save(inst_comparision_obj, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj.rda")
+
+inst_comparision_obj_upd_uw_loading <- build_inst_seg_analysis(
+  filepaths = upd_paths,
+  img_types = img_types,
+  threshold_keep = 0.5,
+  average_cell_area = average_cell_area
+)
+save(inst_comparision_obj_upd_uw_loading, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj_upd_uw_loading.rda")
+
+
