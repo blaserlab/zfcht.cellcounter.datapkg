@@ -73,3 +73,6 @@ summary
 
 * add in updated uw image instance seg object
 
+# zfcht.cellcounter.datapkg.v9019 (development version)
+
+* add micro sam chem screen inference

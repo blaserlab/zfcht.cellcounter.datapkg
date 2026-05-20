@@ -62,19 +62,87 @@ A data frame with 26055 rows and 54 variables:
 \item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
 \item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
 }
+
+A data frame with 26055 rows and 54 variables:
+\describe{
+\item{\code{source_group}}{Character label for the run family or ingestion source (for example, grouped benchmark source).}
+\item{\code{file}}{Image filename evaluated for instance metrics (typically a \code{.png} basename).}
+\item{\code{threshold}}{Evaluation IoU threshold used for AP/TP/FP/FN matching.}
+\item{\code{cellprob_threshold}}{Cell-probability cutoff used to convert probability maps into instance masks.}
+\item{\code{epoch}}{Training epoch associated with the metric snapshot or exported evaluation row.}
+\item{\code{inst_seg_type}}{Instance-segmentation evaluation mode or post-processing strategy label.}
+\item{\code{train_test}}{Split indicator for where the image belongs (for example \code{train}, \code{test}, or \code{validation}).}
+\item{\code{ap}}{Average precision score for the image at the stated threshold configuration.}
+\item{\code{tp}}{True-positive instance count at the stated threshold configuration.}
+\item{\code{fp}}{False-positive instance count at the stated threshold configuration.}
+\item{\code{fn}}{False-negative instance count at the stated threshold configuration.}
+\item{\code{validation_csv_path}}{Filesystem path to the validation/instance-metrics CSV used as a source row file.}
+\item{\code{date}}{Run date stamp saved at training time (month/day/year string).}
+\item{\code{time}}{Run time stamp saved at training time (HH:MM:SS).}
+\item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
+\item{\code{user}}{System username that launched the training run.}
+\item{\code{dataset_source}}{Root directory of the dataset split used for training/testing.}
+\item{\code{train_size}}{Number of unique training images before augmentation expansion.}
+\item{\code{test_size}}{Number of test images in the run split.}
+\item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
+\item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation.}
+\item{\code{aug_type}}{Augmentation preset applied to training images.}
+\item{\code{rgb_to_grey}}{Channel conversion mode used to convert RGB inputs to grayscale representation.}
+\item{\code{train_aug_multiply}}{Augmentation multiplier controlling synthetic training sample expansion.}
+\item{\code{batch_size}}{Mini-batch size used by the optimizer.}
+\item{\code{learning_rate}}{Learning rate used for model optimization.}
+\item{\code{epochs}}{Requested maximum number of training epochs.}
+\item{\code{epochs_completed}}{Actual number of epochs completed (can be less than \code{epochs} due to early stopping).}
+\item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
+\item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
+\item{\code{mask_type}}{Segmentation target type, e.g. HSPC instance mask vs tail mask workflow.}
+\item{\code{weighted_BCEWithLogitsLoss}}{Whether positive-class weighting was enabled for BCEWithLogits loss.}
+\item{\code{loss_function}}{Primary loss function name used for training.}
+\item{\code{loss_cht_only}}{Whether loss computation was constrained to the CHT region of interest.}
+\item{\code{loss_weightmap_use}}{Whether pixel-wise weight maps were applied during loss computation.}
+\item{\code{optimizer}}{Optimizer algorithm used for parameter updates (for example \code{AdamW}).}
+\item{\code{number_non_improve}}{Early-stopping patience: number of non-improving epochs tolerated before stopping.}
+\item{\code{final_train_loss}}{Final training loss at the last completed epoch.}
+\item{\code{final_test_loss}}{Final test loss at the last completed epoch.}
+\item{\code{final_train_dice}}{Final training DICE score at the last completed epoch.}
+\item{\code{final_test_dice}}{Final test DICE score at the last completed epoch.}
+\item{\code{best_test_loss}}{Best (minimum) test loss observed across the run.}
+\item{\code{best_score}}{Best threshold-selection score for the run (F1 for HSPC workflows).}
+\item{\code{best_threshold}}{Probability threshold that achieved \code{best_score}.}
+\item{\code{model_path}}{Filesystem path to the final saved model checkpoint for the run.}
+\item{\code{best_model_path}}{Filesystem path to the best-performing checkpoint selected during training.}
+\item{\code{metric_csv}}{Filesystem path to the exported per-epoch loss/DICE metrics CSV for the run.}
+\item{\code{ap_metrics_csv}}{Filesystem path to exported AP/precision-recall metrics (when available).}
+\item{\code{med_cell_area}}{Median segmented cell area estimated from training data masks.}
+\item{\code{ninety_five_perc_area}}{95th percentile of segmented cell area estimated from training data masks.}
+\item{\code{best_json_path}}{Filesystem path to the JSON sidecar summarizing best-model run metadata.}
+\item{\code{variant}}{Experiment variant label (typically encoding the hyperparameter/config combination).}
+\item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
+\item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
+}
 }
 \source{
+the function to sweep many different training params
+\code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
+for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
+
 the function to sweep many different training params
 \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
 for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
 }
 \usage{
 own_hspc_validation_all
+
+own_hspc_validation_all
 }
 \description{
 Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments
+
+Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments
 }
 \details{
+Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
+
 Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
 }
 \keyword{datasets}

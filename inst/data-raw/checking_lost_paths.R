@@ -1,4 +1,5 @@
 library(tidyverse)
+full_img_ns_met_specs = readRDS("data/full_img_ns_met_specs.Rda")
 
 check_missing_paths <- function(spec_df, spec_name = deparse(substitute(spec_df))) {
 
