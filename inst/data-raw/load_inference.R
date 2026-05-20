@@ -54,6 +54,7 @@ save(cellpose_inf, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cel
 save(microsam_inf, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/microsam_inf.rda")
 
 ### all validation best
+
 ## stardist
 sd_best_key <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/gen_swp/inference/stardist/keyence/stardist_oob_validation_w0of1_04222026_085759.csv") |>
   mutate(dataset = "keyence")
@@ -81,4 +82,14 @@ save(cellpose_inf_best, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/dat
 
 
 
+ms_best_key <- read_csv(file.path(ms_base_dir, "keyence", "micro_sam_oob_validation_05202026_160432.csv")) |>
+  mutate(dataset = "keyence")
+ms_best_cs <- read_csv(file.path(ms_base_dir, "chem_screen", "micro_sam_oob_validation_05202026_160046.csv")) |>
+  mutate(dataset = "chem_screen")
+shared_ms_best_cols <- intersect(names(ms_best_key), names(ms_best_cs))
+microsam_inf_best <- bind_rows(
+  ms_best_key |> select(all_of(shared_ms_best_cols)),
+  ms_best_cs  |> select(all_of(shared_ms_best_cols))
+) |> filter(abs(threshold - 0.5) < 1e-3)
+save(microsam_inf_best, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/microsam_inf_best.rda")
 

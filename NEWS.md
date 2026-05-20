@@ -80,3 +80,7 @@ summary
 # zfcht.cellcounter.datapkg.v9020 (development version)
 
 * messed up labelling
+
+# zfcht.cellcounter.datapkg.v9021 (development version)
+
+* add micro sam inference best runs
