@@ -1,4 +1,5 @@
 library(glue)
+library(tidyverse)
 ### all test split
 
 ## stardist
@@ -42,7 +43,7 @@ ms_cs <- map_dfr(0:1, function(i) {
     glue("{ms_base_dir}/chem_screen/micro_sam_oob_test_checkpoint_w{i}of2.csv"),
     show_col_types = FALSE
   ) |>
-    mutate(dataset = "keyence")
+    mutate(dataset = "chem_screen")
 })
 shared_ms_cols <- Reduce(intersect, list(names(ms_key), names(ms_cs)))
 microsam_inf <- bind_rows(
