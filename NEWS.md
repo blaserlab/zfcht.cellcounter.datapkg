@@ -84,3 +84,7 @@ summary
 # zfcht.cellcounter.datapkg.v9021 (development version)
 
 * add micro sam inference best runs
+
+# zfcht.cellcounter.datapkg.v9022 (development version)
+
+* more micro sam inference best runs
