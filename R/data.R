@@ -1274,3 +1274,94 @@
 #'}
 #' @details DETAILS
 "microsam_inf_best"
+
+
+#' Per-treatment training of chem-screen w/o untreated + given treatment values
+#' 's validation images
+#'
+#' @format A data frame with 193 rows and 24 variables:
+#' \describe{
+#'   \item{\code{file_x}}{Character. Image or prediction file name from the agreement-metrics table.}
+#'   \item{\code{threshold}}{Double. Instance-overlap threshold used to determine matches between predicted and reference cells.}
+#'   \item{\code{cellprob_threshold}}{Double. Cellpose cell-probability threshold used when generating instance masks.}
+#'   \item{\code{epoch}}{Double. Training epoch for the model checkpoint evaluated.}
+#'   \item{\code{inst_seg_type}}{Character. Instance-segmentation method or post-processing variant evaluated.}
+#'   \item{\code{train_test}}{Character. Data split assigned to the image, typically training or testing.}
+#'   \item{\code{ap}}{Double. Agreement score computed from true-positive, false-positive, and false-negative instance matches at the selected threshold.}
+#'   \item{\code{tp}}{Double. Number of matched instances counted as true positives.}
+#'   \item{\code{fp}}{Double. Number of unmatched predicted instances counted as false positives.}
+#'   \item{\code{fn}}{Double. Number of reference instances missed by the model and counted as false negatives.}
+#'   \item{\code{stem}}{Character. Normalized image stem used as a join key between agreement metrics and treatment counts.}
+#'   \item{\code{root_name}}{Character. Root image name after removing path and suffix components.}
+#'   \item{\code{useable}}{Logical. Usability flag carried from the agreement or image metadata table.}
+#'   \item{\code{file_y}}{Character. Image or count file name from the treatment-count table.}
+#'   \item{\code{model_treatment}}{Character. Treatment label used in the model/agreement output.}
+#'   \item{\code{source_csv}}{Character. Source CSV file containing the treatment-count record.}
+#'   \item{\code{well}}{Character. Plate well identifier for the chem-screen image.}
+#'   \item{\code{treatment}}{Character. Compound or treatment label from the treatment-count metadata.}
+#'   \item{\code{concentration}}{Double. Treatment concentration, in micromolar when available.}
+#'   \item{\code{usable}}{Logical. Usability flag from the treatment-count curation table.}
+#'   \item{\code{mcherry_score}}{Double. Manual mCherry-positive HSPC treatment count or score for the image.}
+#'   \item{\code{date}}{Character. Acquisition or curation date associated with the treatment-count record.}
+#'   \item{\code{path}}{Character. Original image path or relative path recorded for the treatment-count image.}
+#'   \item{\code{note}}{Character. Free-text notes from treatment-count curation.}
+#' }
+#' @source Validation: \code{~/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/treatment_run_val.sh}
+#' Training \code{~/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/gpu0_treat_swp.sh + gpu1_treat_swp.sh}
+#' @name chem_screen_treatment_counts_df
+"chem_screen_treatment_counts_df"
+
+#' @title Validation Metrics for UW Training w/ variable N-Training Images
+#' uses same split
+
+#' @format A data frame with 72 rows and 19 variables:
+#' \describe{
+#'   \item{\code{root_name}}{character root_name of file}
+#'   \item{\code{first_annotator_name}}{character human}
+#'   \item{\code{second_annotator_name}}{character model}
+#'   \item{\code{count_first_annotator}}{double count for konur's counts}
+#'   \item{\code{count_second_annotator}}{double count for treatment}
+#'   \item{\code{threshold}}{double threshold for IOU}
+#'   \item{\code{ap}}{double Average precision at IOU}
+#'   \item{\code{tp}}{double True positive at IOU}
+#'   \item{\code{fp}}{double False positive at IOU}
+#'   \item{\code{fn}}{double False negative at IOU}
+#'   \item{\code{precision}}{double Precision metric}
+#'   \item{\code{recall}}{double Recall metric}
+#'   \item{\code{f1}}{double F1 metric}
+#'   \item{\code{iou}}{double intersection-over-union threshold >=}
+#'   \item{\code{run_name}}{character name of the validation run}
+#'   \item{\code{interagreement_csv}}{character path to csv for interhuman agreement results}
+#'   \item{\code{hspc_model}}{character HSPC Starting Model}
+#'   \item{\code{cht_model}}{character CHT Starting Model}
+#'   \item{\code{n_train_imgs}}{integer Number of Training Images}
+#'}
+#' @details DETAILS
+"uw_by_n_val_metrics"
+
+#' @title Validation Metrics for Runx1:GFP w/ variable N-Training Images
+#' uses same split
+#' @format A data frame with 27 rows and 19 variables:
+#' #' \describe{
+#'   \item{\code{root_name}}{character root_name of file}
+#'   \item{\code{first_annotator_name}}{character human}
+#'   \item{\code{second_annotator_name}}{character model}
+#'   \item{\code{count_first_annotator}}{double count for konur's counts}
+#'   \item{\code{count_second_annotator}}{double count for treatment}
+#'   \item{\code{threshold}}{double threshold for IOU}
+#'   \item{\code{ap}}{double Average precision at IOU}
+#'   \item{\code{tp}}{double True positive at IOU}
+#'   \item{\code{fp}}{double False positive at IOU}
+#'   \item{\code{fn}}{double False negative at IOU}
+#'   \item{\code{precision}}{double Precision metric}
+#'   \item{\code{recall}}{double Recall metric}
+#'   \item{\code{f1}}{double F1 metric}
+#'   \item{\code{iou}}{double intersection-over-union threshold >=}
+#'   \item{\code{run_name}}{character name of the validation run}
+#'   \item{\code{interagreement_csv}}{character path to csv for interhuman agreement results}
+#'   \item{\code{hspc_model}}{character HSPC Starting Model}
+#'   \item{\code{cht_model}}{character CHT Starting Model}
+#'   \item{\code{n_train_imgs}}{integer Number of Training Images}
+#'}
+#' @details DETAILS
+"gfp_by_n_val_metrics"

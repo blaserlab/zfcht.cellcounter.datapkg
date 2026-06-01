@@ -88,3 +88,7 @@ summary
 # zfcht.cellcounter.datapkg.v9022 (development version)
 
 * more micro sam inference best runs
+
+# zfcht.cellcounter.datapkg.v9023 (development version)
+
+* add chem_screen treatments, uw, gfp, and updated cs microsam
