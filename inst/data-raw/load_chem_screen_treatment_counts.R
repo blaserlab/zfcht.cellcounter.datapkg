@@ -69,3 +69,5 @@ chem_screen_treatment_counts_df <- load_treatment_untreat_cellcounts(
   "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/inference/own_methods/full_pipeline/treat_untreat_inf_alt_rot"
 ) |>
   left_join(konur_counts, by = "root_name")
+
+save(chem_screen_treatment_counts_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/chem_screen_treatment_counts_df.rda")

@@ -92,3 +92,7 @@ summary
 # zfcht.cellcounter.datapkg.v9023 (development version)
 
 * add chem_screen treatments, uw, gfp, and updated cs microsam
+
+# zfcht.cellcounter.datapkg.v9024 (development version)
+
+* add chem_screen treatments, uw, gfp, and updated cs microsam w/ save
