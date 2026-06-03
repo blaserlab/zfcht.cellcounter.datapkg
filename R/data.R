@@ -870,6 +870,76 @@
 #' for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
 "inst_comparision_obj"
 
+
+
+#' Compare instance segmentation methods across for chem screen and keyqence when resized to goal diam = 15
+#'
+#' Computes paired statistical tests, adjusted p-values, annotation-ready
+#' significance labels, and summary statistics for each image type.
+#'
+#' @param df A data frame containing at least `img_type`, `inst_type`,
+#'   `f1_img`, and any grouping columns needed for the paired tests.
+#'
+#' @return A named list with four tibbles:
+#' \describe{
+#'   \item{`paired_tests`}{
+#'     Tibble with one row per `img_type` and columns:
+#'     \itemize{
+#'       \item `img_type`: image domain.
+#'       \item `n`: number of paired observations.
+#'       \item `p_cc_vs_recop`: paired-test p-value for cc vs recop.
+#'       \item `p_cc_vs_fps`: paired-test p-value for cc vs fps.
+#'       \item `p_recop_vs_fps`: paired-test p-value for recop vs fps.
+#'     }
+#'   }
+#'   \item{`paired_tests_long`}{
+#'     Long-format tibble with one row per `img_type` × comparison.
+#'     Columns include:
+#'     \itemize{
+#'       \item `img_type`
+#'       \item `n`
+#'       \item `comparison`
+#'       \item `p`: raw p-value
+#'       \item `p_adj`: multiple-testing adjusted p-value
+#'     }
+#'   }
+#'   \item{`p_annot`}{
+#'     Annotation-ready tibble for significance brackets in plots.
+#'     Columns include:
+#'     \itemize{
+#'       \item `img_type`
+#'       \item `n`
+#'       \item `comparison`
+#'       \item `p`
+#'       \item `p_adj`
+#'       \item `group1`
+#'       \item `group2`
+#'       \item `label`: significance label such as `"ns"`, `"*"`, `"**"`, or `"***"`
+#'       \item `ymax`
+#'       \item `y.position`
+#'     }
+#'   }
+#'   \item{`sum_df`}{
+#'     Summary tibble with one row per `img_type` × `inst_type`.
+#'     Columns include:
+#'     \itemize{
+#'       \item `img_type`
+#'       \item `inst_type`
+#'       \item `n`
+#'       \item `mean_f1_img`
+#'       \item `se_f1`
+#'       \item `mean_cell_size`
+#'     }
+#'   }
+#' }
+#'
+#' @details
+#' Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
+#' @source the function to calculate differences and create flows
+#' \code{/cellpose_r_modeling/python/experiments/analysis/instance_seg_comparision.py}
+#' for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
+"inst_comparision_obj_goal_fifteen"
+
 #' @title Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments
 #' @format A data frame with 26055 rows and 54 variables:
 #' \describe{

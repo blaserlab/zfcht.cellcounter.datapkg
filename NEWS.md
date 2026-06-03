@@ -96,3 +96,7 @@ summary
 # zfcht.cellcounter.datapkg.v9024 (development version)
 
 * add chem_screen treatments, uw, gfp, and updated cs microsam w/ save
+
+# zfcht.cellcounter.datapkg.v9025 (development version)
+
+* add chem_screen keyence semantic--> instance at goal diam = 15

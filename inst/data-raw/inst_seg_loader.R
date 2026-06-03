@@ -101,9 +101,115 @@ build_inst_seg_analysis <- function(
     threshold_keep = threshold_keep
   )
 
+  geo_mean <- function(x, eps = 1e-6) {
+    x <- x[!is.na(x)]
+    if (length(x) == 0) return(NA_real_)
+    exp(mean(log(pmax(x, eps))))
+  }
+
+  fps_threshold_scores <- base$inst_stats |>
+    dplyr::filter(inst_type == "fps") |>
+    dplyr::group_by(
+      img_type,
+      thr_relative,
+      minsize_frac_area,
+      min_distance_frac_radius
+    ) |>
+    dplyr::summarise(
+      geo_f1 = geo_mean(f1_per_img),
+      .groups = "drop"
+    )
+  geo_mean <- function(x, eps = 1e-6) {
+    x <- x[!is.na(x)]
+    if (length(x) == 0) return(NA_real_)
+    exp(mean(log(pmax(x, eps))))
+  }
+
+  shared_datasets <- c("keyence", "chem_screen")
+  independent_datasets <- c("uw")
+
+  # Score shared settings using FPS only
+  fps_setting_scores <- base$inst_stats |>
+    dplyr::filter(inst_type == "fps") |>
+    dplyr::group_by(
+      img_type,
+      thr_relative,
+      minsize_frac_area,
+      min_distance_frac_radius,
+      aug_type
+    ) |>
+    dplyr::summarise(
+      best_f1_for_setting = max(f1_per_img, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  # Force Keyence + Chem Screen to use the highest shared thr_relative
+  shared_thr_relative <- fps_setting_scores |>
+    dplyr::filter(img_type %in% shared_datasets) |>
+    dplyr::summarise(thr_relative = max(thr_relative, na.rm = TRUE)) |>
+    dplyr::pull(thr_relative)
+
+  # Pick ONE shared setting for Keyence + Chem Screen
+  shared_settings <- fps_setting_scores |>
+    dplyr::filter(
+      img_type %in% shared_datasets,
+      thr_relative == shared_thr_relative
+    ) |>
+    dplyr::group_by(
+      thr_relative,
+      minsize_frac_area,
+      min_distance_frac_radius,
+      aug_type
+    ) |>
+    dplyr::summarise(
+      geo_f1 = geo_mean(best_f1_for_setting),
+      n_datasets = dplyr::n_distinct(img_type),
+      .groups = "drop"
+    ) |>
+    dplyr::filter(n_datasets == length(shared_datasets)) |>
+    dplyr::slice_max(geo_f1, n = 1, with_ties = FALSE) |>
+    dplyr::select(
+      thr_relative,
+      minsize_frac_area,
+      min_distance_frac_radius,
+      aug_type
+    ) |>
+    tidyr::crossing(img_type = shared_datasets)
+
+  # UW keeps its own best setting
+  independent_settings <- fps_setting_scores |>
+    dplyr::filter(img_type %in% independent_datasets) |>
+    dplyr::group_by(img_type) |>
+    dplyr::slice_max(best_f1_for_setting, n = 1, with_ties = FALSE) |>
+    dplyr::ungroup() |>
+    dplyr::select(
+      img_type,
+      thr_relative,
+      minsize_frac_area,
+      min_distance_frac_radius,
+      aug_type
+    )
+
+  best_settings <- dplyr::bind_rows(
+    shared_settings,
+    independent_settings
+  )
+
+  # Within fixed shared settings, choose best rgb_to_grey separately
+  # for each dataset and instance strategy
   best_runs <- base$inst_stats |>
+    dplyr::inner_join(
+      best_settings,
+      by = c(
+        "img_type",
+        "thr_relative",
+        "minsize_frac_area",
+        "min_distance_frac_radius",
+        "aug_type"
+      )
+    ) |>
     dplyr::group_by(img_type, inst_type) |>
-    dplyr::slice_max(order_by = f1_per_img, n = 1, with_ties = FALSE) |>
+    dplyr::slice_max(f1_per_img, n = 1, with_ties = FALSE) |>
     dplyr::ungroup() |>
     dplyr::select(
       img_type, inst_type, threshold, rgb_to_grey, aug_type,
@@ -251,4 +357,16 @@ inst_comparision_obj_upd_uw_loading <- build_inst_seg_analysis(
 )
 save(inst_comparision_obj_upd_uw_loading, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj_upd_uw_loading.rda")
 
+ftn_paths <- c(
+  file.path(base_p, "keyence_goaldiam15_comp_inst_seg_AI_Manuscript_Images_060226.csv"),
+  file.path(base_p, "chem_screen_goaldiam15_comp_inst_seg_AI_Manuscript_Images_060226.csv")
+  )
+ftn_types <- c("keyence", "chem_screen")
 
+inst_comparision_obj_goal_fifteen <- build_inst_seg_analysis(
+  filepaths = ftn_paths,
+  img_types = ftn_types,
+  threshold_keep = 0.5,
+  average_cell_area = average_cell_area
+)
+save(inst_comparision_obj_goal_fifteen, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj_goal_fifteen.rda")
