@@ -100,3 +100,7 @@ summary
 # zfcht.cellcounter.datapkg.v9025 (development version)
 
 * add chem_screen keyence semantic--> instance at goal diam = 15
+
+# zfcht.cellcounter.datapkg.v9026 (development version)
+
+* add fn counts for out-of-range stitiched gt  

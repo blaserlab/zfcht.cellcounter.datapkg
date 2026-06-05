@@ -1,8 +1,9 @@
 library(tidyverse)
+
 bsdirr <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/inference/own_methods/full_pipeline"
-cdate <- "04182026"
+cdate <- "06052026"
 add_some_paths <- function(base_dir, split, mmddyyyy) {
-  df <- read_csv(file.path(base_dir, split, "stitched", paste0(split,"_interagreement_inst_pred_vs_seg_gt_",mmddyyyy,".csv"))) |>
+  df <- read_csv(file.path(base_dir, split, "stitched", paste0("keyence_interagreement_seg_gt_vs_inst_pred_",mmddyyyy,".csv"))) |>
     mutate(
       variant = "own_method",
       method = "own_method",
