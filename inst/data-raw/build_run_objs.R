@@ -1,5 +1,6 @@
 library(tidyverse)
 source(file.path(getwd(), "/inst/data-raw/load_all_runs.R"))
+source(file.path(getwd(), "inst/data-raw/build_training_hyperparams.R"))
 
 FULL_IMG_OD = "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img"
 M_OD = "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/models/gen_swp"
@@ -357,3 +358,17 @@ gen_comp_pw_full_img_training_spec <- tibble(
 
 gen_comp_pw_full_img_rt_df <- build_runtime_df(gen_comp_pw_full_img_training_spec)
 save(gen_comp_pw_full_img_rt_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_comp_pw_full_img_rt_df.rda")
+
+
+inst_training_hyperparams_df <- build_training_hyperparams_df(
+  full_img_ns_met_specs = full_img_ns_met_specs,
+  gen_comp_pw_full_img_training_spec = gen_comp_pw_full_img_training_spec
+)
+save(
+  inst_training_hyperparams_df,
+  file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_training_hyperparams_df.rda"
+)
+
+inst_training_hyperparam_unique_values_df <- build_training_hyperparam_unique_values_df(
+  inst_training_hyperparams_df
+)
