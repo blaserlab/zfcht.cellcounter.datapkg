@@ -66,6 +66,11 @@ load_val_interagreement <- function(
 
 bp <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/own_lab_sweep"
 uw_by_n_val_metrics <- load_val_interagreement(file.path(bp, "uw_images/full_sweep_alt/val_inference_upd_cht_R"))
+hspc_3em04_cht_3em04 <- load_val_interagreement(file.path(bp, "uw_images/full_sweep_upd/val_inference/hspc_3em04_cht_3em04"))
+hspc_1em04_cht_1em04 <- load_val_interagreement(file.path(bp, "uw_images/full_sweep_upd/val_inference/hspc_1em04_cht_1em04"))
+hspc_1em05_cht_1em05 <- load_val_interagreement(file.path(bp, "uw_images/full_sweep_upd/val_inference/hspc_1em05_cht_1em05"))
+hspc_3em05_cht_3em05 <- load_val_interagreement(file.path(bp, "uw_images/full_sweep_upd/val_inference/hspc_3em05_cht_3em05"))
+
 gfp_by_n_val_metrics <- load_val_interagreement(file.path(bp, "gfp_runx1/val_inference"))
 save(uw_by_n_val_metrics, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/uw_by_n_val_metrics.rda")
 save(gfp_by_n_val_metrics, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gfp_by_n_val_metrics.rda")

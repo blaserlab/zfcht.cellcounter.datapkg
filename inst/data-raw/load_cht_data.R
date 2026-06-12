@@ -12,7 +12,7 @@ k_df = file.path(k_output_dir, "full_img_split", "full_img_split_pick_red_origin
 cs_notlarge_json = file.path(cs_output_dir, "full_img_split", "best_Unet_tail_pick_red_original_rotation_04072026.json")
 cs_large_json = file.path(cs_output_dir, "large_img_split", "best_Unet_tail_pick_red_original_rotation_04072026.json")
 k_json = file.path(k_output_dir, "full_img_split", "best_Unet_tail_pick_red_original_04062026.json")
-
+.
 method_color_map <- c(
   "stardist"     = "#009E73",
   "stardist_noscale" = "#99D8C7",
@@ -25,8 +25,9 @@ method_color_map <- c(
   "chem_screen"  = "#B8860B",
   "chem_screen_large" = "#533c05",
   "cellpose_sam" = "#0072B2",
-  "global"       = "black",
-  "uw" = "#984EA3"
+  "own_method" = "#CC79A7",
+  "uw" = "#984EA3",
+  "interhuman" = "grey55"
 )
 
 build_cht_results_data <- function(

@@ -1435,3 +1435,17 @@
 #'}
 #' @details DETAILS
 "gfp_by_n_val_metrics"
+
+#' @title CHT Validation data by below/above CHT Cutoff
+#' @description usad same hyperparams
+#' @format A data frame with 22 rows and 6 variables:
+#' \describe{
+#'   \item{\code{tail_split_cutoff}}{double value of cutoff in CHT training}
+#'   \item{\code{metric}}{character Either single_dice or cell_detected_frac}
+#'   \item{\code{split_size}}{character normal=below cutoff large=above cutoff}
+#'   \item{\code{mean_score}}{double standard error of given metric}
+#'   \item{\code{se_score}}{double standard error of given metric}
+#'   \item{\code{n}}{integer number of validation images}
+#'}
+#' @details run with cli.sweep_train_splits.py
+"cs_cutoff_metrics"
