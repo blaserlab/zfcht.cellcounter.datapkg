@@ -104,3 +104,7 @@ summary
 # zfcht.cellcounter.datapkg.v9026 (development version)
 
 * add fn counts for out-of-range stitiched gt  
+
+# zfcht.cellcounter.datapkg.v9027 (development version)
+
+* add in cht cutoff data
