@@ -1409,6 +1409,36 @@
 #' @details DETAILS
 "uw_by_n_val_metrics"
 
+#' @title Validation Metrics for UW Training w/ variable N-Training Images updated
+#' for better pre-proccessing and more accurate instnace seg calculations
+#' uses same split
+
+#' @format A data frame with 144 rows and 19 variables:
+#' \describe{
+#'   \item{\code{root_name}}{character root_name of file}
+#'   \item{\code{first_annotator_name}}{character human}
+#'   \item{\code{second_annotator_name}}{character model}
+#'   \item{\code{count_first_annotator}}{double count for konur's counts}
+#'   \item{\code{count_second_annotator}}{double count for treatment}
+#'   \item{\code{threshold}}{double threshold for IOU}
+#'   \item{\code{ap}}{double Average precision at IOU}
+#'   \item{\code{tp}}{double True positive at IOU}
+#'   \item{\code{fp}}{double False positive at IOU}
+#'   \item{\code{fn}}{double False negative at IOU}
+#'   \item{\code{precision}}{double Precision metric}
+#'   \item{\code{recall}}{double Recall metric}
+#'   \item{\code{f1}}{double F1 metric}
+#'   \item{\code{iou}}{double intersection-over-union threshold >=}
+#'   \item{\code{run_name}}{character name of the validation run}
+#'   \item{\code{interagreement_csv}}{character path to csv for interhuman agreement results}
+#'   \item{\code{hspc_model}}{character HSPC Starting Model}
+#'   \item{\code{cht_model}}{character CHT Starting Model}
+#'   \item{\code{n_train_imgs}}{integer Number of Training Images}
+#'}
+#' @details DETAILS
+"uw_by_n_val_metrics"
+
+
 #' @title Validation Metrics for Runx1:GFP w/ variable N-Training Images
 #' uses same split
 #' @format A data frame with 27 rows and 19 variables:

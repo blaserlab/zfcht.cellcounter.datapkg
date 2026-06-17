@@ -426,5 +426,5 @@ cs_cutoff_metrics <- load_cs_cutoff_per_img_metrics(
     n = sum(!is.na(score)),
     .groups = "drop"
   )
-save(chosen_cht_model_val_data, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cs_cutoff_metrics.rda")
+save(cs_cutoff_metrics, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cs_cutoff_metrics.rda")
 
