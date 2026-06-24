@@ -112,3 +112,7 @@ summary
 # zfcht.cellcounter.datapkg.v9028 (development version)
 
 * updated uw ablation data
+
+# zfcht.cellcounter.datapkg.v9029 (development version)
+
+* add in cht data w/ updated compute metrics
