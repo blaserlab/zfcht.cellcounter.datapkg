@@ -383,6 +383,7 @@ cht_seg_rt_training_spec <- tibble(
   )
 )
 cht_seg_training_rt_df <- build_runtime_df(cht_seg_rt_training_spec)
+save(cht_seg_training_rt_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cht_seg_training_rt_df.rda")
 
 gen_comp_pw_full_img_rt_df <- build_runtime_df(gen_comp_pw_full_img_training_spec)
 save(gen_comp_pw_full_img_rt_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_comp_pw_full_img_rt_df.rda")
