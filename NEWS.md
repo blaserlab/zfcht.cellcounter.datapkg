@@ -116,3 +116,7 @@ summary
 # zfcht.cellcounter.datapkg.v9029 (development version)
 
 * add in cht data w/ updated compute metrics
+
+# zfcht.cellcounter.datapkg.v9030 (development version)
+
+* add in cht data w/ updated compute metrics + inference table

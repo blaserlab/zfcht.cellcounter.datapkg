@@ -1,8 +1,9 @@
 library(tidyverse)
 source(file.path(getwd(), "/inst/data-raw/load_all_runs.R"))
 
-FULL_IMG_OD = "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img"
-M_OD = "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/models/gen_swp"
+BASE_DIR <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images"
+FULL_IMG_OD <- file.path(BASE_DIR, "/output/gen_swp/full_img")
+M_OD <- file.path(BASE_DIR, "/models/gen_swp")
 
 ##### FIGURE 1 -- NO RESCALING -------------------------------------------######
 
@@ -355,140 +356,35 @@ gen_comp_pw_full_img_training_spec <- tibble(
   )
 )
 
+cs_cht_dir <- file.path(BASE_DIR, "output/own_lab_sweep/cht_training/chem_screen_gpu_usage_retrain/chem_screen_cht_gpu_retrain_combo_007__combo_000__default")
+cs_cht_sm_dir <- file.path(cs_cht_dir, "full_img_split")
+cs_cht_l_dir <- file.path(cs_cht_dir, "large_img_split")
+
+k_cht_dir <- file.path(BASE_DIR, "output/own_sweep/cht_training/keyence_gpu_usage_retrain/keyence_cht_gpu_retrain_combo_008__combo_000__default/full_img_split")
+
+cht_seg_rt_training_spec <- tibble(
+  method = c("u_net", "u_net", "u_net"),
+  dataset = c("keyence", "chem_screen", "chem_screen"),
+  variant = c("cht_seg", "cht_seg", "cht_seg_large"),
+  train_epoch_csv = c(
+    file.path(k_cht_dir, "Unet_tail_pick_red_original_06252026_epoch_metrics.csv"),
+    file.path(cs_cht_sm_dir, "Unet_tail_pick_red_original_rotation_06252026_epoch_metrics.csv"),
+    file.path(cs_cht_l_dir, "Unet_tail_pick_red_original_rotation_06252026_epoch_metrics.csv")
+    ),
+  train_sum_json = c(
+    file.path(k_cht_dir, "Unet_tail_pick_red_original_06252026_training_summary.json"),
+    file.path(cs_cht_sm_dir, "Unet_tail_pick_red_original_rotation_06252026_training_summary.json"),
+    file.path(cs_cht_l_dir, "Unet_tail_pick_red_original_rotation_06252026_training_summary.json")
+  ),
+  run_config_json = c(
+    file.path(k_cht_dir, "best_Unet_tail_pick_red_original_06252026.json"),
+    file.path(cs_cht_sm_dir, "best_Unet_tail_pick_red_original_rotation_06252026.json"),
+    file.path(cs_cht_l_dir, "best_Unet_tail_pick_red_original_rotation_06252026.json")
+  )
+)
+cht_seg_training_rt_df <- build_runtime_df(cht_seg_rt_training_spec)
+
 gen_comp_pw_full_img_rt_df <- build_runtime_df(gen_comp_pw_full_img_training_spec)
 save(gen_comp_pw_full_img_rt_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_comp_pw_full_img_rt_df.rda")
 
 
-normalize_home_to_shell <- function(x) {
-  home <- normalizePath("~", mustWork = FALSE)
-
-  x %>%
-    as.character() %>%
-    # convert ~/network/... to $HOME/network/...
-    sub("^~(?=/|$)", "$HOME", ., perl = TRUE) %>%
-    # convert /home/username/network/... to $HOME/network/... if needed
-    sub(paste0("^", gsub("([\\W])", "\\\\\\1", home), "(?=/|$)"), "$HOME", ., perl = TRUE)
-}
-
-make_inference_launcher_csv <- function(
-    spec,
-    shared_input_dir,
-    out_csv = NULL,
-    split = "validation",
-    drop_missing_run_json = FALSE
-) {
-
-  method_to_strategy <- c(
-    "cellpose_sam" = "cellpose-sam",
-    "cellpose-sam" = "cellpose-sam",
-    "stardist" = "stardist",
-    "micro_sam" = "microsam",
-    "microsam" = "microsam",
-    "u_net" = "u-net",
-    "unet" = "u-net",
-    "u-net" = "u-net"
-  )
-
-  strategy_to_env <- c(
-    "cellpose-sam" = "tail_label",
-    "stardist" = "sdst_env",
-    "microsam" = "micro-sam_env",
-    "u-net" = "zf_cht_cell_counter_test"
-  )
-
-  variant_to_input_scope <- c(
-    "cht" = "cht",
-    "cht_crop" = "cht",
-    "crop_by_cht" = "cht",
-
-    "patchwise" = "patch",
-    "patches" = "patch",
-    "patch" = "patch",
-
-    "full_img" = "full_img",
-    "full_image" = "full_img",
-    "no_scale" = "full_img"
-  )
-
-  input_scope_to_folder <- c(
-    "cht" = "crop_by_cht",
-    "patch" = "patches",
-    "full_img" = "all_img_split"
-  )
-
-  spec_clean <- spec %>%
-    filter(method != "interhuman") %>%
-    mutate(
-      method = as.character(method),
-      variant = as.character(variant),
-      dataset = as.character(dataset)
-    )
-
-  bad_methods <- setdiff(unique(spec_clean$method), names(method_to_strategy))
-  if (length(bad_methods) > 0) {
-    stop(
-      "Unmapped method(s): ",
-      paste(bad_methods, collapse = ", "),
-      call. = FALSE
-    )
-  }
-
-  bad_variants <- setdiff(unique(spec_clean$variant), names(variant_to_input_scope))
-  if (length(bad_variants) > 0) {
-    stop(
-      "Unmapped variant(s): ",
-      paste(bad_variants, collapse = ", "),
-      call. = FALSE
-    )
-  }
-
-  launcher_csv <- spec_clean %>%
-    mutate(
-      STRATEGY = unname(method_to_strategy[method]),
-      CONDA_ENV = unname(strategy_to_env[STRATEGY]),
-
-      DATASET_NAME = dataset,
-
-      INPUT_SCOPE = unname(variant_to_input_scope[variant]),
-      input_folder = unname(input_scope_to_folder[INPUT_SCOPE]),
-
-      RUN_JSON = normalize_home_to_shell(run_config_json),
-
-      INPUT_DIR = file.path(
-        shared_input_dir,
-        DATASET_NAME,
-        input_folder,
-        split
-      )
-    ) %>%
-    select(
-      STRATEGY,
-      CONDA_ENV,
-      RUN_JSON,
-      INPUT_DIR,
-      DATASET_NAME,
-      INPUT_SCOPE
-    )
-
-  if (drop_missing_run_json) {
-    launcher_csv <- launcher_csv %>%
-      filter(!is.na(RUN_JSON), RUN_JSON != "")
-  }
-
-  if (!is.null(out_csv)) {
-    readr::write_csv(launcher_csv, out_csv, na = "")
-  }
-
-  launcher_csv
-}
-
-## creating csv for inference
-shared_input_dir <- path.expand("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/shared_splits")
-out_csv_path <-  path.expand("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/generalist_validation_launcher.csv")
-
-launcher_csv <- make_inference_launcher_csv(
-  spec = gen_comp_pw_full_img_spec,
-  shared_input_dir = shared_input_dir,
-  out_csv = out_csv_path,
-  split = "validation"
-)
