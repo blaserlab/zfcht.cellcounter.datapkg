@@ -124,3 +124,8 @@ summary
 # zfcht.cellcounter.datapkg.v9031 (development version)
 
 * add in latency + throughput data + chem screen unusable
+
+# zfcht.cellcounter.datapkg.v9032 (development version)
+
+* forgot to save from above
+

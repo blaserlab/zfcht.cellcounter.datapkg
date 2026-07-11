@@ -523,5 +523,6 @@ gen_sgl_img_latency_df <- add_full_image_equiv_metrics(
 
 ## use comparision_dir to distinguish b/w main for latency and throughput for throughput
 gen_latency_throughput_dervied_obj <- rbind(cp_multiimg_throughput_dir, gen_sgl_img_latency_df)
+save(gen_latency_throughput_dervied_obj, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_latency_throughput_dervied_obj.rda")
 
 
