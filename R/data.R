@@ -1586,28 +1586,28 @@
 #' these were all ran with {\code{/cellpose_r_modeling/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
 "own_method_latency_df"
 
-#' Own-method U-Net latency benchmark results
+#' Generalist model latency and throughput benchmark results
 #'
 #' @description
-#' Latency benchmark results for the custom U-Net pipeline used to quantify
-#' hematopoietic stem and progenitor cells (HSPCs) in zebrafish images. The
-#' object contains benchmark timing, throughput, memory-use, and full-image
-#' equivalent metrics across datasets, pipeline stages, input scopes, and batch
-#' sizes.
+#' Latency and throughput benchmark results for generalist cell-segmentation
+#' models evaluated on zebrafish HSPC image-analysis inputs. The object contains
+#' timing, throughput, memory-use, and full-image-equivalent metrics across
+#' models, datasets, input scopes, benchmark modes, and batch sizes.
 #'
-#' @format A data frame with 64 rows and 33 variables:
+#' @format A data frame with 53 rows and 35 variables:
 #' \describe{
-#'   \item{\code{strategy}}{Benchmarked model or pipeline strategy. For this object, the primary strategy is the custom U-Net pipeline.}
+#'   \item{\code{strategy}}{Benchmarked generalist segmentation model or strategy, such as \code{cellpose-sam}, \code{microsam}, or \code{stardist}.}
+#'   \item{\code{run_json}}{Path or identifier for the run-configuration JSON when available; may be missing if the benchmark was inferred from file paths alone.}
 #'   \item{\code{dataset_name}}{Dataset used for benchmarking, such as \code{keyence}, \code{chem_screen}, or \code{combined}.}
-#'   \item{\code{input_scope}}{Input type passed to the benchmarked stage. For the own-method pipeline, this may include CHT-region inputs or HSPC-patch inputs.}
-#'   \item{\code{output_table}}{Name of the benchmark output table or CSV-derived benchmark identifier.}
+#'   \item{\code{input_scope}}{Input representation passed to the model, such as \code{full_img}, \code{cht}, or \code{patches}.}
+#'   \item{\code{benchmark_table}}{Name of the benchmark table or CSV-derived benchmark identifier.}
 #'   \item{\code{source_file}}{Absolute path to the source CSV file from which the benchmark row was read.}
-#'   \item{\code{stage}}{Pipeline stage being benchmarked, such as CHT segmentation or HSPC segmentation.}
-#'   \item{\code{n_inputs}}{Number of input images, regions, or patches processed in the benchmark run.}
-#'   \item{\code{batch_size}}{Batch size used during inference for the benchmark run.}
+#'   \item{\code{stage}}{Benchmark stage, such as \code{hspc_segmentation} or \code{single_image_latency}.}
+#'   \item{\code{n_inputs}}{Number of raw inputs processed in the benchmark run. Inputs may represent full images, CHT crops, or patches depending on \code{input_scope}.}
+#'   \item{\code{batch_size}}{Batch size or internal batch size used during inference.}
 #'   \item{\code{device}}{Compute device used for inference, such as \code{cuda:0}.}
 #'   \item{\code{gpu_name}}{Name of the GPU used for the benchmark run.}
-#'   \item{\code{warmup_runs}}{Number of warmup runs performed before timing.}
+#'   \item{\code{warmup_runs}}{Number of warmup runs performed before timed benchmarking.}
 #'   \item{\code{repeat_runs}}{Number of timed repeat runs used to compute summary statistics.}
 #'   \item{\code{wall_time_mean_s}}{Mean wall-clock runtime in seconds across timed runs.}
 #'   \item{\code{wall_time_median_s}}{Median wall-clock runtime in seconds across timed runs.}
@@ -1615,15 +1615,16 @@
 #'   \item{\code{wall_time_min_s}}{Minimum wall-clock runtime in seconds across timed runs.}
 #'   \item{\code{wall_time_max_s}}{Maximum wall-clock runtime in seconds across timed runs.}
 #'   \item{\code{process_cpu_time_mean_s}}{Mean CPU process time in seconds during the benchmark run.}
-#'   \item{\code{throughput_inputs_per_s}}{Throughput measured as input images, regions, or patches processed per second.}
+#'   \item{\code{throughput_inputs_per_s}}{Throughput measured as raw inputs processed per second.}
 #'   \item{\code{ms_per_input}}{Milliseconds per raw benchmark input.}
 #'   \item{\code{peak_cpu_ram_gb}}{Peak CPU RAM usage in gigabytes.}
 #'   \item{\code{peak_gpu_allocated_gb}}{Peak allocated GPU memory in gigabytes as reported by the deep learning framework.}
 #'   \item{\code{peak_gpu_reserved_gb}}{Peak reserved GPU memory in gigabytes as reported by the deep learning framework.}
 #'   \item{\code{nvidia_smi_gpu_vram_peak_gb}}{Peak GPU VRAM usage in gigabytes as measured with \code{nvidia-smi}.}
 #'   \item{\code{gpu_query_note}}{Notes describing how GPU memory usage was queried or interpreted.}
-#'   \item{\code{output_path}}{Path to benchmark output files when available; may be missing if outputs were not written or retained.}
-#'   \item{\code{notes}}{Free-text notes describing benchmark conditions, run settings, or caveats.}
+#'   \item{\code{output_path}}{Path to benchmark output files when available.}
+#'   \item{\code{notes}}{Free-text notes describing benchmark conditions, run settings, internal batch size, dataset, input scope, or output-writing behavior.}
+#'   \item{\code{comparison_dir}}{Benchmark comparison directory inferred from the file path, typically \code{main} for final single-image latency benchmarks or \code{throughput} for throughput-sweep benchmarks.}
 #'   \item{\code{patches_per_full_img}}{Number of patch-level inputs corresponding to one full-image equivalent. Set to 1 for non-patch input scopes.}
 #'   \item{\code{n_full_img_equiv}}{Number of full-image-equivalent inputs represented by the benchmark run.}
 #'   \item{\code{n_patches_equiv}}{Number of patch-equivalent inputs represented by the benchmark run.}
@@ -1635,8 +1636,7 @@
 #' @details
 #' latency ran with {\code{/cellpose_r_modeling/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
 #' throughput ran with {\code{/cellpose_r_modeling/python/experiments/in_lab_shell/inference/benchmark_generalist_oom_sweep_from_csv.sh}
-
-"own_method_latency_df"
+"gen_latency_throughput_dervied_obj"
 
 #' @title DATASET_TITLE
 #' @description DATASET_DESCRIPTION
