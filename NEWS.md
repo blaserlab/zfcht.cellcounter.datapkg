@@ -120,3 +120,7 @@ summary
 # zfcht.cellcounter.datapkg.v9030 (development version)
 
 * add in cht data w/ updated compute metrics + inference table
+
+# zfcht.cellcounter.datapkg.v9031 (development version)
+
+* add in latency + throughput data + chem screen unusable
