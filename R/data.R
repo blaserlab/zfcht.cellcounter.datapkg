@@ -727,8 +727,8 @@
 #' }
 #'
 #' @details
-#' @source the function to sweep many different training params `cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py`
-#' for the configs :`cellpose_r_modeling/python/experiments/training/configs`
+#' @source the function to sweep many different training params `zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py`
+#' for the configs :`zf_cht_cell_counter_project/python/experiments/training/configs`
 #'
 #' \code{own_hspc_runtime_all}
 "own_hspc_runtime_all"
@@ -789,8 +789,8 @@
 #' @details
 #' Combined training summary for HSPC experiments generated from per-run JSON and metric CSV outputs.
 #' @source the function to sweep many different training params
-#' \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
-#' for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
+#' \code{zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
+#' for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
 "own_hspc_metrics_all"
 
 #' @title Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments
@@ -853,8 +853,8 @@
 #' }
 #' @details Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
 #' @source the function to sweep many different training params
-#' \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
-#' for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
+#' \code{zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
+#' for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
 "own_hspc_validation_all"
 
 #' Compare instance segmentation methods across image types
@@ -921,7 +921,7 @@
 #' @details
 #' Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
 #' @source the function to calculate differences and create flows
-#' \code{/cellpose_r_modeling/python/experiments/analysis/instance_seg_comparision.py}
+#' \code{/zf_cht_cell_counter_project/python/experiments/analysis/instance_seg_comparision.py}
 #' for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
 "inst_comparision_obj"
 
@@ -991,7 +991,7 @@
 #' @details
 #' Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
 #' @source the function to calculate differences and create flows
-#' \code{/cellpose_r_modeling/python/experiments/analysis/instance_seg_comparision.py}
+#' \code{/zf_cht_cell_counter_project/python/experiments/analysis/instance_seg_comparision.py}
 #' for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
 "inst_comparision_obj_goal_fifteen"
 
@@ -1055,8 +1055,8 @@
 #' }
 #' @details Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
 #' @source the function to sweep many different training params
-#' \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
-#' for the configs : \code{cellpose_r_modeling/python/experiments/training/configs}
+#' \code{zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
+#' for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
 "own_hspc_validation_all"
 
 #' Compare instance segmentation methods across image types w/ updated UW image loading
@@ -1123,7 +1123,7 @@
 #' @details
 #' Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
 #' @source the function to calculate differences and create flows
-#' \code{/cellpose_r_modeling/python/experiments/analysis/instance_seg_comparision_constrained.py}
+#' \code{/zf_cht_cell_counter_project/python/experiments/analysis/instance_seg_comparision_constrained.py}
 #' for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
 "inst_comparision_obj_upd_uw_loading"
 
@@ -1153,7 +1153,7 @@
 #' }
 #' @details Note: This reflects the metrics when using predicted CHT masks
 #' @source  Bash script calling run_count.py
-#' ~/xavier_workspace/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/run_full_val.sh
+#' ~/xavier_workspace/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/run_full_val.sh
 "full_pipeline_validation_inst_metrics"
 
 
@@ -1431,8 +1431,8 @@
 #'   \item{\code{path}}{Character. Original image path or relative path recorded for the treatment-count image.}
 #'   \item{\code{note}}{Character. Free-text notes from treatment-count curation.}
 #' }
-#' @source Validation: \code{~/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/treatment_run_val.sh}
-#' Training \code{~/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/gpu0_treat_swp.sh + gpu1_treat_swp.sh}
+#' @source Validation: \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/treatment_run_val.sh}
+#' Training \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/gpu0_treat_swp.sh + gpu1_treat_swp.sh}
 #' @name chem_screen_treatment_counts_df
 "chem_screen_treatment_counts_df"
 
@@ -1583,7 +1583,7 @@
 #' }
 #'
 #' @details
-#' these were all ran with {\code{/cellpose_r_modeling/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
+#' these were all ran with {\code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
 "own_method_latency_df"
 
 #' Generalist model latency and throughput benchmark results
@@ -1634,13 +1634,13 @@
 #' }
 #'
 #' @details
-#' latency ran with {\code{/cellpose_r_modeling/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
-#' throughput ran with {\code{/cellpose_r_modeling/python/experiments/in_lab_shell/inference/benchmark_generalist_oom_sweep_from_csv.sh}
+#' latency ran with {\code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
+#' throughput ran with {\code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_oom_sweep_from_csv.sh}
 "gen_latency_throughput_dervied_obj"
 
-#' @title DATASET_TITLE
-#' @description DATASET_DESCRIPTION
-#' @format A data frame with 317 rows and 6 variables:
+#' @title Excluded images for ibrutinib and untreated runs
+#' @description First annotator wrote the notes and made these decisions at the high-throughput imaging center
+#' @format A data frame with 96 rows and 6 variables:
 #' \describe{
 #'   \item{\code{well}}{character Well used in chem screen character then number i.e. A12}
 #'   \item{\code{treatment}}{character drug used in chem screen}
