@@ -129,3 +129,7 @@ summary
 
 * forgot to save from above
 
+# zfcht.cellcounter.datapkg.v9033 (development version)
+
+* add in cv2_roi localization instance segmentation data
+

@@ -1,24 +1,40 @@
 library(tidyverse)
+
+# -------------------------------------------------------------------------
+# Configuration
+# -------------------------------------------------------------------------
+
 metric <- "f1"
-bsdirr <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/inference/own_methods/full_pipeline"
-cdate <- "06052026"
-ndate <- "07172026"
-add_some_paths_legacy <- function(base_dir, split, mmddyyyy) {
-  df <- read_csv(file.path(base_dir, split, "stitched", paste0("keyence_interagreement_seg_gt_vs_inst_pred_",mmddyyyy,".csv"))) |>
+
+bsdirr <- path.expand(
+  "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/inference/own_methods/full_pipeline"
+)
+
+updated_results_dir <- file.path(
+  bsdirr,
+  "upd_cv2_roi_local"
+)
+
+legacy_date <- "06052026"
+new_legacy_date <- "07172026"
+upd_cv2_date <- "08082026"
+
+splits <- c(
+  "keyence",
+  "chem_screen",
+  "combined"
+)
+
+# -------------------------------------------------------------------------
+# Add common columns and recalculate F1 consistently
+# -------------------------------------------------------------------------
+
+add_metric_columns <- function(df, split) {
+  df |>
     mutate(
       variant = "own_method",
       method = "own_method",
-      dataset = split
-    )
-}
-add_some_paths <- function(base_dir, split, mmddyyyy) {
-  df <- read_csv(file.path(base_dir, split, "stitched", paste0(split, "_interagreement_seg_gt_vs_inst_pred_",mmddyyyy,".csv"))) |>
-    mutate(
-      variant = "own_method",
-      method = "own_method",
-      dataset = split
-    ) |>
-    mutate(
+      dataset = split,
       f1 = if_else(
         2 * tp + fp + fn > 0,
         2 * tp / (2 * tp + fp + fn),
@@ -26,27 +42,186 @@ add_some_paths <- function(base_dir, split, mmddyyyy) {
       )
     )
 }
-splits <- c("keyence", "chem_screen", "combined")
 
-splits <- c("keyence", "chem_screen", "combined")
+# -------------------------------------------------------------------------
+# Read original legacy results
+# -------------------------------------------------------------------------
 
-full_pipeline_validation_inst_metrics <- lapply(splits, function(split) {
-  add_some_paths_legacy(bsdirr, split, cdate)
-}) |>
-  bind_rows() |>
+read_legacy_results <- function(
+    base_dir,
+    split,
+    mmddyyyy
+) {
+  csv_file <- file.path(
+    base_dir,
+    split,
+    "stitched",
+    paste0(
+      "keyence_interagreement_seg_gt_vs_inst_pred_",
+      mmddyyyy,
+      ".csv"
+    )
+  )
+
+  if (!file.exists(csv_file)) {
+    stop(
+      "Original results file does not exist:\n",
+      csv_file
+    )
+  }
+
+  read_csv(
+    csv_file,
+    show_col_types = FALSE
+  ) |>
+    add_metric_columns(split = split)
+}
+
+# -------------------------------------------------------------------------
+# Find and read a new results file
+# -------------------------------------------------------------------------
+
+read_updated_results <- function(
+    base_dir,
+    split,
+    mmddyyyy
+) {
+  stitched_dir <- file.path(
+    base_dir,
+    split,
+    "stitched"
+  )
+
+  if (!dir.exists(stitched_dir)) {
+    stop(
+      "Stitched directory does not exist:\n",
+      stitched_dir
+    )
+  }
+
+  file_pattern <- paste0(
+    "^",
+    split,
+    ".*interagreement_seg_gt_vs_inst_pred.*",
+    mmddyyyy,
+    "\\.csv$"
+  )
+
+  matching_files <- list.files(
+    path = stitched_dir,
+    pattern = file_pattern,
+    full.names = TRUE,
+    ignore.case = TRUE
+  )
+
+  if (length(matching_files) != 1) {
+    stop(
+      "Expected exactly one matching CSV for split '",
+      split,
+      "' in:\n",
+      stitched_dir,
+      "\nPattern: ",
+      file_pattern,
+      "\nFound ",
+      length(matching_files),
+      " matching files.",
+      if (length(matching_files) > 0) {
+        paste0(
+          "\nMatching files:\n",
+          paste(
+            basename(matching_files),
+            collapse = "\n"
+          )
+        )
+      } else {
+        ""
+      }
+    )
+  }
+
+  read_csv(
+    matching_files[[1]],
+    show_col_types = FALSE
+  ) |>
+    add_metric_columns(split = split)
+}
+
+# -------------------------------------------------------------------------
+# Read original results
+# -------------------------------------------------------------------------
+
+full_pipeline_validation_inst_metrics <- map_dfr(
+  splits,
+  \(split) {
+    read_legacy_results(
+      base_dir = bsdirr,
+      split = split,
+      mmddyyyy = legacy_date
+    )
+  }
+) |>
   filter(root_name != "summary")
 
-new_legacy_inst_metrics <- lapply(splits, function(split) {
-  add_some_paths(file.path(bsdirr, "legacy"), split, ndate)
-}) |>
-  bind_rows() |>
+# -------------------------------------------------------------------------
+# Read new legacy results
+# -------------------------------------------------------------------------
+
+new_legacy_inst_metrics <- map_dfr(
+  splits,
+  \(split) {
+    read_updated_results(
+      base_dir = updated_results_dir,
+      split = split,
+      mmddyyyy = new_legacy_date
+    )
+  }
+) |>
   filter(root_name != "summary")
 
-new_cv2_inst_metrics <- lapply(splits, function(split) {
-  add_some_paths(file.path(bsdirr, "upd_cv2_roi_local"), split, ndate)
-}) |>
-  bind_rows() |>
+# -------------------------------------------------------------------------
+# Read CV2 ROI-local results
+# -------------------------------------------------------------------------
+
+new_cv2_inst_metrics <- map_dfr(
+  splits,
+  \(split) {
+    read_updated_results(
+      base_dir = updated_results_dir,
+      split = split,
+      mmddyyyy = upd_cv2_date
+    )
+  }
+) |>
   filter(root_name != "summary")
+
+# -------------------------------------------------------------------------
+# Confirm that the requested metric exists
+# -------------------------------------------------------------------------
+
+metric_tables <- list(
+  original = full_pipeline_validation_inst_metrics,
+  new_legacy = new_legacy_inst_metrics,
+  cv2_roi_local = new_cv2_inst_metrics
+)
+
+missing_metric_tables <- names(metric_tables)[
+  !map_lgl(
+    metric_tables,
+    \(df) metric %in% names(df)
+  )
+]
+
+if (length(missing_metric_tables) > 0) {
+  stop(
+    "Metric '",
+    metric,
+    "' is missing from: ",
+    paste(
+      missing_metric_tables,
+      collapse = ", "
+    )
+  )
+}
 
 original_metrics <- full_pipeline_validation_inst_metrics |>
   transmute(
@@ -71,61 +246,11 @@ new_metrics <- bind_rows(
       new_value = .data[[metric]]
     )
 )
-
-metric_differences <- new_metrics |>
-  left_join(
-    original_metrics,
-    by = c("dataset", "root_name")
-  ) |>
-  mutate(
-    difference = new_value - original_value
+full_pipeline_validation_inst_metrics <- new_metrics |>
+  filter(implementation == "CV2 ROI-local")
+save(
+  full_pipeline_validation_inst_metrics,
+  file = path.expand(
+    "~/xavier_workspace/zfcht.cellcounter.datapkg/data/full_pipeline_validation_inst_metrics.rda"
   )
-
-difference_plot <- ggplot(
-  metric_differences,
-  aes(
-    x = difference,
-    y = root_name,
-    color = implementation
-  )
-) +
-  geom_vline(
-    xintercept = 0,
-    color = "grey60",
-    linewidth = 0.5,
-    linetype = "dashed"
-  ) +
-  geom_point(
-    position = position_dodge(width = 0.5),
-    size = 2,
-    alpha = 0.85
-  ) +
-  facet_grid(
-    dataset ~ .,
-    scales = "free_y",
-    space = "free_y"
-  ) +
-  labs(
-    x = paste0("Change in ", metric, " (new \u2212 original)"),
-    y = NULL,
-    color = "Implementation"
-  ) +
-  theme_bw() +
-  theme(
-    strip.text = element_text(face = "bold"),
-    panel.grid.major.y = element_line(color = "grey92"),
-    panel.grid.minor = element_blank(),
-    legend.position = "top"
-  )
-
-difference_plot
-
-metric_differences |>
-  group_by(dataset, implementation) |>
-  summarise(
-    mean_difference = mean(difference, na.rm = TRUE),
-    mean_absolute_difference = mean(abs(difference), na.rm = TRUE),
-    .groups = "drop"
-  )
-
-save(full_pipeline_validation_inst_metrics, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/full_pipeline_validation_inst_metrics.rda")
+)
