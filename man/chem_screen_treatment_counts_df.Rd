@@ -35,8 +35,8 @@ A data frame with 193 rows and 24 variables:
 }
 }
 \source{
-Validation: \code{~/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/treatment_run_val.sh}
-Training \code{~/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/gpu0_treat_swp.sh + gpu1_treat_swp.sh}
+Validation: \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/treatment_run_val.sh}
+Training \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/gpu0_treat_swp.sh + gpu1_treat_swp.sh}
 }
 \usage{
 chem_screen_treatment_counts_df

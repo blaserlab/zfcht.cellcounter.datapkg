@@ -25,10 +25,6 @@ splits <- c(
   "combined"
 )
 
-# -------------------------------------------------------------------------
-# Add common columns and recalculate F1 consistently
-# -------------------------------------------------------------------------
-
 add_metric_columns <- function(df, split) {
   df |>
     mutate(
@@ -42,10 +38,6 @@ add_metric_columns <- function(df, split) {
       )
     )
 }
-
-# -------------------------------------------------------------------------
-# Read original legacy results
-# -------------------------------------------------------------------------
 
 read_legacy_results <- function(
     base_dir,
@@ -77,9 +69,6 @@ read_legacy_results <- function(
     add_metric_columns(split = split)
 }
 
-# -------------------------------------------------------------------------
-# Find and read a new results file
-# -------------------------------------------------------------------------
 
 read_updated_results <- function(
     base_dir,
@@ -98,7 +87,6 @@ read_updated_results <- function(
       stitched_dir
     )
   }
-
   file_pattern <- paste0(
     "^",
     split,
@@ -146,10 +134,6 @@ read_updated_results <- function(
     add_metric_columns(split = split)
 }
 
-# -------------------------------------------------------------------------
-# Read original results
-# -------------------------------------------------------------------------
-
 full_pipeline_validation_inst_metrics <- map_dfr(
   splits,
   \(split) {
@@ -162,9 +146,6 @@ full_pipeline_validation_inst_metrics <- map_dfr(
 ) |>
   filter(root_name != "summary")
 
-# -------------------------------------------------------------------------
-# Read new legacy results
-# -------------------------------------------------------------------------
 
 new_legacy_inst_metrics <- map_dfr(
   splits,
@@ -177,10 +158,6 @@ new_legacy_inst_metrics <- map_dfr(
   }
 ) |>
   filter(root_name != "summary")
-
-# -------------------------------------------------------------------------
-# Read CV2 ROI-local results
-# -------------------------------------------------------------------------
 
 new_cv2_inst_metrics <- map_dfr(
   splits,
@@ -246,10 +223,9 @@ new_metrics <- bind_rows(
       new_value = .data[[metric]]
     )
 )
-full_pipeline_validation_inst_metrics <- new_metrics |>
-  filter(implementation == "CV2 ROI-local")
+
 save(
-  full_pipeline_validation_inst_metrics,
+  new_cv2_inst_metrics,
   file = path.expand(
     "~/xavier_workspace/zfcht.cellcounter.datapkg/data/full_pipeline_validation_inst_metrics.rda"
   )

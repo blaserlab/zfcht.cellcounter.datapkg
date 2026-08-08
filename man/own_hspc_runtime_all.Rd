@@ -82,8 +82,8 @@ A data frame with 1601 rows and 72 variables:
 }
 }
 \source{
-the function to sweep many different training params \code{cellpose_r_modeling/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
-for the configs :\code{cellpose_r_modeling/python/experiments/training/configs}
+the function to sweep many different training params \code{zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
+for the configs :\code{zf_cht_cell_counter_project/python/experiments/training/configs}
 
 \code{own_hspc_runtime_all}
 }

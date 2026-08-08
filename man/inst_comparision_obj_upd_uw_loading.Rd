@@ -9,7 +9,7 @@ An object of class \code{list} of length 11.
 }
 \source{
 the function to calculate differences and create flows
-\code{/cellpose_r_modeling/python/experiments/analysis/instance_seg_comparision_constrained.py}
+\code{/zf_cht_cell_counter_project/python/experiments/analysis/instance_seg_comparision_constrained.py}
 for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
 }
 \usage{

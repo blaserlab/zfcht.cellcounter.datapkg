@@ -28,7 +28,7 @@ A data frame with 66 rows and 17 variables:
 }
 \source{
 Bash script calling run_count.py
-~/xavier_workspace/cellpose_r_modeling/python/experiments/in_lab_shell/own_methods/run_full_val.sh
+~/xavier_workspace/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/run_full_val.sh
 }
 \usage{
 full_pipeline_validation_inst_metrics
