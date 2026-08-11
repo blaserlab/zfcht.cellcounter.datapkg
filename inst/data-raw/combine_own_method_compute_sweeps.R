@@ -1,3 +1,4 @@
+source(file.path(getwd(), "/inst/data-raw/combine_generalist_compute_sweeps.R"))
 library(tidyverse)
 
 .normalize_own_names <- function(x) {
@@ -495,7 +496,7 @@ write.csv(
   quote = FALSE
 )
 
-third_chem_screen_hspc <- own_method_latency_df |>
+third_chem_screen_hspc <- init_own_method_latency_df |>
   filter(
     dataset_name == "chem_screen",
     input_scope == "hspc",
@@ -531,8 +532,6 @@ readr::write_csv(
   batch_config_third_chem,
   "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/own_lab_sweep/own_method_found_batch_sizes_second_chem_hspc.csv",
 )
-
-batch_config_second_chem
 
 new_base <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/inference/own_methods"
 l_base <- file.path(new_base, "upd_pipeline_latency_cv2_roi_local")

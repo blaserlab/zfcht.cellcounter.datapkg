@@ -141,4 +141,8 @@ summary
 
 * messed up naming for full_pipeline_validation_inst_metrics
 
+# zfcht.cellcounter.datapkg.v9036 (development version)
+
+* new own model cv2_roi latency + throughput data
+
 
