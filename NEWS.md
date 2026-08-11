@@ -137,3 +137,8 @@ summary
 
 * saved wrong localization file
 
+# zfcht.cellcounter.datapkg.v9035 (development version)
+
+* messed up naming for full_pipeline_validation_inst_metrics
+
+

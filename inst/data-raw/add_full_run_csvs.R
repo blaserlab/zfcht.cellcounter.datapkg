@@ -224,8 +224,9 @@ new_metrics <- bind_rows(
     )
 )
 
+full_pipeline_validation_inst_metrics <- new_cv2_inst_metrics
 save(
-  new_cv2_inst_metrics,
+  full_pipeline_validation_inst_metrics,
   file = path.expand(
     "~/xavier_workspace/zfcht.cellcounter.datapkg/data/full_pipeline_validation_inst_metrics.rda"
   )
