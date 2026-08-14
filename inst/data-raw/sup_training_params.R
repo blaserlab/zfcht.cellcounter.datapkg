@@ -1,4 +1,4 @@
-source(file.path(getwd(), "inst/data-raw/build_training_hyperparams.R"))
+source(file.path(getwd(), "inst/data-raw/load_unet_training_metadata.R"))
 
 inst_training_hyperparams_df <- build_training_hyperparams_df(
   full_img_ns_met_specs = full_img_ns_met_specs,

@@ -145,4 +145,8 @@ summary
 
 * new own model cv2_roi latency + throughput data
 
+# zfcht.cellcounter.datapkg.v9037 (development version)
+
+* moved saving data to this package from zf_im
+
 

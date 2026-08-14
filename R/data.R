@@ -1651,3 +1651,192 @@
 #'}
 #' @details DETAILS
 "chem_screen_excluded_imgs"
+
+#' U-Net Training Hyperparameters
+#'
+#' Training dataset characteristics, preprocessing settings, model
+#' initialization parameters, loss-function settings, and optimization
+#' hyperparameters for the six U-Net model configurations evaluated in the
+#' study.
+#'
+#' @format A data frame with 6 rows and 23 variables:
+#' \describe{
+#'   \item{\code{dataset}}{
+#'     Character. Dataset used to train and evaluate the model.
+#'   }
+#'   \item{\code{model_key}}{
+#'     Character. Unique identifier for the trained model configuration.
+#'   }
+#'   \item{\code{model_family}}{
+#'     Character. General model or prediction-task family.
+#'   }
+#'   \item{\code{train_size}}{
+#'     Integer. Number of images in the training set.
+#'   }
+#'   \item{\code{test_size}}{
+#'     Integer. Number of images in the held-out test set.
+#'   }
+#'   \item{\code{train_dim}}{
+#'     Integer. Input image dimension, in pixels, used during model training.
+#'   }
+#'   \item{\code{starting_model}}{
+#'     Character. Model architecture or pretrained weights used to initialize
+#'     training.
+#'   }
+#'   \item{\code{pos_weight}}{
+#'     Double. Weight applied to positive-class pixels when calculating the
+#'     binary cross-entropy loss.
+#'   }
+#'   \item{\code{aug_type}}{
+#'     Character. Data-augmentation strategy applied during training.
+#'   }
+#'   \item{\code{rgb_to_grey}}{
+#'     Character. Method used to convert RGB images to grayscale before
+#'     training.
+#'   }
+#'   \item{\code{train_aug_multiply}}{
+#'     Integer. Number of augmented training examples generated per original
+#'     training image.
+#'   }
+#'   \item{\code{batch_size}}{
+#'     Integer. Number of training examples processed in each optimization
+#'     batch.
+#'   }
+#'   \item{\code{learning_rate}}{
+#'     Double. Initial learning rate used by the optimizer.
+#'   }
+#'   \item{\code{epochs}}{
+#'     Integer. Maximum number of training epochs.
+#'   }
+#'   \item{\code{fract_cell_threshold}}{
+#'     Double. Foreground-pixel fraction threshold used when constructing or
+#'     retaining training samples.
+#'   }
+#'   \item{\code{needs_interpol}}{
+#'     Logical. Whether image interpolation was required during input
+#'     preprocessing.
+#'   }
+#'   \item{\code{mask_type}}{
+#'     Character. Type of segmentation mask used as the training target.
+#'   }
+#'   \item{\code{weighted_BCEWithLogitsLoss}}{
+#'     Logical. Whether class-weighted binary cross-entropy with logits was
+#'     included in the loss calculation.
+#'   }
+#'   \item{\code{loss_function}}{
+#'     Character. Loss function used to optimize the model.
+#'   }
+#'   \item{\code{loss_cht_only}}{
+#'     Logical. Whether loss was calculated only within the caudal
+#'     hematopoietic tissue (CHT) region.
+#'   }
+#'   \item{\code{loss_weightmap_use}}{
+#'     Logical. Whether a spatial weight map was used when calculating the
+#'     training loss.
+#'   }
+#'   \item{\code{optimizer}}{
+#'     Character. Optimization algorithm used for model training.
+#'   }
+#'   \item{\code{number_non_improve}}{
+#'     Integer. Number of consecutive epochs without validation improvement
+#'     permitted before early stopping.
+#'   }
+#' }
+#'
+#' @details
+#' Each row represents one trained U-Net configuration. Together, the columns
+#' record the associated dataset split, preprocessing and augmentation
+#' settings, model initialization, loss configuration, and optimization
+#' hyperparameters needed to describe and reproduce model training.
+#'
+#' @seealso
+#' \code{\link{unet_training_hyperparams_df}}
+#'
+#' @name unet_training_hyperparams_df
+#' @docType data
+#' @keywords datasets
+#'
+"unet_training_hyperparams_df"
+
+#' Dataset characterization table inputs
+#'
+#' Precomputed dataset characterization summaries used to generate manuscript
+#' and supplemental \pkg{gt} tables for the annotated zebrafish CHT imaging
+#' datasets.
+#'
+#' The object stores already-formatted table data, output paths, and column
+#' labels so that the \pkg{gt} tables can be recreated without rereading or
+#' reshaping the original split-summary CSV files.
+#'
+#' @format A named list with 3 top-level elements:
+#' \describe{
+#'   \item{\code{combined}}{A named list for the Keyence and chemical-screen
+#'   dataset characterization table. Contains:
+#'   \describe{
+#'     \item{\code{table_data}}{A data frame with 8 rows and 17 variables:
+#'     \describe{
+#'       \item{\code{dataset_name}}{Character. Dataset name, either
+#'       \code{"Keyence"} or \code{"Chem Screen"}.}
+#'       \item{\code{microscope}}{Character. Microscope used for image
+#'       acquisition.}
+#'       \item{\code{magnification}}{Character. Objective magnification used
+#'       for image acquisition.}
+#'       \item{\code{dataset_label}}{Character. HTML-formatted dataset label
+#'       used as the \pkg{gt} row-group label.}
+#'       \item{\code{split_dir}}{Character. Dataset split directory label,
+#'       such as \code{"all"}, \code{"train"}, \code{"test"}, or
+#'       \code{"validation"}.}
+#'       \item{\code{split}}{Character. Manuscript-facing split label.}
+#'       \item{\code{images}}{Character. Number of images in the split.}
+#'       \item{\code{image_percent_of_dataset}}{Character. Percent of the
+#'       dataset represented by the split.}
+#'       \item{\code{hspc_instances}}{Character. Total number of annotated HSPC
+#'       instances in the split.}
+#'       \item{\code{hspc_instances_mean_sd}}{Character. Mean and standard
+#'       deviation of HSPC instances per image.}
+#'       \item{\code{cell_size_mean_sd}}{Character. Mean and standard deviation
+#'       of annotated cell size in pixels.}
+#'       \item{\code{height_mean_sd}}{Character. Mean and standard deviation of
+#'       image height in pixels.}
+#'       \item{\code{width_mean_sd}}{Character. Mean and standard deviation of
+#'       image width in pixels.}
+#'       \item{\code{cht_area_fraction_mean_sd}}{Character. Mean and standard
+#'       deviation of the image area occupied by the CHT annotation.}
+#'       \item{\code{imaging_date_counts}}{Character. Imaging-date distribution
+#'       for the split.}
+#'       \item{\code{genotype_counts}}{Character. Genotype distribution for the
+#'       split, when available.}
+#'       \item{\code{imaging_time_counts}}{Character. Imaging-time distribution
+#'       for the split.}
+#'     }}
+#'     \item{\code{output_path}}{Character. Default output path for the rendered
+#'     combined dataset characterization table.}
+#'     \item{\code{show_metadata_columns}}{Logical. Whether microscope and
+#'     magnification columns should be displayed in the rendered table.}
+#'   }}
+#'   \item{\code{uw}}{A named list for the UW two-channel dataset
+#'   characterization table. Contains:
+#'   \describe{
+#'     \item{\code{table_data}}{A data frame with 4 rows and 17 variables using
+#'     the same schema as \code{combined$table_data}.}
+#'     \item{\code{output_path}}{Character. Default output path for the rendered
+#'     UW dataset characterization table.}
+#'     \item{\code{show_metadata_columns}}{Logical. Whether microscope and
+#'     magnification columns should be displayed in the rendered table.}
+#'   }}
+#'   \item{\code{metric_labels}}{A named list mapping internal table-data column
+#'   names to manuscript-facing \pkg{gt} column labels.}
+#' }
+#'
+#' @details
+#' Generated from split-summary CSV files produced after characterizing annotated
+#' zebrafish CHT imaging datasets. The object is intended as an intermediate
+#' data object: it stores the formatted data needed to recreate the final
+#' \pkg{gt} tables, but does not itself contain the rendered \pkg{gt} objects.
+#'
+#' @source
+#' Internal zebrafish CHT microscopy dataset split summaries generated from
+#' Keyence, chemical-screen, and UW two-channel image annotations.
+#'
+#' @keywords datasets
+"dataset_characterization_df"
