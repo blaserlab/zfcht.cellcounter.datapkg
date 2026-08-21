@@ -1764,36 +1764,36 @@
 #' and supplemental \pkg{gt} tables for the annotated zebrafish CHT imaging
 #' datasets.
 #'
-#' The object stores already-formatted table data, output paths, and column
-#' labels so that the \pkg{gt} tables can be recreated without rereading or
-#' reshaping the original split-summary CSV files.
+#' The object stores already-formatted table data, a default output path, and
+#' column labels so that the \pkg{gt} table can be recreated without rereading
+#' or reshaping the original split-summary CSV files.
 #'
-#' @format A named list with 3 top-level elements:
+#' @format A named list with 2 top-level elements:
 #' \describe{
-#'   \item{\code{combined}}{A named list for the Keyence and chemical-screen
-#'   dataset characterization table. Contains:
+#'   \item{\code{combined}}{A named list containing the characterization data
+#'   for the Keyence, chemical-screen, and UW two-channel datasets. Contains:
 #'   \describe{
-#'     \item{\code{table_data}}{A data frame with 8 rows and 17 variables:
+#'     \item{\code{table_data}}{A data frame with 12 rows and 17 variables:
 #'     \describe{
-#'       \item{\code{dataset_name}}{Character. Dataset name, either
-#'       \code{"Keyence"} or \code{"Chem Screen"}.}
+#'       \item{\code{dataset_name}}{Character. Dataset name: \code{"Keyence"},
+#'       \code{"Chem Screen"}, or \code{"CD41-GFP flk-mCherry"}.}
 #'       \item{\code{microscope}}{Character. Microscope used for image
 #'       acquisition.}
 #'       \item{\code{magnification}}{Character. Objective magnification used
 #'       for image acquisition.}
 #'       \item{\code{dataset_label}}{Character. HTML-formatted dataset label
 #'       used as the \pkg{gt} row-group label.}
-#'       \item{\code{split_dir}}{Character. Dataset split directory label,
-#'       such as \code{"all"}, \code{"train"}, \code{"test"}, or
+#'       \item{\code{split_dir}}{Character. Internal dataset split label:
+#'       \code{"all"}, \code{"train"}, \code{"test"}, or
 #'       \code{"validation"}.}
-#'       \item{\code{split}}{Character. Manuscript-facing split label.}
+#'       \item{\code{split}}{Character. Manuscript-facing dataset split label.}
 #'       \item{\code{images}}{Character. Number of images in the split.}
-#'       \item{\code{image_percent_of_dataset}}{Character. Percent of the
-#'       dataset represented by the split.}
+#'       \item{\code{image_percent_of_dataset}}{Character. Percentage of the
+#'       corresponding dataset represented by the split.}
 #'       \item{\code{hspc_instances}}{Character. Total number of annotated HSPC
 #'       instances in the split.}
 #'       \item{\code{hspc_instances_mean_sd}}{Character. Mean and standard
-#'       deviation of HSPC instances per image.}
+#'       deviation of annotated HSPC instances per image.}
 #'       \item{\code{cell_size_mean_sd}}{Character. Mean and standard deviation
 #'       of annotated cell size in pixels.}
 #'       \item{\code{height_mean_sd}}{Character. Mean and standard deviation of
@@ -1801,7 +1801,8 @@
 #'       \item{\code{width_mean_sd}}{Character. Mean and standard deviation of
 #'       image width in pixels.}
 #'       \item{\code{cht_area_fraction_mean_sd}}{Character. Mean and standard
-#'       deviation of the image area occupied by the CHT annotation.}
+#'       deviation of the fraction of image area occupied by the CHT
+#'       annotation.}
 #'       \item{\code{imaging_date_counts}}{Character. Imaging-date distribution
 #'       for the split.}
 #'       \item{\code{genotype_counts}}{Character. Genotype distribution for the
@@ -1810,18 +1811,8 @@
 #'       for the split.}
 #'     }}
 #'     \item{\code{output_path}}{Character. Default output path for the rendered
-#'     combined dataset characterization table.}
-#'     \item{\code{show_metadata_columns}}{Logical. Whether microscope and
-#'     magnification columns should be displayed in the rendered table.}
-#'   }}
-#'   \item{\code{uw}}{A named list for the UW two-channel dataset
-#'   characterization table. Contains:
-#'   \describe{
-#'     \item{\code{table_data}}{A data frame with 4 rows and 17 variables using
-#'     the same schema as \code{combined$table_data}.}
-#'     \item{\code{output_path}}{Character. Default output path for the rendered
-#'     UW dataset characterization table.}
-#'     \item{\code{show_metadata_columns}}{Logical. Whether microscope and
+#'     dataset characterization table.}
+#'     \item{\code{show_metadata_columns}}{Logical. Whether the microscope and
 #'     magnification columns should be displayed in the rendered table.}
 #'   }}
 #'   \item{\code{metric_labels}}{A named list mapping internal table-data column
@@ -1829,10 +1820,13 @@
 #' }
 #'
 #' @details
-#' Generated from split-summary CSV files produced after characterizing annotated
-#' zebrafish CHT imaging datasets. The object is intended as an intermediate
-#' data object: it stores the formatted data needed to recreate the final
-#' \pkg{gt} tables, but does not itself contain the rendered \pkg{gt} objects.
+#' Generated from split-summary CSV files produced after characterizing the
+#' annotated Keyence, chemical-screen, and UW two-channel zebrafish CHT imaging
+#' datasets. Each dataset contributes four rows corresponding to all images,
+#' training, tuning or in-training validation, and independent test splits.
+#'
+#' This intermediate data object stores the formatted inputs needed to recreate
+#' the final \pkg{gt} table but does not contain the rendered \pkg{gt} object.
 #'
 #' @source
 #' Internal zebrafish CHT microscopy dataset split summaries generated from

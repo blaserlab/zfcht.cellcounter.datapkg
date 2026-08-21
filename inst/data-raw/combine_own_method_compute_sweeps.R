@@ -555,5 +555,3 @@ own_method_latency_df <- add_full_image_equiv_metrics(
   type = "own_method"
 )
 save(own_method_latency_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_method_latency_df.rda")
-
-

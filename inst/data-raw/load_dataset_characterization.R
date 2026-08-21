@@ -493,16 +493,21 @@ table_dir <- path.expand(
 csv_dir <- file.path(table_dir, "csvs")
 
 dataset_metadata <- data.frame(
-  dataset_name = c("Keyence", "Chem Screen"),
-  microscope = c("Keyence BZ-X710", "Opera Phenix\nHigh-Content"),
-  magnification = c("20x", "10x"),
-  stringsAsFactors = FALSE
-)
-
-uw_metadata <- data.frame(
-  dataset_name = c("CD41-GFP flk-mCherry"),
-  microscope = c("Nikon A1plus"),
-  magnification = c("25x"),
+  dataset_name = c(
+    "Keyence",
+    "Chem Screen",
+    "CD41-GFP flk-mCherry"
+  ),
+  microscope = c(
+    "Keyence BZ-X710",
+    "Opera Phenix\nHigh-Content",
+    "Nikon A1plus"
+  ),
+  magnification = c(
+    "20x",
+    "10x",
+    "25x"
+  ),
   stringsAsFactors = FALSE
 )
 
@@ -513,34 +518,30 @@ metric_labels <- stats::setNames(
   vapply(metric_specs, function(metric_spec) metric_spec$id, character(1))
 )
 
+all_dataset_table_data <- make_dataset_split_gt_data(
+  split_summary_paths = c(
+    file.path(csv_dir, "Keyence_split_summary.csv"),
+    file.path(csv_dir, "Chem_screen_split_summary.csv"),
+    file.path(csv_dir, "CD41-GFP_flk-mCherry_split_summary.csv")
+  ),
+  dataset_metadata = dataset_metadata
+)
+
 dataset_characterization_df <- list(
   combined = list(
-    table_data = make_dataset_split_gt_data(
-      split_summary_paths = c(
-        file.path(csv_dir, "Keyence_split_summary.csv"),
-        file.path(csv_dir, "Chem_screen_split_summary.csv")
-      ),
-      dataset_metadata = dataset_metadata
+    table_data = all_dataset_table_data,
+    output_path = file.path(
+      table_dir,
+      "all_datasets_split.png"
     ),
-    output_path = file.path(table_dir, "combined_ds_split_1.png"),
     show_metadata_columns = FALSE
   ),
-
-  uw = list(
-    table_data = make_dataset_split_gt_data(
-      split_summary_paths = c(
-        file.path(csv_dir, "CD41-GFP_flk-mCherry_split_summary.csv")
-      ),
-      dataset_metadata = uw_metadata
-    ),
-    output_path = file.path(table_dir, "bio_info_upd", "uw_ds_split.rtf"),
-    show_metadata_columns = FALSE
-  ),
-
   metric_labels = metric_labels
 )
 
 save(
   dataset_characterization_df,
-  file = path.expand("~/xavier_workspace/zfcht.cellcounter.datapkg/data/dataset_characterization_df.rda")
+  file = path.expand(
+    "~/xavier_workspace/zfcht.cellcounter.datapkg/data/dataset_characterization_df.rda"
+  )
 )
