@@ -153,5 +153,7 @@ summary
 
 * combined uw + own images dataset characterization
 
+# zfcht.cellcounter.datapkg.v9039 (development version)
 
+* move generalist model finetuning resizing data to datapkg
 
