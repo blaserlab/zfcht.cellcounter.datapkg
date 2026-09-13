@@ -157,3 +157,7 @@ summary
 
 * move generalist model finetuning resizing data to datapkg
 
+# zfcht.cellcounter.datapkg.v9040 (development version)
+
+* actually save finetuning resizing data to datapkg
+
