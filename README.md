@@ -39,6 +39,82 @@ in [`R/data.R`](R/data.R) and [`man/`](man/), but data analysis and manuscript
 reproduction remain blocked. Regenerating the objects also requires the original
 experiment outputs and lab-specific paths referenced in `inst/data-raw/`.
 
+## Maintainers: include the datasets in GitHub installations
+
+To make `remotes::install_github()` include the data on other machines, commit
+**real files under a real `data/` directory**, rather than the external symlink.
+Run the following on a machine that already has the curated files. These steps
+have not been run in this checkout because the external data are unavailable.
+
+1. Confirm that you can redistribute the selected datasets and that they contain
+   no private information. Copy only the curated package objects, not raw images
+   or entire experiment directories.
+2. From the repository root, replace the link with a directory. First set
+   `curated_data` to the existing directory containing the actual `.rda` files:
+
+   ```bash
+   curated_data=/absolute/path/to/curated/data
+   # Stop unless the source exists and contains the expected files.
+   test -d "$curated_data" || exit 1
+   find "$curated_data" -maxdepth 1 -type f -name '*.rda' -print
+   # Proceed only after confirming the file list above.
+   test -L data || exit 1
+   # Remove only the link; its external target is left intact.
+   unlink data
+   mkdir data
+   cp "$curated_data"/*.rda data/
+   ```
+
+   If your files use `.Rda` or `.RData`, adapt the copy pattern to that exact
+   extension. For `data()` to work, these must be files written by R's `save()`
+   (for example, `save(my_dataset, file = "data/my_dataset.rda")`), not
+   `saveRDS()` files renamed to `.rda`. Preserve the object names documented in
+   `R/data.R` and `man/`.
+3. Allow these files through `.gitignore`. Keep the general `*.rda` rule for
+   generated outputs, and append these exceptions **after all existing rules**:
+
+   ```gitignore
+   # Ship curated package datasets.
+   !/data/*.rda
+   !/data/*.Rda
+   !/data/*.RData
+   ```
+
+4. Stage and inspect the result:
+
+   ```bash
+   git add .gitignore data
+   git diff --cached --stat
+   git ls-files --stage -- data
+   ```
+
+   The staged `data` symlink (mode `120000`) should be replaced by entries such
+   as `data/my_dataset.rda` (mode `100644`). If only the symlink appears, the
+   dataset bytes are still not tracked. GitHub rejects individual files larger
+   than 100 MiB; inspect sizes before pushing. Do not substitute Git LFS pointers
+   and assume a standard R GitHub installation will retrieve the data.
+5. Build and install the source archive, using the version printed by the build:
+
+   ```bash
+   R CMD build .
+   # Replace VERSION with the version in the generated archive filename.
+   tar -tzf zfcht.cellcounter.datapkg_VERSION.tar.gz
+   R CMD INSTALL zfcht.cellcounter.datapkg_VERSION.tar.gz
+   R CMD check --no-manual zfcht.cellcounter.datapkg_VERSION.tar.gz
+   ```
+
+   Confirm that the archive listing includes `data/` and the intended data files.
+   In a fresh R session, run the dataset-loading example below and inspect the
+   expected objects. Resolve the existing package metadata/help errors reported
+   by checking before treating this as a validated release.
+6. Commit and push the staged changes. Verify the files appear under `data/` on
+   GitHub, then install the pushed branch or commit in a clean R library and
+   repeat the dataset-loading check. Update the prerequisite section above only
+   after confirming that a fresh GitHub installation includes the data.
+
+Committing the README alone does not upload datasets. The external files must
+be copied, tracked, committed, and pushed on a machine that has them.
+
 ## Installation
 
 The package declares **R >= 3.5** and no additional package dependencies.
