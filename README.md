@@ -1,25 +1,68 @@
-
 # zfcht.cellcounter.datapkg
 
-<!-- badges: start -->
-<!-- badges: end -->
+Curated R data objects for the **Zebrafish CHT Cell Counter project**, which
+uses computer vision to segment the caudal hematopoietic tissue (CHT) and count
+fluorescent cells in zebrafish microscopy images. This package stores processed
+results and analysis inputs used by the manuscript reporting workflow.
 
-The goal of zfcht.cellcounter.datapkg is to ...
+## How the repositories fit together
+
+| Repository | Role |
+|---|---|
+| [`zf_cht_cell_counter`](https://github.com/x-vesco/zf_cht_cell_counter) | Maintained cell-counting pipeline and command documentation. Start here to count cells in your own images. |
+| [`zf_cht_cell_counter_project`](https://github.com/x-vesco/zf_cht_cell_counter_project) | Research workflows for preprocessing, training, inference, evaluation, and generalist-model comparisons. |
+| **`zfcht.cellcounter.datapkg` (this repository)** | Curated results and data-object documentation consumed by downstream R analyses. |
+| [`zf_im`](https://github.com/x-vesco/zf_im) | Current manuscript figure and table generation, including composition, styling, and export. |
+
+The workflow is: **images and experiments → processed results → this data
+package → `zf_im` figures and tables**. 
 
 ## Installation
 
-You can install the development version of zfcht.cellcounter.datapkg like so:
+The package requires **R >= 3.5** and w/o additional package dependencies.
 
-``` r
-# FILL THIS IN! HOW CAN PEOPLE INSTALL YOUR DEV PACKAGE?
+### Install from GitHub
+
+Run in R:
+
+```r
+install.packages("remotes") # only one time
+remotes::install_github("x-vesco/zfcht.cellcounter.datapkg")
 ```
 
-## Example
+### Install from a local checkout
 
-This is a basic example which shows you how to solve a common problem:
+Run in a terminal:
 
-``` r
+```bash
+git clone https://github.com/x-vesco/zfcht.cellcounter.datapkg.git
+cd zfcht.cellcounter.datapkg
+R CMD INSTALL .
+```
+
+## Load and inspect datasets
+
+```r
 library(zfcht.cellcounter.datapkg)
-## basic example code
+
+# Check that installation actually included data.
+available <- data(package = "zfcht.cellcounter.datapkg")$results
+print(available)
+stopifnot(nrow(available) > 0L)
+
+# Load one documented dataset explicitly (LazyData is false).
+data("full_pipeline_validation_inst_metrics",
+     package = "zfcht.cellcounter.datapkg")
+head(full_pipeline_validation_inst_metrics)
+str(full_pipeline_validation_inst_metrics)
+
+# Read column descriptions and provenance.
+help("full_pipeline_validation_inst_metrics",
+     package = "zfcht.cellcounter.datapkg")
 ```
 
+## Use with `zf_im`
+
+Follow the [`zf_im` README](https://github.com/x-vesco/zf_im#readme) for the full
+reporting workflow. Its current manuscript sources are
+`R/figs/figs_composition/` and `R/figs/tables_composition/`.
