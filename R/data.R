@@ -1789,3 +1789,296 @@
 #'
 #' @keywords datasets
 "dataset_characterization_df"
+
+# NOTE (flagged for human review): the documentation blocks below, plus the
+# one for gen_tab, were added by an AI assistant alongside
+# inst/data-raw/best_current_own_runs.R, plot_metrics_tbl.R,
+# latency_throughput_best_runs.R, gpu_cost_summaries.R,
+# generalist_best_run_summaries.R, and gen_ds_similarity.R. Please review for
+# accuracy before relying on them.
+
+#' Hard-coded diameter-aware rescaling settings per generalist model/dataset
+#'
+#' Tabulated relative rescaling factor / estimated object diameter used for
+#' each generalist segmentation model (StarDist, microSAM, Cellpose-SAM),
+#' dataset (Keyence, Opera Phenix, Combined), and input representation
+#' (Full Img, CHT, CHT+Patch). Manually curated to summarize the parameter
+#' choices used for Supplementary Table S4.
+#'
+#' @format A data frame with 3 rows and 10 variables:
+#' \describe{
+#'   \item{\code{Input}}{Input representation: "Full Img", "CHT", or "CHT+Patch".}
+#'   \item{\code{Keyence_StarDist}, \code{Keyence_mcSAM}, \code{Keyence_CpSAM}}{Rescaling factor / estimated diameter (px) for Keyence.}
+#'   \item{\code{Chem_StarDist}, \code{Chem_mcSAM}, \code{Chem_CpSAM}}{Rescaling factor / estimated diameter (px) for Opera Phenix (chem screen).}
+#'   \item{\code{Combined_StarDist}, \code{Combined_mcSAM}, \code{Combined_CpSAM}}{Rescaling factor / estimated diameter (px) for the combined dataset.}
+#' }
+#' @details
+#' Built by \code{inst/data-raw/create_gen_tab.R}. Consumed by the
+#' \code{zf_im} analysis repo's \code{R/figs/staging/sup_generalist_rescale_table.R}
+#' to build Supplementary Table S4.
+#' @keywords datasets
+"gen_tab"
+
+#' Best own-method (U-Net) validation runs per dataset
+#'
+#' \code{own_hspc_validation_all}, filtered to each dataset's best-performing
+#' training run (ranked by mean F1 among \code{fps}-type runs at IoU threshold
+#' 0.5), with precision/recall/F1/AP and a \code{method = "own_method"} label
+#' added.
+#'
+#' @format A data frame with 66 rows and 59 variables. Most columns are
+#'   inherited unchanged from \code{own_hspc_validation_all} (training
+#'   hyperparameters, run metadata); notable added/derived columns:
+#' \describe{
+#'   \item{\code{method}}{Always \code{"own_method"}.}
+#'   \item{\code{count}}{\code{tp + fn} (total ground-truth count).}
+#'   \item{\code{recall}, \code{precision}, \code{f1}, \code{ap}}{Per-image instance-segmentation metrics computed from \code{tp}/\code{fp}/\code{fn}.}
+#' }
+#' @details
+#' Derived from \code{own_hspc_validation_all} by
+#' \code{inst/data-raw/best_current_own_runs.R}, replicating the
+#' \code{best_json_path_per_dataset} / \code{best_current_own_runs} logic
+#' previously computed in the \code{zf_im} analysis repo's \code{R/globals.R}.
+#' Consumed there to build \code{plot_metrics_tbl} and \code{own_met_summary}.
+#' @keywords datasets
+"best_current_own_runs"
+
+#' Combined per-image F1 table across methods, datasets, and variants
+#'
+#' One row per (file, method, dataset, plot_variant) with per-image F1,
+#' combining interhuman agreement, the own-method (U-Net) pipeline, and all
+#' generalist model/variant combinations into a single tidy table for
+#' plotting.
+#'
+#' @format A data frame with 900 rows and 5 variables:
+#' \describe{
+#'   \item{\code{file}}{Image file name.}
+#'   \item{\code{method}}{Factor: \code{"interhuman"}, \code{"own_method"}, or a generalist method name.}
+#'   \item{\code{dataset}}{Factor: \code{"keyence"}, \code{"chem_screen"}, or \code{"combined"}.}
+#'   \item{\code{plot_variant}}{Factor: \code{"interhuman"}, \code{"own_method"}, or an input-rescaling variant (\code{"no_scale"}, \code{"full_img"}, \code{"cht"}, \code{"patchwise"}).}
+#'   \item{\code{f1}}{Per-image F1 score at IoU 0.5.}
+#' }
+#' @details
+#' Derived from \code{full_img_ns_met_df}, \code{gen_comp_pw_full_img_met_df},
+#' and \code{best_current_own_runs} by
+#' \code{inst/data-raw/plot_metrics_tbl.R}, replicating logic previously
+#' computed in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
+#' Consumed there by \code{f1_across_variants_upd.R} and
+#' \code{latency_sgl_img_f1_scatter.R}.
+#' @keywords datasets
+"plot_metrics_tbl"
+
+#' Fastest single-image latency run per generalist strategy/dataset/input scope ("main" comparison)
+#'
+#' \code{gen_latency_throughput_dervied_obj}, filtered to
+#' \code{comparison_dir == "main"} and reduced to the minimum
+#' \code{ms_per_full_img_equiv} row per (strategy, dataset, input scope).
+#'
+#' @format A data frame with 27 rows and 35 variables, grouped by
+#'   (\code{strategy}, \code{dataset_name}, \code{input_scope}). Columns are
+#'   inherited unchanged from \code{gen_latency_throughput_dervied_obj}
+#'   (benchmark run metadata, wall-clock/CPU/GPU timing, and derived
+#'   throughput/latency-per-full-image-equivalent columns).
+#' @details
+#' Derived by \code{inst/data-raw/latency_throughput_best_runs.R}, replicating
+#' logic previously computed in the \code{zf_im} analysis repo's
+#' \code{R/global_objects.R}. Consumed there by
+#' \code{sup_latency_throughput_tbl.R} and \code{latency_sgl_img_f1_scatter.R}.
+#' @keywords datasets
+"best_gen_sgl_img_latency_df"
+
+#' Fastest own-method (U-Net) latency run per dataset/input scope
+#'
+#' \code{own_method_latency_df}, reduced to the minimum
+#' \code{ms_per_full_img_equiv} row per (strategy, dataset, input scope).
+#'
+#' @format A data frame with 9 rows and 33 variables. Columns are inherited
+#'   unchanged from \code{own_method_latency_df} (benchmark run metadata,
+#'   wall-clock/CPU/GPU timing, and derived throughput/latency-per-full-image-
+#'   equivalent columns).
+#' @details
+#' Derived by \code{inst/data-raw/latency_throughput_best_runs.R}, replicating
+#' logic previously computed in the \code{zf_im} analysis repo's
+#' \code{R/global_objects.R}. Consumed there by
+#' \code{sup_latency_throughput_tbl.R}.
+#' @keywords datasets
+"best_own_method_throughput"
+
+#' Fastest throughput-sweep run per generalist strategy/dataset/input scope
+#'
+#' \code{gen_latency_throughput_dervied_obj}, filtered to
+#' \code{comparison_dir == "throughput"} and reduced to the minimum
+#' \code{ms_per_full_img_equiv} row per (strategy, dataset, input scope).
+#'
+#' @format A data frame with 9 rows and 35 variables. Columns are inherited
+#'   unchanged from \code{gen_latency_throughput_dervied_obj} (benchmark run
+#'   metadata, wall-clock/CPU/GPU timing, and derived throughput/latency-per-
+#'   full-image-equivalent columns).
+#' @details
+#' Derived by \code{inst/data-raw/latency_throughput_best_runs.R}, replicating
+#' logic previously computed in the \code{zf_im} analysis repo's
+#' \code{R/global_objects.R}. Consumed there by
+#' \code{sup_latency_throughput_tbl.R}.
+#' @keywords datasets
+"best_gen_throughput_df"
+
+#' Mean F1 x GPU training cost summary for generalist models
+#'
+#' Mean per-image F1 joined to total training GPU-GB-hours, for every
+#' (method, variant, dataset) combination among the generalist segmentation
+#' models.
+#'
+#' @format A data frame with 27 rows and 9 variables:
+#' \describe{
+#'   \item{\code{method}}{Generalist method name (e.g. \code{"cellpose_sam"}, \code{"stardist"}, \code{"micro_sam"}).}
+#'   \item{\code{variant}}{Input-rescaling variant.}
+#'   \item{\code{dataset}}{Dataset identifier.}
+#'   \item{\code{mean_f1}}{Mean per-image F1 across \code{gen_comp_pw_full_img_met_df} rows for this group.}
+#'   \item{\code{total_epoch_seconds}}{Total training wall-clock seconds summed across epochs.}
+#'   \item{\code{gpu_gb_seconds}}{Sum of (peak GPU VRAM GB x epoch seconds).}
+#'   \item{\code{gpu_gb_hours}}{\code{gpu_gb_seconds / 3600}.}
+#'   \item{\code{mean_gpu_vram_gb_weighted}}{\code{gpu_gb_seconds / total_epoch_seconds}.}
+#'   \item{\code{mean_train_param}}{Mean trainable parameter count.}
+#' }
+#' @details
+#' Derived from \code{gen_comp_pw_full_img_rt_df} and
+#' \code{gen_comp_pw_full_img_met_df} by
+#' \code{inst/data-raw/gpu_cost_summaries.R}, replicating logic previously
+#' computed in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
+#' Consumed there by \code{gpu_combined_cost_barplot.R}'s
+#' \code{hspc_cost_summary}.
+#' @keywords datasets
+"met_summary_gen_swp"
+
+#' Mean F1 x GPU training cost summary for the own-method (U-Net) pipeline
+#'
+#' Mean per-image F1 (from \code{best_current_own_runs}) joined to total
+#' training GPU-GB-hours (from \code{own_hspc_runtime_all}, restricted to each
+#' dataset's best training run), per dataset.
+#'
+#' @format A data frame with 3 rows and 9 variables; same columns as
+#'   \code{met_summary_gen_swp}, with \code{method} and \code{variant} always
+#'   \code{"own_method"}.
+#' @details
+#' Derived from \code{own_hspc_runtime_all} and \code{best_current_own_runs}
+#' by \code{inst/data-raw/gpu_cost_summaries.R}, replicating logic previously
+#' computed in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
+#' Consumed there by \code{gpu_combined_cost_barplot.R}'s
+#' \code{hspc_cost_summary}.
+#' @keywords datasets
+"own_met_summary"
+
+#' Best-parameter-combination summary for Cellpose-SAM inference sweeps
+#'
+#' The result of applying the zf_im analysis repo's
+#' \code{summarise_and_get_best_run_df()} to \code{cellpose_inf}: per-parameter-
+#' combination mean metrics, the single best combination per dataset, and the
+#' underlying per-image rows for that best combination.
+#'
+#' @format A list with 3 elements:
+#' \describe{
+#'   \item{\code{summary_df}}{576 rows x 28 variables; one row per (diameter, rel_scale, flow_threshold, cellprob_threshold, niter, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
+#'   \item{\code{best_run}}{2 rows (one per dataset present at threshold 0.5) x 28 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
+#'   \item{\code{best_run_df}}{33 rows x 24 variables; the per-image \code{cellpose_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+#' }
+#' @details
+#' Derived from \code{cellpose_inf} by
+#' \code{inst/data-raw/generalist_best_run_summaries.R}, replicating
+#' \code{summarise_and_get_best_run_df()} and its Cellpose-SAM call site
+#' previously in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
+#' Consumed there (as \code{cellpose_sam_summary <- cellpose_sam_res$summary_df})
+#' by \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
+#' \code{cellpose_inf} is not used directly anywhere else in that repo, so
+#' once it is updated to consume \code{cellpose_sam_res} directly, the raw
+#' \code{cellpose_inf} export can be retired.
+#' @keywords datasets
+"cellpose_sam_res"
+
+#' Best-parameter-combination summary for StarDist inference sweeps
+#'
+#' The result of applying the zf_im analysis repo's
+#' \code{summarise_and_get_best_run_df()} to \code{stardist_inf}: per-parameter-
+#' combination mean metrics, the single best combination per dataset, and the
+#' underlying per-image rows for that best combination.
+#'
+#' @format A list with 3 elements:
+#' \describe{
+#'   \item{\code{summary_df}}{846 rows x 35 variables; one row per (pretrained_model, normalize_low, normalize_high, rel_scale, stardist_base_scale, effective_scale, nms_thresh, prob_thresh, stardist_avg_diameter, estimated_dataset_diameter, crop_to_cht_bbox, cht_bbox_halo, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
+#'   \item{\code{best_run}}{2 rows x 35 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
+#'   \item{\code{best_run_df}}{33 rows x 32 variables; the per-image \code{stardist_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+#' }
+#' @details
+#' Derived from \code{stardist_inf} by
+#' \code{inst/data-raw/generalist_best_run_summaries.R}, replicating
+#' \code{summarise_and_get_best_run_df()} and its StarDist call site
+#' previously in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
+#' Consumed there (as \code{stardist_summary <- stardist_res$summary_df}) by
+#' \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
+#' \code{stardist_inf} is not used directly anywhere else in that repo, so
+#' once it is updated to consume \code{stardist_res} directly, the raw
+#' \code{stardist_inf} export can be retired.
+#' @keywords datasets
+"stardist_res"
+
+#' Best-parameter-combination summary for microSAM inference sweeps
+#'
+#' The result of applying the zf_im analysis repo's
+#' \code{summarise_and_get_best_run_df()} to \code{microsam_inf}: per-parameter-
+#' combination mean metrics, the single best combination per dataset, and the
+#' underlying per-image rows for that best combination.
+#'
+#' @format A list with 3 elements:
+#' \describe{
+#'   \item{\code{summary_df}}{2689 rows x 32 variables; one row per (rel_scale, tile_shape, halo, mode, center_distance_threshold, boundary_distance_threshold, foreground_threshold, distance_smoothing, foreground_smoothing, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
+#'   \item{\code{best_run}}{2 rows x 32 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
+#'   \item{\code{best_run_df}}{33 rows x 31 variables; the per-image \code{microsam_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+#' }
+#' @details
+#' Derived from \code{microsam_inf} by
+#' \code{inst/data-raw/generalist_best_run_summaries.R}, replicating
+#' \code{summarise_and_get_best_run_df()} and its microSAM call site
+#' previously in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
+#' Consumed there (as \code{ms_summary <- ms_sam_res$summary_df}) by
+#' \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
+#' \code{microsam_inf} is not used directly anywhere else in that repo, so
+#' once it is updated to consume \code{ms_sam_res} directly, the raw
+#' \code{microsam_inf} export can be retired.
+#' @keywords datasets
+"ms_sam_res"
+
+#' Dataset x dataset mean pairwise embedding cosine similarity matrix
+#'
+#' A square matrix of mean cosine similarity between all pairs of generalist
+#' training/benchmark datasets, aggregated from per-image-pair similarities in
+#' \code{embed_cos_max} using \code{embed_raw} for dataset membership.
+#'
+#' @format A numeric matrix, 13 x 13, with matching row/column names (dataset
+#'   identifiers; \code{"chem_screen"} recoded to \code{"opera_phenix"} for
+#'   display).
+#' @details
+#' Derived from \code{embed_raw} and \code{embed_cos_max} by
+#' \code{inst/data-raw/gen_ds_similarity.R}. This aggregation is
+#' computationally expensive (a hand-optimized \code{rowsum()}-based
+#' block-mean computation, chosen for a ~300x speedup over a long-format
+#' join/summarise at this scale) and was moved here so it does not need to be
+#' recomputed on every analysis run, even though (as of this writing) it is
+#' only consumed by one script. Consumed by the \code{zf_im} analysis repo's
+#' \code{R/figs/staging/gen_ds_heatmap_sh.R}.
+#' @keywords datasets
+"dataset_sim_mat"
+
+#' Average-linkage clustering of datasets by (1 - cosine similarity)
+#'
+#' An \code{hclust} object clustering the datasets in \code{dataset_sim_mat}
+#' using average linkage on \code{1 - dataset_sim_mat} as the distance matrix.
+#'
+#' @format An object of class \code{hclust}.
+#' @details
+#' Derived from \code{dataset_sim_mat} by
+#' \code{inst/data-raw/gen_ds_similarity.R}. Computed by hand (rather than via
+#' \code{SummarizedHeatmap()}'s default Euclidean-distance clustering) because
+#' clustering on \code{1 - cosine similarity} isn't one of
+#' \code{stats::dist()}'s built-in distance methods. Consumed by the
+#' \code{zf_im} analysis repo's \code{R/figs/staging/gen_ds_heatmap_sh.R}.
+#' @keywords datasets
+"dataset_hc"

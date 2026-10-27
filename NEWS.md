@@ -5,6 +5,26 @@ editor_options:
     wrap: 72
 ---
 
+# zfcht.cellcounter.datapkg.v9042 (development version)
+
+- Added 9 new derived data objects, each built from existing package objects
+  by a new inst/data-raw/*.R script (loading the existing .rda inputs
+  directly, not re-running their upstream pipelines): best_current_own_runs,
+  plot_metrics_tbl, best_gen_sgl_img_latency_df, best_own_method_throughput,
+  best_gen_throughput_df, met_summary_gen_swp, own_met_summary,
+  dataset_sim_mat, dataset_hc. These replicate processing code previously
+  duplicated/centralized in the zf_im analysis repo's R/global_objects.R and
+  R/figs/staging/gen_ds_heatmap_sh.R; verified to exactly reproduce the
+  current analysis repo's computed values.
+- Added 3 new derived objects (cellpose_sam_res, stardist_res, ms_sam_res),
+  the best-run summaries built from cellpose_inf/stardist_inf/microsam_inf via
+  summarise_and_get_best_run_df(). The raw cellpose_inf/stardist_inf/
+  microsam_inf exports are retained for now (not used directly elsewhere in
+  the analysis repo) and can be retired once the analysis repo is updated to
+  consume the _res objects directly.
+- Documented gen_tab (previously undocumented) and all 12 new objects above;
+  these new documentation blocks are flagged in R/data.R for human review.
+
 # zfcht.cellcounter.datapkg.v9000 (development version)
 
 - Initial submission with interhuman agreement + own dataset summary
