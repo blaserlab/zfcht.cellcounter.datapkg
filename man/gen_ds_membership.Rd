@@ -7,20 +7,25 @@
 \format{
 A data frame with 13 rows and 5 variables:
 \describe{
-\item{\code{dataset}}{character COLUMN_DESCRIPTION}
-\item{\code{micro_sam}}{logical COLUMN_DESCRIPTION}
-\item{\code{cellpose_sam}}{logical COLUMN_DESCRIPTION}
-\item{\code{stardist}}{logical COLUMN_DESCRIPTION}
-\item{\code{membership_code}}{character COLUMN_DESCRIPTION}
+\item{\code{dataset}}{character. Source dataset name.}
+\item{\code{micro_sam}}{logical. Was this dataset part of the micro-SAM generalist training set?}
+\item{\code{cellpose_sam}}{logical. Was this dataset part of the Cellpose-SAM generalist training set?}
+\item{\code{stardist}}{logical. Was this dataset part of the StarDist generalist training set?}
+\item{\code{membership_code}}{character. Derived category combining the above (or \code{"keyence"}/\code{"chem_screen"}/\code{"none"}), used to key \link{gen_ds_pal}.}
 }
+}
+\source{
+\code{inst/data-raw/gen_ds_colors.R}
 }
 \usage{
 gen_ds_membership
 }
 \description{
-DATASET_DESCRIPTION
-}
-\details{
-DETAILS
+For each source dataset used in the generalist model
+comparison, indicates which generalist models (\code{micro_sam},
+\code{cellpose_sam}, \code{stardist}) were trained on it, plus a derived
+\code{membership_code} summarizing that combination (or flagging the two
+first-party datasets, \code{keyence} and \code{chem_screen}, which are not part of
+any generalist training set).
 }
 \keyword{datasets}

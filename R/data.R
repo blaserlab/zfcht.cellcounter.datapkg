@@ -230,80 +230,36 @@
 #' @source `python/experiments/benchmark_comp/a03_clip_embed_comp.py`
 "embed_cos_max"
 
-#' @title DATASET_TITLE
+#' @title gen_ds_pal
+#' @description Named vector of hex color codes giving a consistent fill
+#' color for each generalist-model training-set membership category
+#' (`membership_code` in [gen_ds_membership]), used when plotting the
+#' generalist-dataset comparison heatmap and its legends.
+#' @format A named character vector of hex color codes, one per
+#' `membership_code` category observed at creation time (e.g. `keyence`,
+#' `chem_screen`, `micro_sam`, `cellpose_sam`, `stardist`, and combinations
+#' thereof such as `micro+cellpose`).
+#' @source `inst/data-raw/gen_ds_colors.R`
 "gen_ds_pal"
 
-#' @title DATASET_TITLE
-"rownames_gen_ds_heatmap"
 
 #' @title gen_ds_membership
-#' @description DATASET_DESCRIPTION
+#' @description For each source dataset used in the generalist model
+#' comparison, indicates which generalist models (`micro_sam`,
+#' `cellpose_sam`, `stardist`) were trained on it, plus a derived
+#' `membership_code` summarizing that combination (or flagging the two
+#' first-party datasets, `keyence` and `chem_screen`, which are not part of
+#' any generalist training set).
 #' @format A data frame with 13 rows and 5 variables:
 #' \describe{
-#'   \item{\code{dataset}}{character COLUMN_DESCRIPTION}
-#'   \item{\code{micro_sam}}{logical COLUMN_DESCRIPTION}
-#'   \item{\code{cellpose_sam}}{logical COLUMN_DESCRIPTION}
-#'   \item{\code{stardist}}{logical COLUMN_DESCRIPTION}
-#'   \item{\code{membership_code}}{character COLUMN_DESCRIPTION}
+#'   \item{\code{dataset}}{character. Source dataset name.}
+#'   \item{\code{micro_sam}}{logical. Was this dataset part of the micro-SAM generalist training set?}
+#'   \item{\code{cellpose_sam}}{logical. Was this dataset part of the Cellpose-SAM generalist training set?}
+#'   \item{\code{stardist}}{logical. Was this dataset part of the StarDist generalist training set?}
+#'   \item{\code{membership_code}}{character. Derived category combining the above (or `"keyence"`/`"chem_screen"`/`"none"`), used to key [gen_ds_pal].}
 #'}
-#' @details DETAILS
+#' @source `inst/data-raw/gen_ds_colors.R`
 "gen_ds_membership"
-
-#' [gen_comp_pw_full_img_rt_df]
-#'
-#' Summary of training runtime, compute usage, preprocessing, and run-level
-#' metadata across model training experiments for general model comparions at rescaling
-#' and patchwise
-#'
-#' @format A data frame with 91 rows and 42 variables:
-#' \describe{
-#'   \item{epoch}{Training epoch index.}
-#'   \item{epoch_span}{[Epoch range or span represented by this record.]}
-#'   \item{epoch_seconds}{Runtime in seconds for the epoch.}
-#'   \item{epoch_seconds_per_logical_epoch}{Runtime in seconds standardized per logical epoch.}
-#'   \item{mean_step_seconds}{Mean runtime in seconds per training step.}
-#'   \item{max_step_seconds}{Maximum runtime in seconds among training steps.}
-#'   \item{samples_seen}{Total number of samples processed.}
-#'   \item{throughput_samples_per_sec}{Training throughput in samples per second.}
-#'   \item{cpu_ram_peak_gb}{Peak CPU RAM usage in gigabytes for the epoch or run segment.}
-#'   \item{gpu_vram_peak_gb}{Peak GPU VRAM usage in gigabytes for the epoch or run segment.}
-#'   \item{method}{Modeling method or training approach used.}
-#'   \item{dataset}{Dataset used for the run.}
-#'   \item{variant}{[Model, preprocessing, or experimental variant.]}
-#'   \item{train_epoch_csv}{Path to the per-epoch training metrics CSV file.}
-#'   \item{train_sum_json}{Path to the summary JSON file for the run.}
-#'   \item{run_config_json}{Path to the run configuration JSON file.}
-#'   \item{run_name}{Unique run identifier or run name.}
-#'   \item{host}{Compute host on which the run was executed.}
-#'   \item{gpu_type}{GPU model used for the run.}
-#'   \item{batch_size}{Training batch size.}
-#'   \item{patch_size}{Patch size used during training, where applicable.}
-#'   \item{upscale_factor}{Image upscaling factor applied before or during training.}
-#'   \item{trainable_parameters}{Number of trainable model parameters.}
-#'   \item{total_wall_clock_seconds}{Total elapsed wall-clock time in seconds for the run.}
-#'   \item{epochs_ran}{Total number of epochs completed.}
-#'   \item{epoch_of_best}{Epoch at which the best performance was observed.}
-#'   \item{steps_to_best}{Number of training steps completed before the best epoch.}
-#'   \item{seconds_to_best}{Elapsed time in seconds until the best epoch was reached.}
-#'   \item{peak_cpu_ram_gb}{Peak CPU RAM usage in gigabytes across the full run.}
-#'   \item{peak_gpu_vram_gb}{Peak GPU VRAM usage in gigabytes across the full run.}
-#'   \item{preprocess_seconds}{Time spent preprocessing in seconds.}
-#'   \item{disk_burden_gb}{[Disk space used, written, or required by the run in gigabytes.]}
-#'   \item{stop_reason}{Reason the training run stopped.}
-#'   \item{rgb_to_grey}{Method used to convert RGB images to grayscale.}
-#'   \item{final_hw}{Final image height/width setting used after preprocessing.}
-#'   \item{scale_factor}{Image scaling factor applied during preprocessing.}
-#'   \item{goal_diameter}{Target object or cell diameter used for rescaling or model settings.}
-#'   \item{f_one_nonimprove}{[Number of non-improving F1 checks before stopping.]}
-#'   \item{max_epochs}{Maximum number of training epochs allowed.}
-#'   \item{epoch_interval}{Interval in epochs between evaluations, logging, or checkpoints.}
-#'   \item{rescale_method}{Method used to determine image rescaling.}
-#'   \item{rescale_value}{Value associated with the selected rescaling method.}
-#' }
-#'
-#' @source the actual runs can be found at `python/experiments/in_lab_shell/full_img` and `python/experiments/in_lab_shell/patches`
-#' computation functions at  `/python/zf_cht_cell_counter/src/zf_cht_cell_counter/utils/measure_compute.py`
-"gen_comp_pw_full_img_rt_df"
 
 #' [gen_comp_pw_full_img_rt_df]
 #'
@@ -314,7 +270,7 @@
 #' @format A data frame with 91 rows and 42 variables:
 #' \describe{
 #'   \item{epoch}{Training epoch index.}
-#'   \item{epoch_span}{[Epoch range or span represented by this record.]}
+#'   \item{epoch_span}{\[Epoch range or span represented by this record.\]}
 #'   \item{epoch_seconds}{Runtime in seconds for the epoch.}
 #'   \item{epoch_seconds_per_logical_epoch}{Runtime in seconds standardized per logical epoch.}
 #'   \item{mean_step_seconds}{Mean runtime in seconds per training step.}
@@ -325,7 +281,7 @@
 #'   \item{gpu_vram_peak_gb}{Peak GPU VRAM usage in gigabytes for the epoch or run segment.}
 #'   \item{method}{Modeling method or training approach used.}
 #'   \item{dataset}{Dataset used for the run.}
-#'   \item{variant}{[Model, preprocessing, or experimental variant.]}
+#'   \item{variant}{\[Model, preprocessing, or experimental variant.\]}
 #'   \item{train_epoch_csv}{Path to the per-epoch training metrics CSV file.}
 #'   \item{train_sum_json}{Path to the summary JSON file for the run.}
 #'   \item{run_config_json}{Path to the run configuration JSON file.}
@@ -344,13 +300,13 @@
 #'   \item{peak_cpu_ram_gb}{Peak CPU RAM usage in gigabytes across the full run.}
 #'   \item{peak_gpu_vram_gb}{Peak GPU VRAM usage in gigabytes across the full run.}
 #'   \item{preprocess_seconds}{Time spent preprocessing in seconds.}
-#'   \item{disk_burden_gb}{[Disk space used, written, or required by the run in gigabytes.]}
+#'   \item{disk_burden_gb}{\[Disk space used, written, or required by the run in gigabytes.\]}
 #'   \item{stop_reason}{Reason the training run stopped.}
 #'   \item{rgb_to_grey}{Method used to convert RGB images to grayscale.}
 #'   \item{final_hw}{Final image height/width setting used after preprocessing.}
 #'   \item{scale_factor}{Image scaling factor applied during preprocessing.}
 #'   \item{goal_diameter}{Target object or cell diameter used for rescaling or model settings.}
-#'   \item{f_one_nonimprove}{[Number of non-improving F1 checks before stopping.]}
+#'   \item{f_one_nonimprove}{\[Number of non-improving F1 checks before stopping.\]}
 #'   \item{max_epochs}{Maximum number of training epochs allowed.}
 #'   \item{epoch_interval}{Interval in epochs between evaluations, logging, or checkpoints.}
 #'   \item{rescale_method}{Method used to determine image rescaling.}
@@ -361,7 +317,7 @@
 #' computation functions at  `/python/zf_cht_cell_counter/src/zf_cht_cell_counter/utils/measure_compute.py`
 "gen_comp_pw_full_img_rt_df"
 
-#' [gen_comp_pw_full_img_rt_df]
+#' [cht_seg_training_rt_df]
 #'
 #' Summary of training runtime, compute usage, preprocessing, and run-level
 #' metadata across model training experiments for CHT U-Net model training
@@ -369,7 +325,7 @@
 #' @format A data frame with 126 rows and 43 variables:
 #' \describe{
 #'   \item{epoch}{Training epoch index.}
-#'   \item{epoch_span}{[Epoch range or span represented by this record.]}
+#'   \item{epoch_span}{\[Epoch range or span represented by this record.\]}
 #'   \item{epoch_seconds}{Runtime in seconds for the epoch.}
 #'   \item{epoch_seconds_per_logical_epoch}{Runtime in seconds standardized per logical epoch.}
 #'   \item{mean_step_seconds}{Mean runtime in seconds per training step.}
@@ -380,7 +336,7 @@
 #'   \item{gpu_vram_peak_gb}{Peak GPU VRAM usage in gigabytes for the epoch or run segment.}
 #'   \item{method}{Modeling method or training approach used.}
 #'   \item{dataset}{Dataset used for the run.}
-#'   \item{variant}{[Model, preprocessing, or experimental variant.]}
+#'   \item{variant}{\[Model, preprocessing, or experimental variant.\]}
 #'   \item{train_epoch_csv}{Path to the per-epoch training metrics CSV file.}
 #'   \item{train_sum_json}{Path to the summary JSON file for the run.}
 #'   \item{run_config_json}{Path to the run configuration JSON file.}
@@ -399,13 +355,13 @@
 #'   \item{peak_cpu_ram_gb}{Peak CPU RAM usage in gigabytes across the full run.}
 #'   \item{peak_gpu_vram_gb}{Peak GPU VRAM usage in gigabytes across the full run.}
 #'   \item{preprocess_seconds}{Time spent preprocessing in seconds.}
-#'   \item{disk_burden_gb}{[Disk space used, written, or required by the run in gigabytes.]}
+#'   \item{disk_burden_gb}{\[Disk space used, written, or required by the run in gigabytes.\]}
 #'   \item{stop_reason}{Reason the training run stopped.}
 #'   \item{rgb_to_grey}{Method used to convert RGB images to grayscale.}
 #'   \item{final_hw}{Final image height/width setting used after preprocessing.}
 #'   \item{scale_factor}{Image scaling factor applied during preprocessing.}
 #'   \item{goal_diameter}{Target object or cell diameter used for rescaling or model settings.}
-#'   \item{f_one_nonimprove}{[Number of non-improving F1 checks before stopping.]}
+#'   \item{f_one_nonimprove}{\[Number of non-improving F1 checks before stopping.\]}
 #'   \item{max_epochs}{Maximum number of training epochs allowed.}
 #'   \item{epoch_interval}{Interval in epochs between evaluations, logging, or checkpoints.}
 #'   \item{rescale_method}{Method used to determine image rescaling.}
@@ -414,7 +370,7 @@
 #'
 #' @source the actual runs can be found at `python/experiments/in_lab_shell/own_methods/cht_train_compute_retrain.sh`
 #' computation functions at  `/python/zf_cht_cell_counter/src/zf_cht_cell_counter/utils/measure_compute.py`
-"gen_comp_pw_full_img_rt_df"
+"cht_seg_training_rt_df"
 
 
 #' [full_img_ns_rt_df]
@@ -425,7 +381,7 @@
 #' @format A data frame with 91 rows and 42 variables:
 #' \describe{
 #'   \item{epoch}{Training epoch index.}
-#'   \item{epoch_span}{[Epoch range or span represented by this record.]}
+#'   \item{epoch_span}{\[Epoch range or span represented by this record.\]}
 #'   \item{epoch_seconds}{Runtime in seconds for the epoch.}
 #'   \item{epoch_seconds_per_logical_epoch}{Runtime in seconds standardized per logical epoch.}
 #'   \item{mean_step_seconds}{Mean runtime in seconds per training step.}
@@ -436,7 +392,7 @@
 #'   \item{gpu_vram_peak_gb}{Peak GPU VRAM usage in gigabytes for the epoch or run segment.}
 #'   \item{method}{Modeling method or training approach used.}
 #'   \item{dataset}{Dataset used for the run.}
-#'   \item{variant}{[Model, preprocessing, or experimental variant.]}
+#'   \item{variant}{\[Model, preprocessing, or experimental variant.\]}
 #'   \item{train_epoch_csv}{Path to the per-epoch training metrics CSV file.}
 #'   \item{train_sum_json}{Path to the summary JSON file for the run.}
 #'   \item{run_config_json}{Path to the run configuration JSON file.}
@@ -455,13 +411,13 @@
 #'   \item{peak_cpu_ram_gb}{Peak CPU RAM usage in gigabytes across the full run.}
 #'   \item{peak_gpu_vram_gb}{Peak GPU VRAM usage in gigabytes across the full run.}
 #'   \item{preprocess_seconds}{Time spent preprocessing in seconds.}
-#'   \item{disk_burden_gb}{[Disk space used, written, or required by the run in gigabytes.]}
+#'   \item{disk_burden_gb}{\[Disk space used, written, or required by the run in gigabytes.\]}
 #'   \item{stop_reason}{Reason the training run stopped.}
 #'   \item{rgb_to_grey}{Method used to convert RGB images to grayscale.}
 #'   \item{final_hw}{Final image height/width setting used after preprocessing.}
 #'   \item{scale_factor}{Image scaling factor applied during preprocessing.}
 #'   \item{goal_diameter}{Target object or cell diameter used for rescaling or model settings.}
-#'   \item{f_one_nonimprove}{[Number of non-improving F1 checks before stopping.]}
+#'   \item{f_one_nonimprove}{\[Number of non-improving F1 checks before stopping.\]}
 #'   \item{max_epochs}{Maximum number of training epochs allowed.}
 #'   \item{epoch_interval}{Interval in epochs between evaluations, logging, or checkpoints.}
 #'   \item{rescale_method}{Method used to determine image rescaling.}
@@ -726,7 +682,6 @@
 #'   \item{\code{weight_mode}}{character weight-map scaling mode (for example, sqrt, three_quarter_root, linear).}
 #' }
 #'
-#' @details
 #' @source the function to sweep many different training params `zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py`
 #' for the configs :`zf_cht_cell_counter_project/python/experiments/training/configs`
 #'
@@ -1358,7 +1313,7 @@
 #'   \item{\code{combo_uid}}{character unique combo identifier used with workers}
 #'   \item{\code{worker_rank}}{double Worker index that produced the record.}
 #'   \item{\code{dataset}}{Dataset identifier.}
-#'
+#' }
 "microsam_inf"
 
 #' Best Cellpose inference configuration ran on validation images
@@ -1583,7 +1538,7 @@
 #' }
 #'
 #' @details
-#' these were all ran with {\code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
+#' these were all ran with \code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
 "own_method_latency_df"
 
 #' Generalist model latency and throughput benchmark results
@@ -1634,8 +1589,8 @@
 #' }
 #'
 #' @details
-#' latency ran with {\code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
-#' throughput ran with {\code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_oom_sweep_from_csv.sh}
+#' latency ran with \code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
+#' throughput ran with \code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_oom_sweep_from_csv.sh}
 "gen_latency_throughput_dervied_obj"
 
 #' @title Excluded images for ibrutinib and untreated runs

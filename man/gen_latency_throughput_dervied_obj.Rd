@@ -54,6 +54,7 @@ timing, throughput, memory-use, and full-image-equivalent metrics across
 models, datasets, input scopes, benchmark modes, and batch sizes.
 }
 \details{
-
+latency ran with \code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
+throughput ran with \code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_oom_sweep_from_csv.sh}
 }
 \keyword{datasets}

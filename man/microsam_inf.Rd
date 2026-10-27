@@ -39,6 +39,7 @@ A data frame with 55200 rows and 31 variables:
 \item{\code{worker_rank}}{double Worker index that produced the record.}
 \item{\code{dataset}}{Dataset identifier.}
 }
+}
 \usage{
 microsam_inf
 }

@@ -3,14 +3,23 @@
 \docType{data}
 \name{gen_ds_pal}
 \alias{gen_ds_pal}
-\title{DATASET_TITLE}
+\title{gen_ds_pal}
 \format{
-An object of class \code{character} of length 5.
+A named character vector of hex color codes, one per
+\code{membership_code} category observed at creation time (e.g. \code{keyence},
+\code{chem_screen}, \code{micro_sam}, \code{cellpose_sam}, \code{stardist}, and combinations
+thereof such as \code{micro+cellpose}).
+}
+\source{
+\code{inst/data-raw/gen_ds_colors.R}
 }
 \usage{
 gen_ds_pal
 }
 \description{
-DATASET_TITLE
+Named vector of hex color codes giving a consistent fill
+color for each generalist-model training-set membership category
+(\code{membership_code} in \link{gen_ds_membership}), used when plotting the
+generalist-dataset comparison heatmap and its legends.
 }
 \keyword{datasets}

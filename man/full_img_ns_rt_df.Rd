@@ -8,7 +8,7 @@
 A data frame with 91 rows and 42 variables:
 \describe{
 \item{epoch}{Training epoch index.}
-\item{epoch_span}{\link{Epoch range or span represented by this record.}}
+\item{epoch_span}{[Epoch range or span represented by this record.]}
 \item{epoch_seconds}{Runtime in seconds for the epoch.}
 \item{epoch_seconds_per_logical_epoch}{Runtime in seconds standardized per logical epoch.}
 \item{mean_step_seconds}{Mean runtime in seconds per training step.}
@@ -19,7 +19,7 @@ A data frame with 91 rows and 42 variables:
 \item{gpu_vram_peak_gb}{Peak GPU VRAM usage in gigabytes for the epoch or run segment.}
 \item{method}{Modeling method or training approach used.}
 \item{dataset}{Dataset used for the run.}
-\item{variant}{\link{Model, preprocessing, or experimental variant.}}
+\item{variant}{[Model, preprocessing, or experimental variant.]}
 \item{train_epoch_csv}{Path to the per-epoch training metrics CSV file.}
 \item{train_sum_json}{Path to the summary JSON file for the run.}
 \item{run_config_json}{Path to the run configuration JSON file.}
@@ -38,13 +38,13 @@ A data frame with 91 rows and 42 variables:
 \item{peak_cpu_ram_gb}{Peak CPU RAM usage in gigabytes across the full run.}
 \item{peak_gpu_vram_gb}{Peak GPU VRAM usage in gigabytes across the full run.}
 \item{preprocess_seconds}{Time spent preprocessing in seconds.}
-\item{disk_burden_gb}{\link{Disk space used, written, or required by the run in gigabytes.}}
+\item{disk_burden_gb}{[Disk space used, written, or required by the run in gigabytes.]}
 \item{stop_reason}{Reason the training run stopped.}
 \item{rgb_to_grey}{Method used to convert RGB images to grayscale.}
 \item{final_hw}{Final image height/width setting used after preprocessing.}
 \item{scale_factor}{Image scaling factor applied during preprocessing.}
 \item{goal_diameter}{Target object or cell diameter used for rescaling or model settings.}
-\item{f_one_nonimprove}{\link{Number of non-improving F1 checks before stopping.}}
+\item{f_one_nonimprove}{[Number of non-improving F1 checks before stopping.]}
 \item{max_epochs}{Maximum number of training epochs allowed.}
 \item{epoch_interval}{Interval in epochs between evaluations, logging, or checkpoints.}
 \item{rescale_method}{Method used to determine image rescaling.}

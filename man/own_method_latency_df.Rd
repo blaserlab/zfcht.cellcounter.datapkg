@@ -53,6 +53,6 @@ equivalent metrics across datasets, pipeline stages, input scopes, and batch
 sizes.
 }
 \details{
-
+these were all ran with \code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
 }
 \keyword{datasets}
