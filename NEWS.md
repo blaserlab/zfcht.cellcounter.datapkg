@@ -5,6 +5,14 @@ editor_options:
     wrap: 72
 ---
 
+# zfcht.cellcounter.datapkg.v9044 (development version)
+
+- Added latency_f1_component_df and own_latency_wide (U-Net pipeline latency
+  by component), built from own_method_latency_df by
+  inst/data-raw/own_method_latency_components.R. These replace code in the
+  zf_im analysis repo's latency_sgl_img_f1_scatter.R; verified identical to
+  the previously computed objects.
+
 # zfcht.cellcounter.datapkg.v9043 (development version)
 
 - Removed the raw cellpose_inf, stardist_inf, and microsam_inf exports (and

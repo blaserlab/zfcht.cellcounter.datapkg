@@ -1961,3 +1961,48 @@
 #' \code{zf_im} analysis repo's \code{R/figs/staging/gen_ds_heatmap_sh.R}.
 #' @keywords datasets
 "dataset_hc"
+
+#' U-Net pipeline latency by component, per dataset
+#'
+#' Mean U-Net pipeline latency by processing component (CHT segmentation, CHT
+#' preprocessing, HSPC segmentation) for each dataset, in seconds per
+#' full-image equivalent.
+#'
+#' @format A data frame with 9 rows and 4 variables:
+#' \describe{
+#'   \item{\code{strategy}}{Always \code{"own_method"}.}
+#'   \item{\code{dataset_name}}{One of \code{"keyence"}, \code{"chem_screen"}, \code{"combined"}.}
+#'   \item{\code{latency_component}}{Factor: \code{"CHT segmentation"}, \code{"CHT preprocessing"}, \code{"HSPC segmentation"}.}
+#'   \item{\code{component_latency_s}}{Latency in seconds per full-image equivalent, averaged across runs weighted by \code{n_inputs}.}
+#' }
+#' @details
+#' Derived from \code{own_method_latency_df} by
+#' \code{inst/data-raw/own_method_latency_components.R}, replicating logic
+#' previously computed in the \code{zf_im} analysis repo's
+#' \code{R/figs/staging/latency_sgl_img_f1_scatter.R}. The "combined" CHT and
+#' preprocessing latencies are the \code{n_inputs}-weighted mean of keyence and
+#' chem_screen. Consumed there by \code{unet_latency_decomp_plot.R}.
+#' @keywords datasets
+"latency_f1_component_df"
+
+#' Single-image U-Net pipeline latency by component, wide format
+#'
+#' Mean U-Net pipeline latency in milliseconds per full-image equivalent for
+#' the single-image subset of runs (CHT at batch size 1, HSPC at batch size 16,
+#' and preprocessing), with one column per component.
+#'
+#' @format A data frame with 3 rows and 4 variables:
+#' \describe{
+#'   \item{\code{dataset_name}}{One of \code{"keyence"}, \code{"chem_screen"}, \code{"combined"}.}
+#'   \item{\code{cht_ms}}{CHT segmentation latency (ms).}
+#'   \item{\code{hspc_ms}}{HSPC segmentation latency (ms).}
+#'   \item{\code{prep_ms}}{CHT preprocessing (rotation and crop) latency (ms).}
+#' }
+#' @details
+#' Derived from \code{own_method_latency_df} by
+#' \code{inst/data-raw/own_method_latency_components.R}, replicating logic
+#' previously computed in the \code{zf_im} analysis repo's
+#' \code{R/figs/staging/latency_sgl_img_f1_scatter.R}. Consumed there to add
+#' the U-Net CHT/preprocessing setup cost to generalist workflow latencies.
+#' @keywords datasets
+"own_latency_wide"
