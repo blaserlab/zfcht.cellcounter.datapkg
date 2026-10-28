@@ -2723,7 +2723,7 @@ R_version	name	version	date_time	hash	binary_location	status
 4.5.2	zebrafishRNASeq	1.30.0	2025-11-06T07:53:10Z	69d46eed118bf779e788a637429293f8	/workspace/rst/cache_4_5/library/zebrafishRNASeq/1.30.0/69d46eed118bf779e788a637429293f8/zebrafishRNASeq	available
 4.5.2	zellkonverter	1.20.1	2026-01-03T07:02:22Z	6b06a56b5d58ef39d87efc78c17e7585	/workspace/rst/cache_4_5/library/zellkonverter/1.20.1/6b06a56b5d58ef39d87efc78c17e7585/zellkonverter	available
 4.5.2	zenith	1.12.0	2025-11-05T09:51:54Z	2bc318c0780c47e086a4f7f368c1c044	/workspace/rst/cache_4_5/library/zenith/1.12.0/2bc318c0780c47e086a4f7f368c1c044/zenith	available
-4.5.2	zfcht.cellcounter.datapkg	0.0.0.9041	2026-10-27T03:12:11Z	4432fcf69cf920d9c2f50d8e80b4b80f	/workspace/rst/cache_4_5/library/zfcht.cellcounter.datapkg/0.0.0.9041/4432fcf69cf920d9c2f50d8e80b4b80f/zfcht.cellcounter.datapkg	available
+4.5.2	zfcht.cellcounter.datapkg	0.0.0.9043	2026-10-28T01:04:17Z	d96783c0cebb228c474a5760472bcd05	/workspace/rst/cache_4_5/library/zfcht.cellcounter.datapkg/0.0.0.9043/d96783c0cebb228c474a5760472bcd05/zfcht.cellcounter.datapkg	available
 4.5.2	zigg	0.0.2	2025-06-03T22:47:49Z	c907cdd4d03b3d0ea1bbff2fdd7efc49	/workspace/rst/cache_4_5/library/zigg/0.0.2/c907cdd4d03b3d0ea1bbff2fdd7efc49/zigg	available
 4.5.2	zinbwave	1.32.0	2025-11-05T09:51:55Z	572a481f6039129fd45d396cbe06984b	/workspace/rst/cache_4_5/library/zinbwave/1.32.0/572a481f6039129fd45d396cbe06984b/zinbwave	available
 4.5.2	zip	2.3.3	2025-06-03T15:45:32Z	5fb5cef0e3a0f0ae0c1dc3edc033f1e8	/workspace/rst/cache_4_5/library/zip/2.3.3/5fb5cef0e3a0f0ae0c1dc3edc033f1e8/zip	available
