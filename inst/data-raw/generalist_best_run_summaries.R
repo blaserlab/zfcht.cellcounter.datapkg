@@ -1,14 +1,20 @@
 # cellpose_sam_res / stardist_res / ms_sam_res: best-parameter-combo summaries
 # (per summarise_and_get_best_run_df()) for each generalist model's parameter
-# sweep, replacing the raw per-run cellpose_inf / stardist_inf / microsam_inf
-# tables as the package export these two downstream objects actually need.
+# sweep.
 #
 # Derived from R/global_objects.R (summarise_and_get_best_run_df() and its
-# three call sites) in the zf_im analysis repo. cellpose_inf / stardist_inf /
-# microsam_inf are not used directly anywhere else in that repo -- see the
-# data-package lineage review -- so once global_objects.R is updated to
-# consume these three objects directly, the raw tables and their data-raw
-# script (inst/data-raw/load_inference.R) can be retired.
+# three call sites) in the zf_im analysis repo, which has since been updated
+# to consume these three objects directly instead of recomputing them.
+#
+# NOTE: cellpose_inf / stardist_inf / microsam_inf (the raw per-run tables
+# this script loads below) were retired from data/ once this script's outputs
+# were confirmed to reproduce the analysis repo's prior computation exactly
+# and nothing else referenced the raw tables directly. This script is
+# therefore no longer re-runnable as-is -- it is kept for provenance/
+# documentation of how cellpose_sam_res/stardist_res/ms_sam_res were derived.
+# To regenerate from scratch, first rebuild cellpose_inf/stardist_inf/
+# microsam_inf via inst/data-raw/load_inference.R (which itself reads from
+# CSVs on network storage -- not guaranteed to still be reachable/unchanged).
 library(dplyr)
 
 summarise_and_get_best_run_df <- function(

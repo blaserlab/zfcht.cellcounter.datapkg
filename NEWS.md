@@ -5,6 +5,16 @@ editor_options:
     wrap: 72
 ---
 
+# zfcht.cellcounter.datapkg.v9043 (development version)
+
+- Removed the raw cellpose_inf, stardist_inf, and microsam_inf exports (and
+  their R/data.R documentation). Nothing in the zf_im analysis repo used them
+  directly -- only cellpose_sam_res/stardist_res/ms_sam_res (already added in
+  v9042) were consumed, and that repo now reads those objects from this
+  package directly. inst/data-raw/generalist_best_run_summaries.R and
+  load_inference.R are retained for provenance but are no longer re-runnable
+  without first restoring the raw tables.
+
 # zfcht.cellcounter.datapkg.v9042 (development version)
 
 - Added 9 new derived data objects, each built from existing package objects

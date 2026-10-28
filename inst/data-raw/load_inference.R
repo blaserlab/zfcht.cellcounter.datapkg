@@ -1,3 +1,7 @@
+# NOTE: this script's cellpose_inf/stardist_inf/microsam_inf outputs were
+# retired from data/ (nothing in the zf_im analysis repo used them directly;
+# see inst/data-raw/generalist_best_run_summaries.R for the derived objects
+# that replaced them). This script is kept for provenance only.
 library(glue)
 library(tidyverse)
 ### all test split

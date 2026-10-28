@@ -1112,50 +1112,6 @@
 "full_pipeline_validation_inst_metrics"
 
 
-#' Inference metrics from StarDist parameter sweeps on test split
-#'
-#' Per-image evaluation metrics for StarDist inference runs across parameter
-#' combinations (including thresholding, normalization, and scaling options).
-#'
-#' @format A data frame with 35,910 rows and 32 variables:
-#' \describe{
-#'   \item{\code{file}}{Image file name.}
-#'   \item{\code{threshold}}{IoU threshold used for AP computation.}
-#'   \item{\code{cellprob_threshold}}{Cell probability threshold setting used at inference.}
-#'   \item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-#'   \item{\code{inst_seg_type}}{Instance segmentation model family label.}
-#'   \item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-#'   \item{\code{ap}}{Average precision at the specified threshold.}
-#'   \item{\code{tp}}{Number of true positives.}
-#'   \item{\code{fp}}{Number of false positives.}
-#'   \item{\code{fn}}{Number of false negatives.}
-#'   \item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-#'   \item{\code{tp_in_cht}}{True positives inside the CHT region.}
-#'   \item{\code{fp_in_cht}}{False positives inside the CHT region.}
-#'   \item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-#'   \item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-#'   \item{\code{tp_out_cht}}{True positives outside the CHT region.}
-#'   \item{\code{fp_out_cht}}{False positives outside the CHT region.}
-#'   \item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-#'   \item{\code{pretrained_model}}{Pretrained StarDist backbone/checkpoint identifier.}
-#'   \item{\code{rgb_to_grey}}{Whether/how RGB images were converted to grayscale.}
-#'   \item{\code{normalize_low}}{Lower percentile/intensity bound used for normalization.}
-#'   \item{\code{normalize_high}}{Upper percentile/intensity bound used for normalization.}
-#'   \item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-#'   \item{\code{stardist_base_scale}}{Base StarDist scale reference value.}
-#'   \item{\code{effective_scale}}{Final effective scale after parameter combination.}
-#'   \item{\code{nms_thresh}}{Non-maximum suppression threshold.}
-#'   \item{\code{prob_thresh}}{Object probability threshold.}
-#'   \item{\code{stardist_avg_diameter}}{Average object diameter estimated/used by StarDist.}
-#'   \item{\code{estimated_dataset_diameter}}{Estimated object diameter for the dataset.}
-#'   \item{\code{crop_to_cht_bbox}}{Whether inference was cropped to the CHT bounding box.}
-#'   \item{\code{cht_bbox_halo}}{Padding around the CHT bounding box crop.}
-#'   \item{\code{dataset}}{Dataset identifier.}
-#' }
-#' @details
-#' These records represent broad parameter-sweep inference outputs for StarDist.
-"stardist_inf"
-
 #' Best StarDist inference configuration summaries on validation split
 #'
 #' Per-image evaluation metrics for selected best StarDist inference settings.
@@ -1202,42 +1158,6 @@
 #' These records are the best-configuration subset of \code{stardist_inf}.
 "stardist_inf_best"
 
-#' Inference metrics from Cellpose parameter sweeps on test split
-#'
-#' Per-image evaluation metrics for Cellpose inference runs across parameter
-#' combinations.
-#'
-#' @format A data frame with 28,512 rows and 24 variables:
-#' \describe{
-#'   \item{\code{file}}{Image file name.}
-#'   \item{\code{threshold}}{IoU threshold used for AP computation.}
-#'   \item{\code{cellprob_threshold}}{Cell probability threshold passed to Cellpose.}
-#'   \item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-#'   \item{\code{inst_seg_type}}{Instance segmentation model family label.}
-#'   \item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-#'   \item{\code{ap}}{Average precision at the specified threshold.}
-#'   \item{\code{tp}}{Number of true positives.}
-#'   \item{\code{fp}}{Number of false positives.}
-#'   \item{\code{fn}}{Number of false negatives.}
-#'   \item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-#'   \item{\code{tp_in_cht}}{True positives inside the CHT region.}
-#'   \item{\code{fp_in_cht}}{False positives inside the CHT region.}
-#'   \item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-#'   \item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-#'   \item{\code{tp_out_cht}}{True positives outside the CHT region.}
-#'   \item{\code{fp_out_cht}}{False positives outside the CHT region.}
-#'   \item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-#'   \item{\code{rgb_to_grey}}{Whether/how RGB images were converted to grayscale.}
-#'   \item{\code{diameter}}{Cellpose diameter parameter used for inference.}
-#'   \item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-#'   \item{\code{flow_threshold}}{Cellpose flow error threshold.}
-#'   \item{\code{niter}}{Number of Cellpose mask dynamics iterations.}
-#'   \item{\code{dataset}}{Dataset identifier.}
-#' }
-#' @details
-#' These records represent broad parameter-sweep inference outputs for Cellpose.
-"cellpose_inf"
-
 #' Best Cellpose inference configuration ran on validation images
 #'
 #' Per-image evaluation metrics for selected best Cellpose inference settings.
@@ -1274,47 +1194,6 @@
 #' @details
 #' These records are the best-configuration subset of \code{cellpose_inf}.
 "cellpose_inf_best"
-
-#' Inference metrics from microSAM parameter sweeps on test split
-#'
-#' Per-image evaluation metrics for microSAM inference runs across parameter
-#' combinations.
-#'
-#' @format A data frame with 55200 rows and 31 variables:
-#' \describe{
-#'   \item{\code{file}}{Image file name.}
-#'   \item{\code{threshold}}{IoU threshold used for AP computation.}
-#'   \item{\code{cellprob_threshold}}{Cell probability threshold passed to Cellpose.}
-#'   \item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-#'   \item{\code{inst_seg_type}}{Instance segmentation model family label.}
-#'   \item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-#'   \item{\code{ap}}{Average precision at the specified threshold.}
-#'   \item{\code{tp}}{Number of true positives.}
-#'   \item{\code{fp}}{Number of false positives.}
-#'   \item{\code{fn}}{Number of false negatives.}
-#'   \item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-#'   \item{\code{tp_in_cht}}{True positives inside the CHT region.}
-#'   \item{\code{fp_in_cht}}{False positives inside the CHT region.}
-#'   \item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-#'   \item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-#'   \item{\code{tp_out_cht}}{True positives outside the CHT region.}
-#'   \item{\code{fp_out_cht}}{False positives outside the CHT region.}
-#'   \item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-#'   \item{\code{mode}}{character ais or amg, mode of instance segmentation}
-#'   \item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-#'   \item{\code{min_size}}{double minimum size to count as positive cell}
-#'   \item{\code{tile_shape}}{character shape of tile given to micro-sam ais}
-#'   \item{\code{halo}}{character tile overlap}
-#'   \item{\code{center_distance_threshold}}{double Threshold for center-seed predictions used to initialize objects.}
-#'   \item{\code{boundary_distance_threshold}}{double Threshold for boundary-distance predictions used to separate touching objects.}
-#'   \item{\code{foreground_threshold}}{double Threshold for foreground probability used to define object-containing pixels.}
-#'   \item{\code{distance_smoothing}}{double Gaussian smoothing applied to distance prediction maps before watershed.}
-#'   \item{\code{foreground_smoothing}}{double Gaussian smoothing applied to foreground prediction map before thresholding.}
-#'   \item{\code{combo_uid}}{character unique combo identifier used with workers}
-#'   \item{\code{worker_rank}}{double Worker index that produced the record.}
-#'   \item{\code{dataset}}{Dataset identifier.}
-#' }
-"microsam_inf"
 
 #' Best Cellpose inference configuration ran on validation images
 #' @format A data frame with 33 rows and 31 variables:
