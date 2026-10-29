@@ -389,10 +389,16 @@ cht_seg_rt_training_spec <- tibble(
   )
 )
 
-cht_seg_training_rt_df <- build_runtime_df(cht_seg_rt_training_spec)
-save(cht_seg_training_rt_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cht_seg_training_rt_df.rda")
+cht_seg_training_rt_df <- build_runtime_df(cht_seg_rt_training_spec) |>
+  # training-config fields this object's runs never populate
+  select(where(\(x) !all(is.na(x))))
+save(cht_seg_training_rt_df, file = "data/cht_seg_training_rt_df.rda")
 
-gen_comp_pw_full_img_rt_df <- build_runtime_df(gen_comp_pw_full_img_training_spec)
-save(gen_comp_pw_full_img_rt_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_comp_pw_full_img_rt_df.rda")
+gen_comp_pw_full_img_rt_df <- build_runtime_df(gen_comp_pw_full_img_training_spec) |>
+  # interhuman has no training runs, so its spec rows are empty
+  filter(method != "interhuman") |>
+  # training-config fields this object's runs never populate
+  select(where(\(x) !all(is.na(x))))
+save(gen_comp_pw_full_img_rt_df, file = "data/gen_comp_pw_full_img_rt_df.rda")
 
 

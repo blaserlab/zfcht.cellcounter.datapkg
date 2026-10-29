@@ -5,7 +5,16 @@
 \alias{own_hspc_runtime_all}
 \title{Runtime and Training Summary Across Own Method HSPC Training Experiments}
 \format{
-A data frame with 1601 rows and 72 variables:
+A data frame with 2011 rows and 72 variables. Each row is one training
+epoch record, and run-level columns are repeated on every row of the run. There
+are 8 training runs (Keyence 1350 rows, Opera Phenix 348, combined 313), 46
+distinct best-model JSON paths, and 4 loss functions (\code{weighted_bce},
+\code{soft_dice}, \code{tversky}, \code{dice_bce}). \code{variant} is
+\code{"own_method"} in every row, \code{stop_reason} is \code{"f1_early_stopping"},
+and patch sizes are \code{"64x64"} (Keyence) or \code{"128x128"} (Opera Phenix and
+combined). \code{epoch_of_best}, \code{steps_to_best}, and \code{seconds_to_best}
+are \code{NA} in 30 rows, and \code{gpu_query_note} in 692 rows.
+
 \describe{
 \item{\code{source_group}}{character label for the run family or ingestion source (for example, grouped benchmark source).}
 \item{\code{epoch}}{integer epoch index represented by the row for epoch-level records.}

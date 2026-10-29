@@ -1,3 +1,28 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "gen_comp_pw_full_img_rt_df.rda"))
+load(here::here("data", "own_hspc_runtime_all.rda"))
+load(here::here("data", "cht_seg_training_rt_df.rda"))
+load(here::here("data", "own_hspc_validation_all.rda"))
+
+# from globals.R --------------------------------------------------------
+# best own-method run (json path) per dataset, picked by mean per-image F1
+best_json_path_per_dataset <- own_hspc_validation_all |>
+  filter(inst_seg_type == "fps") |>
+  filter(abs(threshold - 0.5) < 1e-3) |>
+  mutate(
+    recall = if_else(tp + fn == 0, 0, tp / (tp + fn)),
+    precision = if_else(tp + fp == 0, 0, tp / (tp + fp)),
+    f1 = if_else(precision + recall == 0, 0, 2 * precision * recall / (precision + recall)),
+    ap = if_else(tp + fp + fn == 0, 0, tp / (tp + fp + fn))
+  ) |>
+  group_by(dataset, best_json_path) |>
+  summarise(mean_f1 = mean(f1, na.rm = TRUE), .groups = "drop") |>
+  group_by(dataset) |>
+  slice_max(order_by = mean_f1, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  pull(best_json_path) |>
+  as.list()
+
 main <- function() {
   # ---------------- helpers ----------------
   add_missing_cols <- function(df, cols) {
@@ -89,7 +114,7 @@ main <- function() {
     case_when(
       is.na(x0) | x0 == "" | x0 == "NA" ~ NA_character_,
       str_detect(x0, regex("patch|patchwise", ignore_case = TRUE)) ~ "CHT + patch",
-      str_detect(x0, regex("cht_crop|crop_by_cht", ignore_case = TRUE)) ~ "CHT crop",
+      str_detect(x0, regex("^cht$|cht_crop|crop_by_cht", ignore_case = TRUE)) ~ "CHT crop",
       str_detect(x0, regex("full", ignore_case = TRUE)) ~ "Full image",
       str_detect(x0, regex("large", ignore_case = TRUE)) ~ "Large full image",
       str_detect(x0, regex("cht_seg", ignore_case = TRUE)) ~ "CHT localization",

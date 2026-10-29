@@ -2,6 +2,70 @@
 # shown on a log10 scale relative to the U-Net pipeline's own training cost
 # (HSPC segmentation training + whatever CHT segmentation training it needs).
 
+# data objects ----------------------------------------------------------
+load(here::here("data", "own_met_summary.rda"))
+load(here::here("data", "met_summary_gen_swp.rda"))
+load(here::here("data", "cht_seg_training_rt_df.rda"))
+
+# from globals.R --------------------------------------------------------
+method_label_map <- c(
+  "stardist"    = "StarDist",
+  "stardist_noscale" = "StarDist (NS)",
+  "stardist_50" = "StarDist (50%)",
+  "stardist_75" = "StarDist (75%)",
+  "stardist_100" = "StarDist (100%)",
+  "micro_sam"   = "microSAM",
+  "combined"  = "In-Lab",
+  "chem_screen" = "In-Lab",
+  "keyence"     = "In-Lab",
+  "cellpose_sam"= "Cellpose-SAM",
+  "interhuman" = "Human\\nagreement",
+  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)",
+  "own_method" = "U-Net Based",
+  "model_spec" = "Dataset\\nspecific",
+  "combined" = "Combined"
+)
+
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+method_order <- c(
+  "interhuman", "chem_screen", "keyence", "combined",
+  "own_method", "cellpose_sam", "micro_sam", "stardist",
+  "stardist_noscale",
+  "stardist_50", "stardist_75", "stardist_100"
+)
+
+variants <- c("no_scale", "full_img", "cht", "patchwise")
+
+variant_color_map <- c(
+  interhuman = "grey55",
+  no_scale   = "#1B9E77",
+  full_img   = "#D95F02",
+  cht        = "#7570B3",
+  patchwise  = "#E7298A",
+  own_method = "#CC79A7"
+)
+
+input_type_order <- c("full_img", "cht_crop", "patchwise")
+
+input_type_label_map <- c(full_img = "Full-img", cht_crop = "CHT crop", patchwise = "CHT+Patch")
+
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
 main <- function() {
   # data processing ---------------------------------------------------------
 

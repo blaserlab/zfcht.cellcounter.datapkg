@@ -8,7 +8,7 @@
 A data frame with 27 rows and 9 variables:
 \describe{
 \item{\code{method}}{Generalist method name (e.g. \code{"cellpose_sam"}, \code{"stardist"}, \code{"micro_sam"}).}
-\item{\code{variant}}{Input-rescaling variant.}
+\item{\code{variant}}{Input handling used in training and evaluation: \code{"full_img"} (rescaled full image), \code{"cht"} (CHT crop), or \code{"patchwise"} (CHT patches). There is no \code{"no_scale"} variant in this object.}
 \item{\code{dataset}}{Dataset identifier.}
 \item{\code{mean_f1}}{Mean per-image F1 across \code{gen_comp_pw_full_img_met_df} rows for this group.}
 \item{\code{total_epoch_seconds}}{Total training wall-clock seconds summed across epochs.}

@@ -3,52 +3,48 @@
 \docType{data}
 \name{cht_seg_training_rt_df}
 \alias{cht_seg_training_rt_df}
-\title{\link{cht_seg_training_rt_df}}
+\title{Training runtime and compute usage for the CHT segmentation U-Net}
 \format{
-A data frame with 126 rows and 43 variables:
+A data frame with 126 rows and 35 variables. Each row is one training
+epoch record, and run-level columns are repeated on every row of the run. The
+three models are Keyence \code{cht_seg} (75 epochs), Opera Phenix
+\code{cht_seg} (44 epochs), and Opera Phenix \code{cht_seg_large} (7 epochs).
 \describe{
-\item{epoch}{Training epoch index.}
-\item{epoch_span}{[Epoch range or span represented by this record.]}
-\item{epoch_seconds}{Runtime in seconds for the epoch.}
-\item{epoch_seconds_per_logical_epoch}{Runtime in seconds standardized per logical epoch.}
-\item{mean_step_seconds}{Mean runtime in seconds per training step.}
-\item{max_step_seconds}{Maximum runtime in seconds among training steps.}
-\item{samples_seen}{Total number of samples processed.}
-\item{throughput_samples_per_sec}{Training throughput in samples per second.}
-\item{cpu_ram_peak_gb}{Peak CPU RAM usage in gigabytes for the epoch or run segment.}
-\item{gpu_vram_peak_gb}{Peak GPU VRAM usage in gigabytes for the epoch or run segment.}
-\item{method}{Modeling method or training approach used.}
-\item{dataset}{Dataset used for the run.}
-\item{variant}{[Model, preprocessing, or experimental variant.]}
-\item{train_epoch_csv}{Path to the per-epoch training metrics CSV file.}
-\item{train_sum_json}{Path to the summary JSON file for the run.}
-\item{run_config_json}{Path to the run configuration JSON file.}
-\item{run_name}{Unique run identifier or run name.}
-\item{host}{Compute host on which the run was executed.}
-\item{gpu_type}{GPU model used for the run.}
-\item{batch_size}{Training batch size.}
-\item{patch_size}{Patch size used during training, where applicable.}
-\item{upscale_factor}{Image upscaling factor applied before or during training.}
-\item{trainable_parameters}{Number of trainable model parameters.}
-\item{total_wall_clock_seconds}{Total elapsed wall-clock time in seconds for the run.}
-\item{epochs_ran}{Total number of epochs completed.}
-\item{epoch_of_best}{Epoch at which the best performance was observed.}
-\item{steps_to_best}{Number of training steps completed before the best epoch.}
-\item{seconds_to_best}{Elapsed time in seconds until the best epoch was reached.}
-\item{peak_cpu_ram_gb}{Peak CPU RAM usage in gigabytes across the full run.}
-\item{peak_gpu_vram_gb}{Peak GPU VRAM usage in gigabytes across the full run.}
-\item{preprocess_seconds}{Time spent preprocessing in seconds.}
-\item{disk_burden_gb}{[Disk space used, written, or required by the run in gigabytes.]}
-\item{stop_reason}{Reason the training run stopped.}
-\item{rgb_to_grey}{Method used to convert RGB images to grayscale.}
-\item{final_hw}{Final image height/width setting used after preprocessing.}
-\item{scale_factor}{Image scaling factor applied during preprocessing.}
-\item{goal_diameter}{Target object or cell diameter used for rescaling or model settings.}
-\item{f_one_nonimprove}{[Number of non-improving F1 checks before stopping.]}
-\item{max_epochs}{Maximum number of training epochs allowed.}
-\item{epoch_interval}{Interval in epochs between evaluations, logging, or checkpoints.}
-\item{rescale_method}{Method used to determine image rescaling.}
-\item{rescale_value}{Value associated with the selected rescaling method.}
+\item{\code{epoch}}{Training epoch index.}
+\item{\code{epoch_span}}{Number of logical epochs summarized by this record (1 in every row).}
+\item{\code{epoch_seconds}}{Runtime in seconds for the epoch record.}
+\item{\code{epoch_seconds_per_logical_epoch}}{Runtime in seconds standardized per logical epoch.}
+\item{\code{mean_step_seconds}}{Mean runtime in seconds per training step.}
+\item{\code{max_step_seconds}}{Maximum runtime in seconds among training steps.}
+\item{\code{samples_seen}}{Total number of samples processed.}
+\item{\code{throughput_samples_per_sec}}{Training throughput in samples per second.}
+\item{\code{cpu_ram_peak_gb}}{Peak CPU RAM usage in gigabytes for the epoch record.}
+\item{\code{gpu_vram_peak_gb}}{Peak GPU VRAM usage in gigabytes for the epoch record.}
+\item{\code{method}}{Character. \code{"u_net"} in every row.}
+\item{\code{dataset}}{Character. Dataset the CHT model was trained on: \code{"keyence"} or \code{"chem_screen"}.}
+\item{\code{variant}}{Character. CHT localization model: \code{"cht_seg"} (Keyence images, and Opera Phenix images below the size cutoff) or \code{"cht_seg_large"} (oversized Opera Phenix images).}
+\item{\code{train_epoch_csv}}{Path to the per-epoch training metrics CSV file.}
+\item{\code{train_sum_json}}{Path to the run's training summary JSON file.}
+\item{\code{run_config_json}}{Path to the run configuration JSON file.}
+\item{\code{run_name}}{Unique run identifier. Opera Phenix \code{cht_seg} and \code{cht_seg_large} share one run name.}
+\item{\code{host}}{Compute host on which the run was executed.}
+\item{\code{gpu_type}}{GPU model used for the run (NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition).}
+\item{\code{batch_size}}{Training batch size: 4 for \code{cht_seg} and 2 for \code{cht_seg_large}.}
+\item{\code{patch_size}}{Training input size: \code{"640x640"} for Keyence and \code{"1024x1024"} for Opera Phenix.}
+\item{\code{upscale_factor}}{Image upscaling factor recorded for the run; 1 in every row. \code{sup_gpu_train_compute.R} overrides this by dataset (0.5 for Opera Phenix \code{cht_seg}, 1024/2998 for \code{cht_seg_large}).}
+\item{\code{trainable_parameters}}{Number of trainable model parameters (31,030,593 in every row).}
+\item{\code{total_wall_clock_seconds}}{Total elapsed wall-clock time in seconds for the run.}
+\item{\code{epochs_ran}}{Total number of epochs completed: 75 for Keyence \code{cht_seg}, 44 for Opera Phenix \code{cht_seg}, and 7 for \code{cht_seg_large}.}
+\item{\code{epoch_of_best}}{Epoch at which the best performance was observed.}
+\item{\code{steps_to_best}}{Number of training steps completed before the best epoch.}
+\item{\code{seconds_to_best}}{Elapsed time in seconds until the best epoch was reached.}
+\item{\code{peak_cpu_ram_gb}}{Peak CPU RAM usage in gigabytes across the full run.}
+\item{\code{peak_gpu_vram_gb}}{Peak GPU VRAM usage in gigabytes across the full run.}
+\item{\code{preprocess_seconds}}{Time spent preprocessing in seconds.}
+\item{\code{disk_burden_gb}}{Disk space attributable to the run's artifacts, in gigabytes.}
+\item{\code{stop_reason}}{Reason the training run stopped (\code{"f1_early_stopping"} in every row).}
+\item{\code{rgb_to_grey}}{Channel handling used to convert RGB images to grayscale (\code{"pick_red"}).}
+\item{\code{gpu_query_note}}{How GPU memory usage was queried (\code{"pid_specific"}).}
 }
 }
 \source{
@@ -59,7 +55,15 @@ computation functions at  \verb{/python/zf_cht_cell_counter/src/zf_cht_cell_coun
 cht_seg_training_rt_df
 }
 \description{
-Summary of training runtime, compute usage, preprocessing, and run-level
-metadata across model training experiments for CHT U-Net model training
+Per-epoch training runtime, compute usage, and run-level metadata for the
+U-Net models that localize the caudal hematopoietic tissue (CHT), the first
+stage of the own-method pipeline.
+}
+\details{
+Built by \code{inst/data-raw/build_run_objs.R}. Columns that were empty in
+every row (image-rescaling and early-stopping settings: \code{final_hw},
+\code{scale_factor}, \code{goal_diameter}, \code{f_one_nonimprove},
+\code{max_epochs}, \code{epoch_interval}, \code{rescale_method}, and
+\code{rescale_value}) have been dropped.
 }
 \keyword{datasets}
