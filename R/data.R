@@ -594,7 +594,7 @@
 #' full-image variant. Each row is one image evaluated under one
 #' method/variant/dataset combination.
 #'
-#' @format A data frame with 636 rows and 24 variables, grouped below.
+#' @format A data frame with 626 rows and 24 variables, grouped below.
 #'
 #' Identifiers:
 #' \describe{
@@ -1697,7 +1697,7 @@
 #' generalist model/variant combinations into a single tidy table for
 #' plotting.
 #'
-#' @format A data frame with 900 rows and 5 variables:
+#' @format A data frame with 890 rows and 5 variables:
 #' \describe{
 #'   \item{\code{file}}{Image file name.}
 #'   \item{\code{method}}{Factor: \code{"interhuman"}, \code{"own_method"}, or a generalist method name.}

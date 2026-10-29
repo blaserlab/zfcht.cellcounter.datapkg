@@ -5,7 +5,7 @@
 \alias{plot_metrics_tbl}
 \title{Combined per-image F1 table across methods, datasets, and variants}
 \format{
-A data frame with 900 rows and 5 variables:
+A data frame with 890 rows and 5 variables:
 \describe{
 \item{\code{file}}{Image file name.}
 \item{\code{method}}{Factor: \code{"interhuman"}, \code{"own_method"}, or a generalist method name.}

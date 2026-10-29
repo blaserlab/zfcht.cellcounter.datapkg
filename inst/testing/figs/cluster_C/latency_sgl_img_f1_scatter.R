@@ -1,3 +1,62 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "plot_metrics_tbl.rda"))
+load(here::here("data", "best_gen_sgl_img_latency_df.rda"))
+load(here::here("data", "own_latency_wide.rda"))
+
+# from globals.R --------------------------------------------------------
+method_color_map <- c(
+  "stardist"     = "#009E73",
+  "stardist_noscale" = "#99D8C7",
+  "stardist_50" = "#00543D",
+  "stardist_75" = "#33B18F",
+  "stardist_100" = "#99D8C7",
+  "micro_sam"    = "#D55E00",
+  "combined"   = "#CC79A7",
+  "keyence"      = "#E41A1C",
+  "chem_screen"  = "#B8860B",
+  "chem_screen_large" = "#533c05",
+  "cellpose_sam" = "#0072B2",
+  "own_method" = "#CC79A7",
+  "uw" = "#984EA3",
+  "interhuman" = "grey55"
+)
+
+method_label_map <- c(
+  "stardist"    = "StarDist",
+  "stardist_noscale" = "StarDist (NS)",
+  "stardist_50" = "StarDist (50%)",
+  "stardist_75" = "StarDist (75%)",
+  "stardist_100" = "StarDist (100%)",
+  "micro_sam"   = "microSAM",
+  "combined"  = "In-Lab",
+  "chem_screen" = "In-Lab",
+  "keyence"     = "In-Lab",
+  "cellpose_sam"= "Cellpose-SAM",
+  "interhuman" = "Human\nagreement",
+  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)",
+  "own_method" = "U-Net Based",
+  "model_spec" = "Dataset\nspecific",
+  "combined" = "Combined"
+)
+
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+method_order <- c(
+  "interhuman", "chem_screen", "keyence", "combined",
+  "own_method", "cellpose_sam", "micro_sam", "stardist",
+  "stardist_noscale",
+  "stardist_50", "stardist_75", "stardist_100"
+)
+
+input_type_order <- c("full_img", "cht_crop", "patchwise")
+
+input_type_label_map <- c(full_img = "Full-img", cht_crop = "CHT crop", patchwise = "CHT+Patch")
+
 main <- function() {
   # helpers (each used in several places below) -----------------------------
 

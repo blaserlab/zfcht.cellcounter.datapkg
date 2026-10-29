@@ -5,6 +5,92 @@
 # dataset == "combined" rows upstream) rather than rebuilding the table
 # from its source data frames.
 
+# data objects ----------------------------------------------------------
+load(here::here("data", "plot_metrics_tbl.rda"))
+
+# from globals.R --------------------------------------------------------
+method_color_map <- c(
+  "stardist"     = "#009E73",
+  "stardist_noscale" = "#99D8C7",
+  "stardist_50" = "#00543D",
+  "stardist_75" = "#33B18F",
+  "stardist_100" = "#99D8C7",
+  "micro_sam"    = "#D55E00",
+  "combined"   = "#CC79A7",
+  "keyence"      = "#E41A1C",
+  "chem_screen"  = "#B8860B",
+  "chem_screen_large" = "#533c05",
+  "cellpose_sam" = "#0072B2",
+  "own_method" = "#CC79A7",
+  "uw" = "#984EA3",
+  "interhuman" = "grey55"
+)
+
+method_label_map <- c(
+  "stardist"    = "StarDist",
+  "stardist_noscale" = "StarDist (NS)",
+  "stardist_50" = "StarDist (50%)",
+  "stardist_75" = "StarDist (75%)",
+  "stardist_100" = "StarDist (100%)",
+  "micro_sam"   = "microSAM",
+  "combined"  = "In-Lab",
+  "chem_screen" = "In-Lab",
+  "keyence"     = "In-Lab",
+  "cellpose_sam"= "Cellpose-SAM",
+  "interhuman" = "Human\nagreement",
+  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)",
+  "own_method" = "U-Net Based",
+  "model_spec" = "Dataset\nspecific",
+  "combined" = "Combined"
+)
+
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+method_order <- c(
+  "interhuman", "chem_screen", "keyence", "combined",
+  "own_method", "cellpose_sam", "micro_sam", "stardist",
+  "stardist_noscale",
+  "stardist_50", "stardist_75", "stardist_100"
+)
+
+dataset_order <- c("keyence", "chem_screen", "combined")
+
+variants <- c("no_scale", "full_img", "cht", "patchwise")
+
+variant_label_map <- c(
+  interhuman = "Interhuman",
+  no_scale = "No Rescale: Full-img",
+  full_img = "Rescaled: Full-img",
+  cht = "CHT crop",
+  patchwise = "CHT + Patch",
+  own_method = "U-Net Based"
+)
+
+variant_color_map <- c(
+  interhuman = "grey55",
+  no_scale   = "#1B9E77",
+  full_img   = "#D95F02",
+  cht        = "#7570B3",
+  patchwise  = "#E7298A",
+  own_method = "#CC79A7"
+)
+
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
 main <- function() {
   make_f1_across_variants_readable_compressed <- function(
       plot_metrics_tbl,

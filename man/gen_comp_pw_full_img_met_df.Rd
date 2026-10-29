@@ -5,7 +5,7 @@
 \alias{gen_comp_pw_full_img_met_df}
 \title{Per-image metrics for generalist models and inter-annotator agreement}
 \format{
-A data frame with 636 rows and 24 variables, grouped below.
+A data frame with 626 rows and 24 variables, grouped below.
 
 Identifiers:
 \describe{
