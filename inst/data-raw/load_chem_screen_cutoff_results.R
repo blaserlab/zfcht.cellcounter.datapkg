@@ -409,6 +409,28 @@ cs_large_df = file.path(cs_output_dir, "large_img_split", "large_img_split_pick_
 cs_notlarge_json = file.path(cs_output_dir, "full_img_split", "best_Unet_tail_pick_red_original_rotation_04072026.json")
 cs_large_json = file.path(cs_output_dir, "large_img_split", "best_Unet_tail_pick_red_original_rotation_04072026.json")
 
+# five from-scratch sweep runs (tail_split_cutoff 1808, 1936, 2512, 2704, 3008)
+combos <- file.path(fp_base, sprintf("combo_%03d", 0:4))
+
+# the 2048 cutoff comes from a separate run (chem_screen_cht__combo_007), with
+# one entry per split
+other_runs <- list(
+  list(
+    per_img_dice_met_csv = cs_notlarge_df,
+    best_json = cs_notlarge_json,
+    tail_split_cutoff = 2048,
+    split_size = "normal",
+    split_dir = "full_img_split"
+  ),
+  list(
+    per_img_dice_met_csv = cs_large_df,
+    best_json = cs_large_json,
+    tail_split_cutoff = 2048,
+    split_size = "large",
+    split_dir = "large_img_split"
+  )
+)
+
 cs_cutoff_metrics <- load_cs_cutoff_per_img_metrics(
   cutoff_csv = cutoff,
   combo_dirs = combos,
@@ -426,5 +448,5 @@ cs_cutoff_metrics <- load_cs_cutoff_per_img_metrics(
     n = sum(!is.na(score)),
     .groups = "drop"
   )
-save(cs_cutoff_metrics, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/cs_cutoff_metrics.rda")
+save(cs_cutoff_metrics, file = "data/cs_cutoff_metrics.rda")
 

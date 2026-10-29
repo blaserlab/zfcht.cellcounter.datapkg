@@ -1361,6 +1361,17 @@
 #' results by \code{inst/data-raw/load_chem_screen_cutoff_results.R}. Each row is
 #' one combination of \code{tail_split_cutoff}, \code{metric}, and
 #' \code{split_size}.
+#'
+#' The \code{"normal"} rows reuse one 23-image validation set, restricted at each
+#' cutoff to the images at or below it. The \code{"large"} rows use their own
+#' validation images, chosen from the images above the cutoff and nested across
+#' cutoffs; they are not drawn from the 23-image set. The normal and large rows at
+#' a cutoff are therefore scored on different images, and their \code{n} values do
+#' not sum to a constant.
+#'
+#' The 2048 cutoff comes from a different training run
+#' (\code{chem_screen_cht__combo_007}, 04_07_2026) than the other five cutoffs
+#' (from-scratch sweep runs \code{combo_000} to \code{combo_004}, 06_11_2026).
 "cs_cutoff_metrics"
 
 
