@@ -526,62 +526,59 @@
 #' @source the actual runs can be found at `python/experiments/in_lab_shell/own_methods/cht_train_compute_retrain.sh`
 #' computation functions at  `/python/zf_cht_cell_counter/src/zf_cht_cell_counter/utils/measure_compute.py`
 "cht_seg_training_rt_df"
-#' Full-image no-split instance-segmentation metrics table
+#' Full-image no-rescaling metrics for generalist models and inter-annotator agreement
 #'
-#' Metadata and per-image evaluation metrics for no scaling full-image instance-segmentation
-#' experiments, including Cellpose-SAM, MicroSAM, StarDist
-#' variants used throughout this repository's analysis notebooks and scripts.
+#' Per-image detection metrics (at one IoU threshold) for the generalist
+#' segmentation models (Cellpose-SAM, microSAM, StarDist) run on full images
+#' without rescaling to a goal diameter, plus inter-annotator ("interhuman")
+#' agreement. Each row is one image evaluated under one method/dataset
+#' combination. This is the "No rescaling" condition; the rescaled counterpart
+#' is \code{gen_comp_pw_full_img_met_df}.
 #'
-#' Each row  represents one evaluated image/configuration/threshold
-#' combination, with aggregated detection counts and derived score columns.
+#' @format A data frame with 230 rows and 24 variables, grouped below.
 #'
-#' @format A data frame with 188 rows and 37 columns:
+#' Identifiers:
 #' \describe{
-#'   \item{file}{Character. Source image file path or filename used for evaluation.}
-#'   \item{threshold}{Numeric. IoU threshold used for AP/TP/FP/FN metric computation.}
-#'   \item{cellprob_threshold}{Numeric. Cellpose cell-probability cutoff used during instance extraction.}
-#'   \item{epoch}{Integer or numeric. Training epoch of the evaluated checkpoint (or equivalent snapshot index).}
-#'   \item{inst_seg_type}{Character. Instance segmentation post-processing variant (for example connected components, watershed variants).}
-#'   \item{train_test}{Character. Dataset split label (for example \code{"train"}, \code{"val"}, \code{"test"}).}
-#'   \item{ap}{Numeric. Precision-like average precision value at the given IoU threshold, as used in project summaries.}
-#'   \item{tp}{Integer or numeric. True-positive object count.}
-#'   \item{fp}{Integer or numeric. False-positive object count.}
-#'   \item{fn}{Integer or numeric. False-negative object count.}
-#'   \item{method}{Character. High-level method family (for example dataset/protocol grouping such as keyence or chem_screen).}
-#'   \item{dataset}{Character. Dataset identifier used in benchmarking or reporting.}
-#'   \item{inst_df_csv}{Character. Path to the per-instance detail CSV used to build/trace the summary row.}
-#'   \item{run_config_json}{Character. Path to the JSON configuration file associated with the run.}
-#'   \item{rgb_to_grey}{Character. Channel handling mode for input images (for example RGB vs. grayscale conversion strategy).}
-#'   \item{final_hw}{Character or numeric. Final image height/width representation after preprocessing or resize.}
-#'   \item{scale_factor}{Numeric. Scalar resize factor applied to the image prior to inference/evaluation.}
-#'   \item{goal_diameter}{Numeric. Target cell diameter parameter used by cellpose-style inference.}
-#'   \item{f_one_nonimprove}{Integer or numeric. Early-stopping setting: number of epochs without F1 improvement tolerated.}
-#'   \item{max_epochs}{Integer. Maximum epochs configured for training.}
-#'   \item{epoch_interval}{Integer. Checkpointing/inference interval in epochs.}
-#'   \item{rescale_method}{Character. Strategy used to rescale image intensity values.}
-#'   \item{rescale_value}{Numeric or character. Parameter value for the selected rescaling method.}
-#'   \item{recall}{Numeric. Recall computed as \eqn{TP/(TP+FN)}.}
-#'   \item{f1}{Numeric. F1 score computed from precision/AP and recall.}
-#'   \item{variant}{Character. Named experiment variant within a method family.}
-#'   \item{root_name}{Character. Root/model run identifier used to group related outputs.}
-#'   \item{count_first_annotator}{Integer. Number of annotated objects for annotator 1 (interhuman comparisons).}
-#'   \item{count_second_annotator}{Integer. Number of annotated objects for annotator 2 (interhuman comparisons).}
-#'   \item{nomatch_roi_pairs}{List or character-encoded object. ROI pair records that did not match between prediction/annotation or annotators.}
-#'   \item{nomatch_cell_indices}{List or character-encoded object. Unmatched cell indices from matching routine outputs.}
-#'   \item{precision}{Numeric. Precision computed as \eqn{TP/(TP+FP)}; usually aligned with \code{ap} in this codebase's summaries.}
-#'   \item{iou}{Numeric. Pairwise or aggregate intersection-over-union value for matched instances.}
-#'   \item{count_sec_annotator}{Integer. Alternate naming of second annotator count in some pipelines (legacy compatibility).}
-#'   \item{matched_cell_ids}{List or character-encoded object. IDs of matched predicted/annotated cells.}
-#'   \item{unmatched_points}{List or character-encoded object. Coordinate-level unmatched points from agreement workflows.}
-#'   \item{unmatched_cell_ids}{List or character-encoded object. IDs of unmatched cells after assignment.}
+#'   \item{\code{file}}{Character. Image file name (with extension).}
+#'   \item{\code{root_name}}{Character. Image name without extension; the key used to link to \code{full_pipeline_validation_inst_metrics}, and to classify images as Keyence or Opera Phenix (Keyence names begin with \code{"runx_mcherry"}).}
+#'   \item{\code{method}}{Character. \code{"cellpose_sam"}, \code{"micro_sam"}, \code{"stardist"}, or \code{"interhuman"}.}
+#'   \item{\code{dataset}}{Character. Image set evaluated: \code{"keyence"} (10 images), \code{"chem_screen"} (23 images, 22 for interhuman), or \code{"combined"} (33 images, the union of the two). Interhuman rows exist only for \code{"keyence"} and \code{"chem_screen"}.}
+#'   \item{\code{variant}}{Character. Input handling; \code{"full_img"} in every row.}
+#'   \item{\code{train_test}}{Character. Split label from the source CSV: \code{"validation"} for StarDist and \code{"test"} for Cellpose-SAM and microSAM, although all rows are held-out evaluation images. \code{NA} for interhuman rows.}
+#'   \item{\code{epoch}}{Numeric. Training epoch of the evaluated checkpoint (50 for microSAM and StarDist; for Cellpose-SAM 90 for Keyence, 130 for Opera Phenix, and 160 for combined). \code{NA} for interhuman rows.}
+#'   \item{\code{threshold}}{Numeric. IoU threshold for matching predictions to annotations; 0.5 in every row.}
+#' }
+#'
+#' Per-image detection metrics:
+#' \describe{
+#'   \item{\code{tp}, \code{fp}, \code{fn}}{Numeric. True-positive, false-positive, and false-negative object counts.}
+#'   \item{\code{ap}}{Numeric. Precision, \eqn{TP/(TP+FP)}, and 0 when there are no predictions (\eqn{TP+FP=0}). Despite the name this is not average precision across thresholds.}
+#'   \item{\code{recall}}{Numeric. \eqn{TP/(TP+FN)}.}
+#'   \item{\code{f1}}{Numeric. F1 score, the harmonic mean of \code{ap} and \code{recall}; 0 when there are no true positives.}
+#' }
+#'
+#' Interhuman-only columns (\code{NA} for model rows, 32 non-missing values each):
+#' \describe{
+#'   \item{\code{first_annotator_name}, \code{second_annotator_name}}{Character. Annotators compared (always \code{"konur"} and \code{"annika"}).}
+#'   \item{\code{count_first_annotator}, \code{count_second_annotator}}{Numeric. Object counts from each annotator for the image.}
+#'   \item{\code{precision}}{Numeric. Equal to \code{ap} in these rows.}
+#'   \item{\code{iou}}{Numeric. Equal to \code{f1} in these rows.}
+#' }
+#'
+#' Provenance, for internal reference:
+#' \describe{
+#'   \item{\code{inst_df_csv}}{Character. Path of the per-image metrics CSV each row was read from, on network storage; recorded for traceability.}
+#'   \item{\code{run_config_json}}{Character. Path of the run configuration JSON for the run (\code{NA} for interhuman rows).}
+#'   \item{\code{overlap_path}}{Character. Path of the stitched overlay PNG for the image (\code{NA} when no overlay directory was found: the 32 interhuman rows and the 33 microSAM \code{"combined"} rows). Built with the home directory of whoever ran the build script, so the prefix is machine- and user-specific and the files are not part of this package.}
+#'   \item{\code{overlap_exists}}{Logical. Whether the file at \code{overlap_path} existed when the object was built.}
 #' }
 #'
 #' @details
-#' This schema appears in downstream metrics aggregation workflows that summarize
-#' object-detection quality across thresholds, post-processing strategies, and
-#' training checkpoints. Some columns are optional or sparsely populated
-#' depending on the originating pipeline (model benchmark vs. inter-annotator
-#' agreement).
+#' Built by \code{inst/data-raw/build_run_objs.R}. Without rescaling, StarDist
+#' and microSAM produced no predictions for nearly every image in this object
+#' (all 66 StarDist rows and 64 of 66 microSAM rows have \eqn{TP+FP=0}), so
+#' their \code{f1} is 0 in those rows; only Cellpose-SAM produces non-zero F1
+#' scores. Interhuman rows give the human-agreement reference used in the figures.
 #'
 #' @source the actual runs can be found at `python/experiments/in_lab_shell/full_img` under all the `ns` runs
 #' computation functions at  `/python/zf_cht_cell_counter/src/zf_cht_cell_counter/eval/instance_compare.py`

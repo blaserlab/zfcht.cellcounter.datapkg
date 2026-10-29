@@ -53,9 +53,11 @@ full_img_ns_met_specs <- tibble(
   )
 
 full_img_ns_met_df <- build_metrics_df(full_img_ns_met_specs, thresh_val = 0.5) |>
-  filter(file != "summary.png" | root_name != "summary")
+  filter(file != "summary.png" | root_name != "summary") |>
+  # run-config fields this object's runs never populate
+  select(where(\(x) !all(is.na(x))))
 
-save(full_img_ns_met_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/full_img_ns_met_df.rda")
+save(full_img_ns_met_df, file = "data/full_img_ns_met_df.rda")
 
 full_img_ns_rt_specs <- tibble(
   method = c("cellpose_sam", "stardist", "micro_sam",
