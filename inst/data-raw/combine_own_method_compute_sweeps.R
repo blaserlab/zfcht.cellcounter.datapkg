@@ -553,5 +553,7 @@ rj <- combine_own_method_output_csvs(
 own_method_latency_df <- add_full_image_equiv_metrics(
   rj,
   type = "own_method"
-)
-save(own_method_latency_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_method_latency_df.rda")
+) |>
+  # benchmark fields this object's runs never populate
+  select(where(\(x) !all(is.na(x))))
+save(own_method_latency_df, file = "data/own_method_latency_df.rda")

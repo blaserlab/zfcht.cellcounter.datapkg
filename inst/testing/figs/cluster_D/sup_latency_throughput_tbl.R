@@ -1,3 +1,42 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "own_method_latency_df.rda"))
+load(here::here("data", "best_gen_sgl_img_latency_df.rda"))
+load(here::here("data", "best_own_method_throughput.rda"))
+load(here::here("data", "best_gen_throughput_df.rda"))
+
+# from globals.R --------------------------------------------------------
+method_label_map <- c(
+  "stardist"    = "StarDist",
+  "stardist_noscale" = "StarDist (NS)",
+  "stardist_50" = "StarDist (50%)",
+  "stardist_75" = "StarDist (75%)",
+  "stardist_100" = "StarDist (100%)",
+  "micro_sam"   = "microSAM",
+  "combined"  = "In-Lab",
+  "chem_screen" = "In-Lab",
+  "keyence"     = "In-Lab",
+  "cellpose_sam"= "Cellpose-SAM",
+  "interhuman" = "Human\nagreement",
+  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)",
+  "own_method" = "U-Net Based",
+  "model_spec" = "Dataset\nspecific",
+  "combined" = "Combined"
+)
+
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+method_order <- c(
+  "interhuman", "chem_screen", "keyence", "combined",
+  "own_method", "cellpose_sam", "micro_sam", "stardist",
+  "stardist_noscale",
+  "stardist_50", "stardist_75", "stardist_100"
+)
+
 main <- function() {
   normalize_latency_strategy <- function(x) {
     x_chr <- as.character(x)

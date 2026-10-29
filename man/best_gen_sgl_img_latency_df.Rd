@@ -5,11 +5,15 @@
 \alias{best_gen_sgl_img_latency_df}
 \title{Fastest single-image latency run per generalist strategy/dataset/input scope ("main" comparison)}
 \format{
-A data frame with 27 rows and 35 variables, grouped by
-(\code{strategy}, \code{dataset_name}, \code{input_scope}). Columns are
-inherited unchanged from \code{gen_latency_throughput_dervied_obj}
-(benchmark run metadata, wall-clock/CPU/GPU timing, and derived
-throughput/latency-per-full-image-equivalent columns).
+A grouped data frame with 27 rows and 34 variables, grouped by
+(\code{strategy}, \code{dataset_name}, \code{input_scope}): one row for each
+of 3 models (\code{"cellpose-sam"}, \code{"microsam"}, \code{"stardist"}), 3
+datasets, and 3 input scopes (\code{"full_img"}, \code{"cht"},
+\code{"patches"}). Columns are inherited unchanged from
+\code{gen_latency_throughput_dervied_obj} (benchmark run metadata,
+wall-clock/CPU/GPU timing, and derived throughput/latency-per-full-image-
+equivalent columns), including the hyphenated \code{strategy} spellings. The
+retained run is the batch size with the lowest latency.
 }
 \usage{
 best_gen_sgl_img_latency_df

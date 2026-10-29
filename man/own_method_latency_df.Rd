@@ -5,41 +5,42 @@
 \alias{own_method_latency_df}
 \title{Own-method U-Net latency benchmark results}
 \format{
-A data frame with 64 rows and 33 variables:
+A data frame with 18 rows and 32 variables. There are two rows for
+each dataset (\code{keyence}, \code{chem_screen}, \code{combined}) and
+pipeline stage, differing in batch size.
 \describe{
-\item{\code{strategy}}{Benchmarked model or pipeline strategy. For this object, the primary strategy is the custom U-Net pipeline.}
-\item{\code{dataset_name}}{Dataset used for benchmarking, such as \code{keyence}, \code{chem_screen}, or \code{combined}.}
-\item{\code{input_scope}}{Input type passed to the benchmarked stage. For the own-method pipeline, this may include CHT-region inputs or HSPC-patch inputs.}
-\item{\code{output_table}}{Name of the benchmark output table or CSV-derived benchmark identifier.}
-\item{\code{source_file}}{Absolute path to the source CSV file from which the benchmark row was read.}
-\item{\code{stage}}{Pipeline stage being benchmarked, such as CHT segmentation or HSPC segmentation.}
-\item{\code{n_inputs}}{Number of input images, regions, or patches processed in the benchmark run.}
-\item{\code{batch_size}}{Batch size used during inference for the benchmark run.}
-\item{\code{device}}{Compute device used for inference, such as \code{cuda:0}.}
-\item{\code{gpu_name}}{Name of the GPU used for the benchmark run.}
-\item{\code{warmup_runs}}{Number of warmup runs performed before timing.}
-\item{\code{repeat_runs}}{Number of timed repeat runs used to compute summary statistics.}
-\item{\code{wall_time_mean_s}}{Mean wall-clock runtime in seconds across timed runs.}
-\item{\code{wall_time_median_s}}{Median wall-clock runtime in seconds across timed runs.}
-\item{\code{wall_time_std_s}}{Standard deviation of wall-clock runtime in seconds across timed runs.}
-\item{\code{wall_time_min_s}}{Minimum wall-clock runtime in seconds across timed runs.}
-\item{\code{wall_time_max_s}}{Maximum wall-clock runtime in seconds across timed runs.}
-\item{\code{process_cpu_time_mean_s}}{Mean CPU process time in seconds during the benchmark run.}
-\item{\code{throughput_inputs_per_s}}{Throughput measured as input images, regions, or patches processed per second.}
-\item{\code{ms_per_input}}{Milliseconds per raw benchmark input.}
-\item{\code{peak_cpu_ram_gb}}{Peak CPU RAM usage in gigabytes.}
-\item{\code{peak_gpu_allocated_gb}}{Peak allocated GPU memory in gigabytes as reported by the deep learning framework.}
-\item{\code{peak_gpu_reserved_gb}}{Peak reserved GPU memory in gigabytes as reported by the deep learning framework.}
-\item{\code{nvidia_smi_gpu_vram_peak_gb}}{Peak GPU VRAM usage in gigabytes as measured with \code{nvidia-smi}.}
-\item{\code{gpu_query_note}}{Notes describing how GPU memory usage was queried or interpreted.}
-\item{\code{output_path}}{Path to benchmark output files when available; may be missing if outputs were not written or retained.}
-\item{\code{notes}}{Free-text notes describing benchmark conditions, run settings, or caveats.}
-\item{\code{patches_per_full_img}}{Number of patch-level inputs corresponding to one full-image equivalent. Set to 1 for non-patch input scopes.}
-\item{\code{n_full_img_equiv}}{Number of full-image-equivalent inputs represented by the benchmark run.}
-\item{\code{n_patches_equiv}}{Number of patch-equivalent inputs represented by the benchmark run.}
-\item{\code{throughput_full_img_equiv_per_s}}{Throughput converted to full-image equivalents per second.}
-\item{\code{ms_per_full_img_equiv}}{Milliseconds per full-image-equivalent input.}
-\item{\code{ms_per_input_original}}{Original milliseconds-per-input value before full-image-equivalent conversion.}
+\item{\code{strategy}}{Character. \code{"own_method"} in every row (the U-Net pipeline).}
+\item{\code{dataset_name}}{Character. Dataset benchmarked: \code{"keyence"}, \code{"chem_screen"}, or \code{"combined"}.}
+\item{\code{input_scope}}{Character. Pipeline component benchmarked: \code{"cht"} (CHT segmentation on source images), \code{"hspc"} (HSPC segmentation on patches cut from the CHT crops), or \code{"prep"} (CHT crop, rotate, and patch preparation).}
+\item{\code{output_table}}{Character. Name of the benchmark output table or CSV-derived benchmark identifier.}
+\item{\code{source_file}}{Character. Absolute path to the source CSV file from which the benchmark row was read.}
+\item{\code{stage}}{Character. Stage name matching \code{input_scope}: \code{"cht_segmentation"}, \code{"hspc_segmentation"}, or \code{"cht_crop_rotate_patch"}.}
+\item{\code{n_inputs}}{Numeric. Number of inputs processed: source images for \code{"cht"} and \code{"prep"}, patches for \code{"hspc"}.}
+\item{\code{batch_size}}{Numeric. Batch size used for inference. For \code{"cht"} this is the source-image batch size (1 or 6); for \code{"hspc"} it is the patch batch size (16, 32, 98, or 224). \code{NA} for \code{"prep"}.}
+\item{\code{device}}{Character. Compute device, \code{"cuda:0"} in every row.}
+\item{\code{gpu_name}}{Character. GPU used, \code{"NVIDIA RTX A6000"} in every row.}
+\item{\code{warmup_runs}}{Numeric. Number of warmup runs before timing (0 in every row).}
+\item{\code{repeat_runs}}{Numeric. Number of timed repeat runs (1 in every row).}
+\item{\code{wall_time_mean_s}}{Numeric. Mean wall-clock runtime in seconds across timed runs.}
+\item{\code{wall_time_median_s}}{Numeric. Median wall-clock runtime in seconds across timed runs.}
+\item{\code{wall_time_std_s}}{Numeric. Standard deviation of wall-clock runtime in seconds across timed runs.}
+\item{\code{wall_time_min_s}}{Numeric. Minimum wall-clock runtime in seconds across timed runs.}
+\item{\code{wall_time_max_s}}{Numeric. Maximum wall-clock runtime in seconds across timed runs.}
+\item{\code{process_cpu_time_mean_s}}{Numeric. Mean CPU process time in seconds during the benchmark run.}
+\item{\code{throughput_inputs_per_s}}{Numeric. Raw inputs (images or patches, per \code{input_scope}) processed per second.}
+\item{\code{ms_per_input}}{Numeric. Milliseconds per raw benchmark input.}
+\item{\code{peak_cpu_ram_gb}}{Numeric. Peak CPU RAM usage in gigabytes.}
+\item{\code{peak_gpu_allocated_gb}}{Numeric. Peak allocated GPU memory in gigabytes as reported by the deep learning framework.}
+\item{\code{peak_gpu_reserved_gb}}{Numeric. Peak reserved GPU memory in gigabytes as reported by the deep learning framework.}
+\item{\code{nvidia_smi_gpu_vram_peak_gb}}{Numeric. Peak GPU VRAM usage in gigabytes as measured with \code{nvidia-smi}.}
+\item{\code{gpu_query_note}}{Character. How GPU memory usage was queried (\code{"pid_specific"}).}
+\item{\code{notes}}{Character. Free-text notes on the benchmark conditions, including which batch size applies (for example, source-image batch size 1 for single-image latency).}
+\item{\code{patches_per_full_img}}{Numeric. Number of patches corresponding to one full image: 1 for \code{"cht"} and \code{"prep"}, and 13, 14, or about 11.9 for \code{"hspc"} in Keyence, Opera Phenix, and combined, respectively.}
+\item{\code{n_full_img_equiv}}{Numeric. Number of full-image equivalents represented by the run.}
+\item{\code{n_patches_equiv}}{Numeric. Number of patch equivalents represented by the run.}
+\item{\code{throughput_full_img_equiv_per_s}}{Numeric. Full-image equivalents processed per second, \eqn{1000 / ms\_per\_full\_img\_equiv}.}
+\item{\code{ms_per_full_img_equiv}}{Numeric. Milliseconds per full-image equivalent, \eqn{wall\_time\_mean\_s \times 1000 / n\_full\_img\_equiv}. For \code{"hspc"} rows this scales the per-patch time up to a whole image.}
+\item{\code{ms_per_input_original}}{Numeric. Copy of \code{ms_per_input} kept before the full-image-equivalent conversion; identical to \code{ms_per_input} in every row.}
 }
 }
 \usage{
@@ -49,10 +50,12 @@ own_method_latency_df
 Latency benchmark results for the custom U-Net pipeline used to quantify
 hematopoietic stem and progenitor cells (HSPCs) in zebrafish images. The
 object contains benchmark timing, throughput, memory-use, and full-image
-equivalent metrics across datasets, pipeline stages, input scopes, and batch
-sizes.
+equivalent metrics for each pipeline stage, dataset, and batch size tested.
 }
 \details{
-these were all ran with \code{/zf_cht_cell_counter_project/python/experiments/in_lab_shell/inference/benchmark_generalist_latency_from_csv.sh}
+Combined from the benchmark CSVs by
+\code{inst/data-raw/combine_own_method_compute_sweeps.R}. The full-image
+equivalent columns are derived there; for the \code{"combined"} dataset the
+CHT image count is the sum of the Keyence and Opera Phenix counts.
 }
 \keyword{datasets}

@@ -3,12 +3,15 @@
 \docType{data}
 \name{best_own_method_throughput}
 \alias{best_own_method_throughput}
-\title{Fastest own-method (U-Net) latency run per dataset/input scope}
+\title{Fastest own-method (U-Net) run per dataset and pipeline stage}
 \format{
-A data frame with 9 rows and 33 variables. Columns are inherited
-unchanged from \code{own_method_latency_df} (benchmark run metadata,
-wall-clock/CPU/GPU timing, and derived throughput/latency-per-full-image-
-equivalent columns).
+A data frame with 9 rows and 32 variables: one row for each of 3
+datasets and 3 input scopes (\code{"cht"}, \code{"hspc"}, \code{"prep"}).
+Columns are inherited unchanged from \code{own_method_latency_df}
+(benchmark run metadata, wall-clock/CPU/GPU timing, and derived
+throughput/latency-per-full-image-equivalent columns). The retained batch sizes are 1
+(\code{"cht"}) and 32, 98, or 224 (\code{"hspc"}); \code{batch_size} is
+\code{NA} for \code{"prep"}.
 }
 \usage{
 best_own_method_throughput
@@ -16,11 +19,15 @@ best_own_method_throughput
 \description{
 \code{own_method_latency_df}, reduced to the minimum
 \code{ms_per_full_img_equiv} row per (strategy, dataset, input scope).
+Despite the name, this is not from a separate throughput sweep: it is the
+fastest batch-size setting in the own-method latency benchmark for each stage.
 }
 \details{
 Derived by \code{inst/data-raw/latency_throughput_best_runs.R}, replicating
 logic previously computed in the \code{zf_im} analysis repo's
-\code{R/global_objects.R}. Consumed there by
-\code{sup_latency_throughput_tbl.R}.
+\code{R/global_objects.R}. Consumed there by the throughput table in
+\code{sup_latency_throughput_tbl.R}; the latency table in that script uses
+\code{own_method_latency_df} directly, restricted to CHT batch size 1, HSPC
+batch size 16, and the preparation stage.
 }
 \keyword{datasets}

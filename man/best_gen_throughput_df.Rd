@@ -3,12 +3,15 @@
 \docType{data}
 \name{best_gen_throughput_df}
 \alias{best_gen_throughput_df}
-\title{Fastest throughput-sweep run per generalist strategy/dataset/input scope}
+\title{Fastest throughput-sweep run per Cellpose-SAM dataset/input scope}
 \format{
-A data frame with 9 rows and 35 variables. Columns are inherited
-unchanged from \code{gen_latency_throughput_dervied_obj} (benchmark run
-metadata, wall-clock/CPU/GPU timing, and derived throughput/latency-per-
-full-image-equivalent columns).
+A data frame with 9 rows and 34 variables: Cellpose-SAM only, one row
+for each of 3 datasets and 3 input scopes (\code{"full_img"}, \code{"cht"},
+\code{"patches"}). Columns are inherited unchanged from
+\code{gen_latency_throughput_dervied_obj} (benchmark run metadata,
+wall-clock/CPU/GPU timing, and derived throughput/latency-per-full-image-
+equivalent columns). \code{stage} is \code{"hspc_segmentation"} in every
+row, and the retained batch sizes are 16, 32, or 64.
 }
 \usage{
 best_gen_throughput_df
@@ -19,8 +22,10 @@ best_gen_throughput_df
 \code{ms_per_full_img_equiv} row per (strategy, dataset, input scope).
 }
 \details{
-Derived by \code{inst/data-raw/latency_throughput_best_runs.R}, replicating
-logic previously computed in the \code{zf_im} analysis repo's
+There are no StarDist or microSAM rows because those models do not support
+multi-image batch inference, so no throughput sweep was run for them. Derived
+by \code{inst/data-raw/latency_throughput_best_runs.R}, replicating logic
+previously computed in the \code{zf_im} analysis repo's
 \code{R/global_objects.R}. Consumed there by
 \code{sup_latency_throughput_tbl.R}.
 }
