@@ -1342,18 +1342,25 @@
 "updated_uw_by_n_val_metrics"
 
 
-#' @title CHT Validation data by below/above CHT Cutoff
-#' @description usad same hyperparams
+#' @title CHT validation scores by training cutoff for below/above-cutoff Opera Phenix images
+#' @description Mean per-image CHT segmentation scores on Opera Phenix validation
+#' images, for CHT models trained with each tail-split cutoff (the maximum image
+#' dimension, in pixels, that separates "normal" from oversized images), using the
+#' same hyperparameters. Scores are summarized separately for images at or below
+#' the cutoff and for images above it.
 #' @format A data frame with 22 rows and 6 variables:
 #' \describe{
-#'   \item{\code{tail_split_cutoff}}{double value of cutoff in CHT training}
-#'   \item{\code{metric}}{character Either single_dice or cell_detected_frac}
-#'   \item{\code{split_size}}{character normal=below cutoff large=above cutoff}
-#'   \item{\code{mean_score}}{double standard error of given metric}
-#'   \item{\code{se_score}}{double standard error of given metric}
-#'   \item{\code{n}}{integer number of validation images}
-#'}
-#' @details run with cli.sweep_train_splits.py
+#'   \item{\code{tail_split_cutoff}}{double. Training cutoff: the maximum image dimension in pixels used to split images into normal and large sets. Six values: 1808, 1936, 2048, 2512, 2704, and 3008. The cutoff used in the manuscript is 2048.}
+#'   \item{\code{metric}}{character. Per-image score being summarized: \code{"single_dice"} is the Dice coefficient of the predicted CHT, and \code{"cell_detected_frac"} is the fraction of HSPCs that fall inside the predicted CHT (shown as a percentage and labeled "HSPCs in Pred CHT" in the figure).}
+#'   \item{\code{split_size}}{character. Image set the row summarizes: \code{"normal"} for images at or below the cutoff and \code{"large"} for images above it. There are no \code{"large"} rows at the 3008 cutoff because the largest Opera Phenix image is 2998 pixels.}
+#'   \item{\code{mean_score}}{double. Mean of the per-image \code{metric} score across the validation images in the group (0.64 to 0.77 for \code{"single_dice"} and 0.78 to 0.99 for \code{"cell_detected_frac"}). This is the score of the tuned model plotted on the y axis of the cutoff figure.}
+#'   \item{\code{se_score}}{double. Standard error of \code{mean_score}: the standard deviation of the per-image scores divided by the square root of \code{n}.}
+#'   \item{\code{n}}{integer. Number of validation images with a non-missing score in the group (2 to 23).}
+#' }
+#' @details run with cli.sweep_train_splits.py. Summarized from the per-image
+#' results by \code{inst/data-raw/load_chem_screen_cutoff_results.R}. Each row is
+#' one combination of \code{tail_split_cutoff}, \code{metric}, and
+#' \code{split_size}.
 "cs_cutoff_metrics"
 
 
