@@ -5,6 +5,15 @@ editor_options:
     wrap: 72
 ---
 
+# zfcht.cellcounter.datapkg.v9045 (development version)
+
+- Removed data objects not used by the zf_im analysis repo: full_img_ns_rt_df,
+  gfp_by_n_val_metrics, inst_comparision_obj, inst_training_hyperparams_df,
+  runtime_component_summary_table, stardist_combined_train, and
+  uw_by_n_val_metrics. Their data.R entries were removed where present.
+- Fixed the data.R entry for updated_uw_by_n_val_metrics, which was
+  documented under the name uw_by_n_val_metrics.
+
 # zfcht.cellcounter.datapkg.v9044 (development version)
 
 - Added latency_f1_component_df and own_latency_wide (U-Net pipeline latency

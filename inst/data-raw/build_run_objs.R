@@ -113,7 +113,6 @@ full_img_ns_rt_specs <- tibble(
 
 
 full_img_ns_rt_df <- build_runtime_df(full_img_ns_rt_specs)
-save(full_img_ns_rt_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/full_img_ns_rt_df.rda")
 
 ##### FIGURE 1 -- 50% RESCALING -------------------------------------------######
 OPT_OD = "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp"

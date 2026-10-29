@@ -347,7 +347,6 @@ inst_comparision_obj <- build_inst_seg_analysis(
   threshold_keep = 0.5,
   average_cell_area = average_cell_area
 )
-save(inst_comparision_obj, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj.rda")
 
 inst_comparision_obj_upd_uw_loading <- build_inst_seg_analysis(
   filepaths = upd_paths,
