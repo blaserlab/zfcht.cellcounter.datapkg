@@ -2,6 +2,31 @@
 
 # CHOSEN_CUTOFF is defined once in R/globals.R (shared with cht_cutoff.R).
 
+# data objects ----------------------------------------------------------
+load(here::here("data", "own_dbs_image_simplemetrics_df.rda"))
+
+# from globals.R --------------------------------------------------------
+# max image dimension (px) used to split "normal" vs. oversized chem_screen
+# images; shared by cht_cutoff.R and own_db_hw_scatter.R.
+CHOSEN_CUTOFF <- 2048
+
+method_color_map <- c(
+  "stardist"     = "#009E73",
+  "stardist_noscale" = "#99D8C7",
+  "stardist_50" = "#00543D",
+  "stardist_75" = "#33B18F",
+  "stardist_100" = "#99D8C7",
+  "micro_sam"    = "#D55E00",
+  "combined"   = "#CC79A7",
+  "keyence"      = "#E41A1C",
+  "chem_screen"  = "#B8860B",
+  "chem_screen_large" = "#533c05",
+  "cellpose_sam" = "#0072B2",
+  "own_method" = "#CC79A7",
+  "uw" = "#984EA3",
+  "interhuman" = "grey55"
+)
+
 main <- function() {
   filter_image_df <- own_dbs_image_simplemetrics_df |>
     filter(seg_and_json == TRUE) |>

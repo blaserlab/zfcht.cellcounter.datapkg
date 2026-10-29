@@ -38,41 +38,39 @@
 #' Image-level summary metrics computed from ground-truth instance segmentations.
 #' Each row corresponds to one image.
 #'
-#' @format A tibble with 371 rows and 15 variables (247 chem_screen, 104 keyence, 20 uw images):
+#' @format A tibble with 351 rows and 15 variables (227 chem_screen, 104 keyence, 20 uw images):
 #' \describe{
 #'   \item{\code{image_path}}{Character. Absolute path to the source image on the original
 #'     author's machine (\code{/home/OSUMC.EDU/vesc06/...}); not portable.}
 #'   \item{\code{seg_path}}{Character. Absolute path to the ground-truth instance mask
 #'     (e.g., \code{*_seg.npy}); not portable.}
-#'   \item{\code{json_path}}{Character. Absolute path to the associated JSON annotation.
-#'     Always populated (never \code{NA}); use \code{json_exists} to tell whether the file is present.}
-#'   \item{\code{seg_exists}}{Logical. Whether \code{seg_path} existed on disk when the table was built.}
-#'   \item{\code{json_exists}}{Logical. Whether \code{json_path} existed on disk when the table was built.}
-#'   \item{\code{seg_and_json}}{Logical. Whether both segmentation and JSON files existed.}
+#'   \item{\code{json_path}}{Character. Absolute path to the associated JSON annotation; not portable.}
+#'   \item{\code{seg_exists}}{Logical. Whether \code{seg_path} existed on disk when the table was built; \code{TRUE} in every row.}
+#'   \item{\code{json_exists}}{Logical. Whether \code{json_path} existed on disk when the table was built; \code{TRUE} in every row.}
+#'   \item{\code{seg_and_json}}{Logical. Whether both segmentation and JSON files existed; \code{TRUE} in every row, because the import keeps only such images. The three flags are retained from the source table.}
 #'   \item{\code{height}}{Numeric (whole-valued). Image height in pixels. Fixed within keyence (480)
 #'     and uw (512); varies by image within chem_screen.}
 #'   \item{\code{width}}{Numeric (whole-valued). Image width in pixels. Fixed within keyence (640)
 #'     and uw (1024); varies by image within chem_screen.}
 #'   \item{\code{n_unique_labels_including_bg}}{Numeric (whole-valued). Number of unique labels in the
-#'     instance mask including background (0). \code{NA} when \code{seg_exists} is \code{FALSE}.}
+#'     instance mask including background (0).}
 #'   \item{\code{n_cells}}{Numeric (whole-valued). Number of cell instances in the image (unique labels
-#'     excluding background); equals \code{n_unique_labels_including_bg - 1}. \code{NA} when
-#'     \code{seg_exists} is \code{FALSE}.}
-#'   \item{\code{area_mean}}{Numeric. Mean cell area (pixels) across instances in the image.
-#'     \code{NA} when \code{seg_exists} is \code{FALSE}.}
-#'   \item{\code{area_median}}{Numeric. Median cell area (pixels) across instances in the image.
-#'     \code{NA} when \code{seg_exists} is \code{FALSE}.}
-#'   \item{\code{area_min}}{Numeric. Minimum cell area (pixels) across instances in the image.
-#'     \code{NA} when \code{seg_exists} is \code{FALSE}.}
-#'   \item{\code{area_max}}{Numeric. Maximum cell area (pixels) across instances in the image.
-#'     \code{NA} when \code{seg_exists} is \code{FALSE}.}
+#'     excluding background); equals \code{n_unique_labels_including_bg - 1}.}
+#'   \item{\code{area_mean}}{Numeric. Mean cell area (pixels) across instances in the image.}
+#'   \item{\code{area_median}}{Numeric. Median cell area (pixels) across instances in the image.}
+#'   \item{\code{area_min}}{Numeric. Minimum cell area (pixels) across instances in the image.}
+#'   \item{\code{area_max}}{Numeric. Maximum cell area (pixels) across instances in the image.}
 #'   \item{\code{img_type}}{Character. Image source: \code{"uw"}, \code{"chem_screen"}, or \code{"keyence"}.}
 #' }
 #'
 #' @details
 #' The source CSV (\code{imagewise_own_datasets_basic.csv}) was generated upstream by the
 #' Python script \code{simple_own_dataset_calc.py}, which is not part of this package.
-#' It was imported and saved by \code{inst/data-raw/load_csvs.R}.
+#' It was imported and saved by \code{inst/data-raw/load_csvs.R}, which drops the 20
+#' Opera Phenix images in the source table (371 rows) that lack a segmentation or JSON
+#' file: 18 with no segmentation file, and 2 with a segmentation but no JSON. These
+#' include the duplicated \code{G4_12092025.tif} / \code{.tiff} pair, which shared one
+#' segmentation and JSON path. All remaining rows have complete metrics.
 #'
 #' @seealso \code{\link{own_dbs_cell_simplemetrics_df}}
 #'

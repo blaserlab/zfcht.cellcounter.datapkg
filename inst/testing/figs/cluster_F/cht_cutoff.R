@@ -1,6 +1,26 @@
 # CHOSEN_CUTOFF is defined once in R/globals.R (shared with
 # own_db_hw_scatter.R).
 
+# data objects ----------------------------------------------------------
+load(here::here("data", "own_dbs_image_simplemetrics_df.rda"))
+load(here::here("data", "cs_cutoff_metrics.rda"))
+
+# from globals.R --------------------------------------------------------
+# max image dimension (px) used to split "normal" vs. oversized chem_screen
+# images; shared by cht_cutoff.R and own_db_hw_scatter.R.
+CHOSEN_CUTOFF <- 2048
+
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
 main <- function() {
   cs_sum <- own_dbs_image_simplemetrics_df |>
     dplyr::filter(seg_and_json == TRUE) |>
