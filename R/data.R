@@ -359,10 +359,16 @@
 #' color for each generalist-model training-set membership category
 #' (`membership_code` in [gen_ds_membership]), used when plotting the
 #' generalist-dataset comparison heatmap and its legends.
-#' @format A named character vector of hex color codes, one per
-#' `membership_code` category observed at creation time (e.g. `keyence`,
-#' `chem_screen`, `micro_sam`, `cellpose_sam`, `stardist`, and combinations
-#' thereof such as `micro+cellpose`).
+#'
+#' @format A named character vector of length 5 of hex color codes:
+#' \describe{
+#'   \item{`micro_sam`}{`"#D55E00"`}
+#'   \item{`chem_screen`}{`"#B8860B"`}
+#'   \item{`keyence`}{`"#E41A1C"`}
+#'   \item{`micro+cellpose`}{`"#253494"`}
+#'   \item{`micro+cellpose+stardist`}{`"#ABD9E9"`}
+#' }
+#' @seealso [gen_ds_membership]
 #' @source `inst/data-raw/gen_ds_colors.R`
 "gen_ds_pal"
 
