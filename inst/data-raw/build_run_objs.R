@@ -225,8 +225,13 @@ gen_comp_pw_full_img_spec <- tibble(
 )
 
 gen_comp_pw_full_img_met_df <- build_metrics_df(gen_comp_pw_full_img_spec, thresh_val = 0.5) |>
-  filter(file != "summary.png" | root_name != "summary")
-save(gen_comp_pw_full_img_met_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/gen_comp_pw_full_img_met_df.rda")
+  filter(file != "summary.png" | root_name != "summary") |>
+  # the chem_screen stardist_50pct full_img CSV was written with an unnamed
+  # pandas index column, which read_csv() names `...1`
+  select(-any_of("...1")) |>
+  # run-config fields this object's runs never populate
+  select(where(\(x) !all(is.na(x))))
+save(gen_comp_pw_full_img_met_df, file = "data/gen_comp_pw_full_img_met_df.rda")
 
 gen_comp_pw_full_img_training_spec <- tibble(
   method = c("cellpose_sam", "stardist", "micro_sam",
