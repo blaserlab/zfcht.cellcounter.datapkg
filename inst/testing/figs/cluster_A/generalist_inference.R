@@ -1,7 +1,35 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "full_img_ns_met_df.rda"))
+load(here::here("data", "stardist_res.rda"))
+load(here::here("data", "cellpose_sam_res.rda"))
+load(here::here("data", "ms_sam_res.rda"))
 
-
+# from globals.R --------------------------------------------------------
 # inf_dataset_map / inf_dataset_order are also used by generalist_inf_best.R
-# and sup_generalist_inf.R, so they are defined once in R/globals.R.
+# and sup_generalist_inf.R.
+inf_dataset_map <- c(
+  keyence = "Keyence",
+  chem_screen = "Opera Phenix\n(Cropped to CHT)"
+)
+
+inf_dataset_order <- names(inf_dataset_map)
+
+# stardist_summary / cellpose_sam_summary / ms_summary are also used by
+# sup_generalist_inf.R.
+cellpose_sam_summary <- cellpose_sam_res$summary_df
+stardist_summary <- stardist_res$summary_df
+ms_summary <- ms_sam_res$summary_df
+
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
 
 main <- function() {
   scale_palette_name <- "Dark2"

@@ -34,11 +34,11 @@ conflicted::conflicts_prefer(cowplot::align_plots)
 # blaseRtemplates::install_one_package("~/network/X/Labs/Blaser/share/resources/datapkg/zfcht_ai_imaging_datapkg/zfcht.cellcounter.datapkg_0.0.0.9040.tar.gz")
 
 # get the latest cached version -----------------------
-blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")
+# blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")
 
 # alternatively install with ----------------------------
 # pak::pak("<path/to/tarball>")
 
 # attach data to your session -------------------------
-data_attach("zfcht.cellcounter.datapkg", replace = TRUE)
-data_collections()
+# data_attach("zfcht.cellcounter.datapkg", replace = TRUE)
+# data_collections()

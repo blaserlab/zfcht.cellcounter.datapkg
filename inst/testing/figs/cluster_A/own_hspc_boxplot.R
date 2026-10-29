@@ -1,3 +1,49 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "full_img_ns_met_df.rda"))
+load(here::here("data", "full_pipeline_validation_inst_metrics.rda"))
+
+# from globals.R --------------------------------------------------------
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+method_color_map <- c(
+  "stardist"     = "#009E73",
+  "stardist_noscale" = "#99D8C7",
+  "stardist_50" = "#00543D",
+  "stardist_75" = "#33B18F",
+  "stardist_100" = "#99D8C7",
+  "micro_sam"    = "#D55E00",
+  "combined"   = "#CC79A7",
+  "keyence"      = "#E41A1C",
+  "chem_screen"  = "#B8860B",
+  "chem_screen_large" = "#533c05",
+  "cellpose_sam" = "#0072B2",
+  "own_method" = "#CC79A7",
+  "uw" = "#984EA3",
+  "interhuman" = "grey55"
+)
+
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
+# unique roots; shared with count_cor_scatter.R
+val_roots <- unique(full_img_ns_met_df$root_name)
+k_val_roots <- val_roots[grepl("^runx_mcherry", val_roots)]
+cs_val_roots <- val_roots[!grepl("^runx_mcherry", val_roots)]
+rm(val_roots)
+
 main <- function() {
   # ---- Data prep ----
   source_order <- c("keyence", "chem_screen")

@@ -1,3 +1,29 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "full_img_ns_met_df.rda"))
+load(here::here("data", "stardist_inf_best.rda"))
+load(here::here("data", "cellpose_inf_best.rda"))
+load(here::here("data", "microsam_inf_best.rda"))
+
+# from globals.R --------------------------------------------------------
+# same definitions as in generalist_inference.R and sup_generalist_inf.R
+inf_dataset_map <- c(
+  keyence = "Keyence",
+  chem_screen = "Opera Phenix\n(Cropped to CHT)"
+)
+
+inf_dataset_order <- names(inf_dataset_map)
+
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
 main <- function() {
   make_f1_boxplot_multi_best_vertical <- function(
       model_list,

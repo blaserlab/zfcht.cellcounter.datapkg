@@ -1,3 +1,20 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "stardist_res.rda"))
+load(here::here("data", "cellpose_sam_res.rda"))
+load(here::here("data", "ms_sam_res.rda"))
+load(here::here("data", "stardist_inf_best.rda"))
+
+# from globals.R --------------------------------------------------------
+# same definitions as in generalist_inference.R and generalist_inf_best.R
+inf_dataset_map <- c(
+  keyence = "Keyence",
+  chem_screen = "Opera Phenix\n(Cropped to CHT)"
+)
+
+cellpose_sam_summary <- cellpose_sam_res$summary_df
+stardist_summary <- stardist_res$summary_df
+ms_summary <- ms_sam_res$summary_df
+
 main <- function() {
   collapse_unique <- function(x, digits = 2) {
     x <- unique(x[!is.na(x)])

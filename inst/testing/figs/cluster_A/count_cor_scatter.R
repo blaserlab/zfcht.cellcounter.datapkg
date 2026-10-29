@@ -1,3 +1,21 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "full_img_ns_met_df.rda"))
+load(here::here("data", "full_pipeline_validation_inst_metrics.rda"))
+
+# from globals.R --------------------------------------------------------
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+# unique roots; shared with own_hspc_boxplot.R
+val_roots <- unique(full_img_ns_met_df$root_name)
+k_val_roots <- val_roots[grepl("^runx_mcherry", val_roots)]
+cs_val_roots <- val_roots[!grepl("^runx_mcherry", val_roots)]
+rm(val_roots)
+
 main <- function() {
   # ---- Data prep ----
   dataset_source_cols <- c(
