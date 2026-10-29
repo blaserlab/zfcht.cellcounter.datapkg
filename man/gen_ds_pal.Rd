@@ -26,26 +26,6 @@ color for each generalist-model training-set membership category
 (\code{membership_code} in \link{gen_ds_membership}), used when plotting the
 generalist-dataset comparison heatmap and its legends.
 }
-\details{
-The palette has five colors, one for each \code{membership_code} that occurs in
-\link{gen_ds_membership} after joining to the datasets in \link{embed_raw}. Three are
-fixed to the colors for the same names in the analysis repo's \code{method_color_map}
-(\code{micro_sam}, \code{chem_screen}, \code{keyence}). The other two (\code{micro+cellpose},
-\code{micro+cellpose+stardist}) were chosen from the RColorBrewer palettes by a
-greedy farthest-point search in LAB color space, avoiding the three fixed colors.
-
-Codes that do not occur in the data have no color: \code{micro+stardist},
-\code{cellpose+stardist}, \code{cellpose_sam}, \code{stardist}, and \code{none}. Index by name and
-handle missing codes (e.g. intersect with \code{names(gen_ds_pal)}).
-
-\code{inst/data-raw/gen_ds_colors.R} keeps copies of \code{gen_model_train_set} and
-\code{method_color_map} from the analysis repo's \code{R/globals.R}; keep them in sync if
-the upstream definitions change. The element order of the saved vector
-(\code{micro_sam}, \code{chem_screen}, \code{keyence}) differs from the order the current
-script would produce (\code{micro_sam}, \code{keyence}, \code{chem_screen}), so the object may
-have been built with an earlier version of the script; the order has no effect
-on use by name.
-}
 \seealso{
 \link{gen_ds_membership}
 }

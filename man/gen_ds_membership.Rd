@@ -5,13 +5,13 @@
 \alias{gen_ds_membership}
 \title{gen_ds_membership}
 \format{
-A data frame with 13 rows and 5 variables:
+A tibble with 13 rows (one per dataset family) and 5 variables:
 \describe{
-\item{\code{dataset}}{character. Source dataset name.}
+\item{\code{dataset}}{character. Source dataset family name (prefix of \code{embed_raw$key}).}
 \item{\code{micro_sam}}{logical. Was this dataset part of the micro-SAM generalist training set?}
 \item{\code{cellpose_sam}}{logical. Was this dataset part of the Cellpose-SAM generalist training set?}
 \item{\code{stardist}}{logical. Was this dataset part of the StarDist generalist training set?}
-\item{\code{membership_code}}{character. Derived category combining the above (or \code{"keyence"}/\code{"chem_screen"}/\code{"none"}), used to key \link{gen_ds_pal}.}
+\item{\code{membership_code}}{character. Derived category combining the above, or \code{"keyence"}/\code{"chem_screen"} for the first-party datasets; used to key \link{gen_ds_pal}. See Details for the priority rule.}
 }
 }
 \source{
@@ -27,5 +27,33 @@ comparison, indicates which generalist models (\code{micro_sam},
 \code{membership_code} summarizing that combination (or flagging the two
 first-party datasets, \code{keyence} and \code{chem_screen}, which are not part of
 any generalist training set).
+}
+\details{
+Rows are dataset families (\code{ctc}, \code{livecell}, \code{embedseg}, ...), matching the
+part of \code{embed_raw$key} before the \code{:}, not individual sub-datasets such as
+\code{livecell:A172}. Membership is therefore recorded at the family level: every
+sub-dataset of a family is treated as in or out of a training set together.
+No values are \code{NA}.
+
+The training-set lists (\code{gen_model_train_set}) are maintained in the analysis
+repo's \code{R/globals.R} and copied into \code{inst/data-raw/gen_ds_colors.R}; keep them
+in sync if the upstream definitions change. Per model, \code{micro_sam} covers 11 of
+the 13 datasets, \code{cellpose_sam} covers 7, and \code{stardist} covers only \code{dsb}.
+
+\code{membership_code} is assigned in priority order: \code{keyence} and \code{chem_screen}
+(the first-party datasets, with all three flags \code{FALSE}) take their own names;
+otherwise the codes \code{micro+cellpose+stardist}, \code{micro+cellpose},
+\code{micro+stardist}, \code{cellpose+stardist}, \code{micro_sam}, \code{cellpose_sam}, \code{stardist}
+are assigned from the flags in that order, and \code{"none"} if no flag is set.
+Only five codes occur in the data (with number of datasets and of patches in
+\link{embed_raw}): \code{micro+cellpose} (6; 2600), \code{micro_sam} (4; 1623),
+\code{micro+cellpose+stardist} (1, \code{dsb}; 200), \code{keyence} (1; 200), and
+\code{chem_screen} (1; 200). \code{micro+stardist}, \code{cellpose+stardist}, \code{cellpose_sam},
+\code{stardist}, and \code{"none"} are possible by the rule but do not occur.
+
+Downstream plotting code displays \code{chem_screen} as "Opera Phenix".
+}
+\seealso{
+\link{gen_ds_pal}, \link{embed_raw}
 }
 \keyword{datasets}

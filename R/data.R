@@ -380,14 +380,39 @@
 #' `membership_code` summarizing that combination (or flagging the two
 #' first-party datasets, `keyence` and `chem_screen`, which are not part of
 #' any generalist training set).
-#' @format A data frame with 13 rows and 5 variables:
+#' @details
+#' Rows are dataset families (`ctc`, `livecell`, `embedseg`, ...), matching the
+#' part of `embed_raw$key` before the `:`, not individual sub-datasets such as
+#' `livecell:A172`. Membership is therefore recorded at the family level: every
+#' sub-dataset of a family is treated as in or out of a training set together.
+#' No values are `NA`.
+#'
+#' The training-set lists (`gen_model_train_set`) are maintained in the analysis
+#' repo's `R/globals.R` and copied into `inst/data-raw/gen_ds_colors.R`; keep them
+#' in sync if the upstream definitions change. Per model, `micro_sam` covers 11 of
+#' the 13 datasets, `cellpose_sam` covers 7, and `stardist` covers only `dsb`.
+#'
+#' `membership_code` is assigned in priority order: `keyence` and `chem_screen`
+#' (the first-party datasets, with all three flags `FALSE`) take their own names;
+#' otherwise the codes `micro+cellpose+stardist`, `micro+cellpose`,
+#' `micro+stardist`, `cellpose+stardist`, `micro_sam`, `cellpose_sam`, `stardist`
+#' are assigned from the flags in that order, and `"none"` if no flag is set.
+#' Only five codes occur in the data (with number of datasets and of patches in
+#' [embed_raw]): `micro+cellpose` (6; 2600), `micro_sam` (4; 1623),
+#' `micro+cellpose+stardist` (1, `dsb`; 200), `keyence` (1; 200), and
+#' `chem_screen` (1; 200). `micro+stardist`, `cellpose+stardist`, `cellpose_sam`,
+#' `stardist`, and `"none"` are possible by the rule but do not occur.
+#'
+#' Downstream plotting code displays `chem_screen` as "Opera Phenix".
+#' @format A tibble with 13 rows (one per dataset family) and 5 variables:
 #' \describe{
-#'   \item{\code{dataset}}{character. Source dataset name.}
+#'   \item{\code{dataset}}{character. Source dataset family name (prefix of `embed_raw$key`).}
 #'   \item{\code{micro_sam}}{logical. Was this dataset part of the micro-SAM generalist training set?}
 #'   \item{\code{cellpose_sam}}{logical. Was this dataset part of the Cellpose-SAM generalist training set?}
 #'   \item{\code{stardist}}{logical. Was this dataset part of the StarDist generalist training set?}
-#'   \item{\code{membership_code}}{character. Derived category combining the above (or `"keyence"`/`"chem_screen"`/`"none"`), used to key [gen_ds_pal].}
+#'   \item{\code{membership_code}}{character. Derived category combining the above, or `"keyence"`/`"chem_screen"` for the first-party datasets; used to key [gen_ds_pal]. See Details for the priority rule.}
 #'}
+#' @seealso [gen_ds_pal], [embed_raw]
 #' @source `inst/data-raw/gen_ds_colors.R`
 "gen_ds_membership"
 
