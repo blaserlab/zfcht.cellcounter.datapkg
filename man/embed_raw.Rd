@@ -30,9 +30,7 @@ keys (including \code{chem_screen}, \code{keyence}, \code{cellpose:cyto}, and th
 sets), 223 for \code{ctc:base}, and 25 for each of the eight other \verb{ctc:*}
 sub-datasets. Rows are sampled patches and do not correspond one-to-one to the
 images in \link{gen_comp_gt_imagewise_df}. For example, \code{keyence} has 200 embeddings
-but 104 images there, and \code{chem_screen} has 200 against 227. The key
-\code{neurips:cellseg_supervised} is present here but not in
-\link{gen_comp_gt_imagewise_df} (30 datasets).
+but 104 images there, and \code{chem_screen} has 200 against 227.
 
 \code{path} is unique. The sample number in \code{path} is global across the table (e.g.
 \code{cellpose:cyto} starts at \code{sample_00001600}), not per dataset. There are no \code{NA}
