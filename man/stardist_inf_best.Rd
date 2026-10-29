@@ -3,54 +3,54 @@
 \docType{data}
 \name{stardist_inf_best}
 \alias{stardist_inf_best}
-\title{Best StarDist inference configuration summaries on validation split}
+\title{Best StarDist inference configuration on held-out validation images}
 \format{
-A data frame with 33 rows and 35 variables:
+A data frame with 33 rows and 35 variables: one row per image, for the 23 Opera Phenix (\code{"chem_screen"}) and 10 Keyence images that were held out from the parameter sweep, scored with the best parameter combination for each dataset.
 \describe{
-\item{\code{file}}{Image file name.}
-\item{\code{threshold}}{IoU threshold used for AP computation.}
-\item{\code{cellprob_threshold}}{Cell probability threshold setting used at inference.}
-\item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-\item{\code{inst_seg_type}}{Instance segmentation model family label.}
-\item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-\item{\code{ap}}{Average precision at the specified threshold.}
-\item{\code{tp}}{Number of true positives.}
-\item{\code{fp}}{Number of false positives.}
-\item{\code{fn}}{Number of false negatives.}
-\item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-\item{\code{tp_in_cht}}{True positives inside the CHT region.}
-\item{\code{fp_in_cht}}{False positives inside the CHT region.}
-\item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-\item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-\item{\code{tp_out_cht}}{True positives outside the CHT region.}
-\item{\code{fp_out_cht}}{False positives outside the CHT region.}
-\item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-\item{\code{pretrained_model}}{Pretrained StarDist backbone/checkpoint identifier.}
-\item{\code{rgb_to_grey}}{Whether/how RGB images were converted to grayscale.}
-\item{\code{normalize_low}}{Lower percentile/intensity bound used for normalization.}
-\item{\code{normalize_high}}{Upper percentile/intensity bound used for normalization.}
-\item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-\item{\code{stardist_base_scale}}{Base StarDist scale reference value.}
-\item{\code{effective_scale}}{Final effective scale after parameter combination.}
-\item{\code{nms_thresh}}{Non-maximum suppression threshold.}
-\item{\code{prob_thresh}}{Object probability threshold.}
-\item{\code{stardist_avg_diameter}}{Average object diameter estimated/used by StarDist.}
-\item{\code{estimated_dataset_diameter}}{Estimated object diameter for the dataset.}
-\item{\code{crop_to_cht_bbox}}{Whether inference was cropped to the CHT bounding box.}
-\item{\code{cht_bbox_halo}}{Padding around the CHT bounding box crop.}
-\item{\code{num_workers}}{Number of parallel workers used for inference.}
-\item{\code{worker_idx}}{Worker index that produced the record.}
-\item{\code{stardist_gpu_memory_limit_mb}}{GPU memory limit setting in MB for StarDist execution.}
-\item{\code{dataset}}{Dataset identifier.}
+\item{\code{file}}{Character. Image file name (with extension).}
+\item{\code{threshold}}{Numeric. IoU threshold used to match predictions to ground truth (0.5 in every row).}
+\item{\code{cellprob_threshold}}{Logical. \code{NA} in every row; a Cellpose-only parameter.}
+\item{\code{epoch}}{Numeric. 0 in every row (placeholder; the models are used as pretrained, with no training epoch).}
+\item{\code{inst_seg_type}}{Logical. \code{NA} in every row; not used.}
+\item{\code{train_test}}{Character. Split label from the source CSV; \code{"test"} in every row.}
+\item{\code{ap}}{Numeric. \eqn{TP/(TP+FP+FN)} for the image. This is the average-precision convention used in the inference results, not precision; \code{ap} in \code{full_img_ns_met_df} is precision.}
+\item{\code{tp}}{Numeric. True positive count.}
+\item{\code{fp}}{Numeric. False positive count.}
+\item{\code{fn}}{Numeric. False negative count.}
+\item{\code{ap_in_cht}}{Numeric. \code{ap} computed from the counts inside the CHT region.}
+\item{\code{tp_in_cht}}{Numeric. True positives inside the CHT region.}
+\item{\code{fp_in_cht}}{Numeric. False positives inside the CHT region.}
+\item{\code{fn_in_cht}}{Numeric. False negatives inside the CHT region.}
+\item{\code{ap_out_cht}}{Numeric. \code{ap} computed from the counts outside the CHT region.}
+\item{\code{tp_out_cht}}{Numeric. True positives outside the CHT region.}
+\item{\code{fp_out_cht}}{Numeric. False positives outside the CHT region.}
+\item{\code{fn_out_cht}}{Numeric. False negatives outside the CHT region.}
+\item{\code{pretrained_model}}{Character. Pretrained StarDist model: \code{"2D_versatile_fluo"} in every row.}
+\item{\code{rgb_to_grey}}{Character. Channel handling for RGB input (\code{"pick_red"}).}
+\item{\code{normalize_low}}{Numeric. Lower percentile for intensity normalization (1).}
+\item{\code{normalize_high}}{Numeric. Upper percentile for intensity normalization (99.8).}
+\item{\code{rel_scale}}{Numeric. Relative image scaling applied before inference: 0.5 for Keyence and 0.25 for Opera Phenix.}
+\item{\code{stardist_base_scale}}{Numeric. Scale that maps the dataset's estimated object diameter to the model's average object diameter, \eqn{stardist\_avg\_diameter / estimated\_dataset\_diameter}.}
+\item{\code{effective_scale}}{Numeric. Final scale applied, \eqn{rel\_scale \times stardist\_base\_scale}.}
+\item{\code{nms_thresh}}{Numeric. Non-maximum suppression threshold: 0.4 for Keyence and 0.3 for Opera Phenix.}
+\item{\code{prob_thresh}}{Numeric. Object probability threshold: 0.5 for Keyence and 0.4 for Opera Phenix.}
+\item{\code{stardist_avg_diameter}}{Numeric. Average object diameter of the pretrained model (22).}
+\item{\code{estimated_dataset_diameter}}{Numeric. Estimated object diameter for the dataset (3.19 for Keyence, 3.39 for Opera Phenix).}
+\item{\code{crop_to_cht_bbox}}{Numeric. Whether inference was cropped to the CHT bounding box (0, no, in every row).}
+\item{\code{cht_bbox_halo}}{Numeric. Padding around the CHT bounding box (5; unused because no crop was applied).}
+\item{\code{num_workers}}{Numeric. Number of parallel workers (1).}
+\item{\code{worker_idx}}{Numeric. Worker index that produced the record (0).}
+\item{\code{stardist_gpu_memory_limit_mb}}{Logical. \code{NA} in every row; no GPU memory limit was recorded.}
+\item{\code{dataset}}{Character. Image set: \code{"keyence"} (10 images) or \code{"chem_screen"} (23 images, Opera Phenix).}
 }
 }
 \usage{
 stardist_inf_best
 }
 \description{
-Per-image evaluation metrics for selected best StarDist inference settings.
+Per-image evaluation metrics for the best StarDist inference settings, run on validation images not used in the parameter sweep.
 }
 \details{
-These records are the best-configuration subset of \code{stardist_inf}.
+The parameters are the best combination for each dataset, as chosen by mean per-image F1 in \code{stardist_res$best_run}; they are identical to it. The images are different from those in \code{stardist_res$best_run_df}, which are the sweep images the combination was chosen on, so F1 values differ between the two. The raw per-run inference table these records were drawn from is not included in the package.
 }
 \keyword{datasets}

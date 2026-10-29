@@ -1125,155 +1125,162 @@
 "inst_comparision_obj_upd_uw_loading"
 
 #' @title Full pipeline validation instance segmentation metrics
-#' @description Validation-set instance segmentation metrics summarizing agreement
-#' between predicted instances and segmentation ground truth, as well as inter-annotator
-#' agreement comparisons, across datasets processed with the full pipeline.
-#' @format A data frame with 66 rows and 17 variables:
+#' @description Per-image instance segmentation metrics for the own-method (U-Net) pipeline run end to end on the validation images, comparing predicted instances with the ground-truth segmentation.
+#' @format A data frame with 66 rows and 23 variables. Each row is one validation image scored under one model: 10 Keyence images (\code{dataset = "keyence"}), 23 Opera Phenix images (\code{"chem_screen"}), and all 33 images again with the combined model (\code{"combined"}). The two "annotators" are the ground truth and the prediction, so the columns named for annotators hold counts, not human annotations.
 #' \describe{
-#'   \item{\code{root_name}}{character. Base image filename used to identify each image.}
-#'   \item{\code{first_annotator_name}}{character. Name or identifier of the first annotator in the comparison.}
-#'   \item{\code{second_annotator_name}}{character. Name or identifier of the second annotator in the comparison.}
-#'   \item{\code{count_first_annotator}}{double. Number of annotated instances contributed by the first annotator.}
-#'   \item{\code{count_second_annotator}}{double. Number of annotated instances contributed by the second annotator.}
-#'   \item{\code{threshold}}{double. Intersection-over-union threshold used to determine instance matches.}
-#'   \item{\code{ap}}{double. Average precision for the instance comparison at the given threshold.}
-#'   \item{\code{tp}}{double. Number of true positive matched instances.}
-#'   \item{\code{fp}}{double. Number of false positive predicted instances.}
-#'   \item{\code{fn}}{double. Number of false negative missed instances.}
-#'   \item{\code{precision}}{double. Precision, calculated as true positives divided by all predicted positives.}
-#'   \item{\code{recall}}{double. Recall, calculated as true positives divided by all ground-truth positives.}
-#'   \item{\code{f1}}{double. F1 score, the harmonic mean of precision and recall.}
-#'   \item{\code{iou}}{double. Aggregate or matched-object intersection-over-union summary for the comparison.}
-#'   \item{\code{variant}}{character. Pipeline or model variant used for the comparison, such as \code{"own_method"}.}
-#'   \item{\code{method}}{character. Broad method label used to group related variants or approaches.}
-#'   \item{\code{dataset}}{character. Dataset source for the image, such as \code{"keyence"}, \code{"chem_screen"}, or \code{"combined"}.}
+#'   \item{\code{root_name}}{Character. Image name without extension; matches \code{root_name} in \code{full_img_ns_met_df}. Names beginning \code{runx_mcherry} are Keyence images; all others are Opera Phenix images.}
+#'   \item{\code{first_annotator_name}}{Character. \code{"seg_gt"} in every row: the ground-truth segmentation, which plays the role of the first annotator here.}
+#'   \item{\code{second_annotator_name}}{Character. \code{"inst_pred"} in every row: the predicted instances, which play the role of the second annotator.}
+#'   \item{\code{count_first_annotator}}{Numeric. Ground-truth cell count for the image; equal to \code{tp + fn} and to \code{external_count}.}
+#'   \item{\code{count_second_annotator}}{Numeric. Predicted cell count for the image; equal to \code{tp + fp}.}
+#'   \item{\code{threshold}}{Numeric. IoU threshold used to match predicted and ground-truth instances (0.5 in every row).}
+#'   \item{\code{ap}}{Numeric. Per-image \eqn{TP/(TP+FP+FN)} at the IoU threshold. This is the instance-segmentation average-precision convention, not precision; \code{ap} in \code{full_img_ns_met_df} and \code{gen_comp_pw_full_img_met_df} is precision.}
+#'   \item{\code{tp}}{Numeric. Number of true positive matched instances.}
+#'   \item{\code{fp}}{Numeric. Number of false positive predicted instances.}
+#'   \item{\code{fn}}{Numeric. Number of false negative (missed) instances, including any \code{missing_count_correction}.}
+#'   \item{\code{precision}}{Numeric. \eqn{TP/(TP+FP)}.}
+#'   \item{\code{recall}}{Numeric. \eqn{TP/(TP+FN)}.}
+#'   \item{\code{f1}}{Numeric. F1 score, the harmonic mean of \code{precision} and \code{recall}.}
+#'   \item{\code{iou}}{Numeric. Equal to \code{f1} in every row.}
+#'   \item{\code{external_count}}{Numeric. Ground-truth count taken from an external annotation table; equal to \code{count_first_annotator} in every row.}
+#'   \item{\code{external_count_root_col}}{Character. Name of the key column used to match images to the external table (\code{"root_name"}).}
+#'   \item{\code{external_count_col}}{Character. Name of the external-table column holding the count (\code{"count_first_annotator"}).}
+#'   \item{\code{external_count_matched_root}}{Character. The image name matched in the external table.}
+#'   \item{\code{count_correction_target}}{Character. Where the missing-cell correction is applied: \code{"first_fn"} in every row, that is, to the false-negative count against the first annotator.}
+#'   \item{\code{missing_count_correction}}{Numeric. Number of ground-truth cells absent from the pipeline's output that were added back to the false-negative count; 0 for every Keyence image and nonzero for 8 Opera Phenix images (44 cells in total).}
+#'   \item{\code{variant}}{Character. \code{"own_method"} in every row.}
+#'   \item{\code{method}}{Character. \code{"own_method"} in every row.}
+#'   \item{\code{dataset}}{Character. Model or dataset the pipeline was run with: \code{"keyence"} (10 images), \code{"chem_screen"} (23 images), or \code{"combined"} (the same 33 images scored with the combined model).}
 #' }
-#' @details Note: This reflects the metrics when using predicted CHT masks
+#' @details Note: This reflects the metrics when using predicted CHT masks. \code{tp + fn} equals \code{count_first_annotator} in every row, including the rows with a \code{missing_count_correction}.
 #' @source  Bash script calling run_count.py
 #' ~/xavier_workspace/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/run_full_val.sh
 "full_pipeline_validation_inst_metrics"
 
 
-#' Best StarDist inference configuration summaries on validation split
+#' Best StarDist inference configuration on held-out validation images
 #'
-#' Per-image evaluation metrics for selected best StarDist inference settings.
+#' Per-image evaluation metrics for the best StarDist inference settings, run on validation images not used in the parameter sweep.
 #'
-#' @format A data frame with 33 rows and 35 variables:
+#' @format A data frame with 33 rows and 35 variables: one row per image, for the 23 Opera Phenix (\code{"chem_screen"}) and 10 Keyence images that were held out from the parameter sweep, scored with the best parameter combination for each dataset.
 #' \describe{
-#'   \item{\code{file}}{Image file name.}
-#'   \item{\code{threshold}}{IoU threshold used for AP computation.}
-#'   \item{\code{cellprob_threshold}}{Cell probability threshold setting used at inference.}
-#'   \item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-#'   \item{\code{inst_seg_type}}{Instance segmentation model family label.}
-#'   \item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-#'   \item{\code{ap}}{Average precision at the specified threshold.}
-#'   \item{\code{tp}}{Number of true positives.}
-#'   \item{\code{fp}}{Number of false positives.}
-#'   \item{\code{fn}}{Number of false negatives.}
-#'   \item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-#'   \item{\code{tp_in_cht}}{True positives inside the CHT region.}
-#'   \item{\code{fp_in_cht}}{False positives inside the CHT region.}
-#'   \item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-#'   \item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-#'   \item{\code{tp_out_cht}}{True positives outside the CHT region.}
-#'   \item{\code{fp_out_cht}}{False positives outside the CHT region.}
-#'   \item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-#'   \item{\code{pretrained_model}}{Pretrained StarDist backbone/checkpoint identifier.}
-#'   \item{\code{rgb_to_grey}}{Whether/how RGB images were converted to grayscale.}
-#'   \item{\code{normalize_low}}{Lower percentile/intensity bound used for normalization.}
-#'   \item{\code{normalize_high}}{Upper percentile/intensity bound used for normalization.}
-#'   \item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-#'   \item{\code{stardist_base_scale}}{Base StarDist scale reference value.}
-#'   \item{\code{effective_scale}}{Final effective scale after parameter combination.}
-#'   \item{\code{nms_thresh}}{Non-maximum suppression threshold.}
-#'   \item{\code{prob_thresh}}{Object probability threshold.}
-#'   \item{\code{stardist_avg_diameter}}{Average object diameter estimated/used by StarDist.}
-#'   \item{\code{estimated_dataset_diameter}}{Estimated object diameter for the dataset.}
-#'   \item{\code{crop_to_cht_bbox}}{Whether inference was cropped to the CHT bounding box.}
-#'   \item{\code{cht_bbox_halo}}{Padding around the CHT bounding box crop.}
-#'   \item{\code{num_workers}}{Number of parallel workers used for inference.}
-#'   \item{\code{worker_idx}}{Worker index that produced the record.}
-#'   \item{\code{stardist_gpu_memory_limit_mb}}{GPU memory limit setting in MB for StarDist execution.}
-#'   \item{\code{dataset}}{Dataset identifier.}
+#'   \item{\code{file}}{Character. Image file name (with extension).}
+#'   \item{\code{threshold}}{Numeric. IoU threshold used to match predictions to ground truth (0.5 in every row).}
+#'   \item{\code{cellprob_threshold}}{Logical. \code{NA} in every row; a Cellpose-only parameter.}
+#'   \item{\code{epoch}}{Numeric. 0 in every row (placeholder; the models are used as pretrained, with no training epoch).}
+#'   \item{\code{inst_seg_type}}{Logical. \code{NA} in every row; not used.}
+#'   \item{\code{train_test}}{Character. Split label from the source CSV; \code{"test"} in every row.}
+#'   \item{\code{ap}}{Numeric. \eqn{TP/(TP+FP+FN)} for the image. This is the average-precision convention used in the inference results, not precision; \code{ap} in \code{full_img_ns_met_df} is precision.}
+#'   \item{\code{tp}}{Numeric. True positive count.}
+#'   \item{\code{fp}}{Numeric. False positive count.}
+#'   \item{\code{fn}}{Numeric. False negative count.}
+#'   \item{\code{ap_in_cht}}{Numeric. \code{ap} computed from the counts inside the CHT region.}
+#'   \item{\code{tp_in_cht}}{Numeric. True positives inside the CHT region.}
+#'   \item{\code{fp_in_cht}}{Numeric. False positives inside the CHT region.}
+#'   \item{\code{fn_in_cht}}{Numeric. False negatives inside the CHT region.}
+#'   \item{\code{ap_out_cht}}{Numeric. \code{ap} computed from the counts outside the CHT region.}
+#'   \item{\code{tp_out_cht}}{Numeric. True positives outside the CHT region.}
+#'   \item{\code{fp_out_cht}}{Numeric. False positives outside the CHT region.}
+#'   \item{\code{fn_out_cht}}{Numeric. False negatives outside the CHT region.}
+#'   \item{\code{pretrained_model}}{Character. Pretrained StarDist model: \code{"2D_versatile_fluo"} in every row.}
+#'   \item{\code{rgb_to_grey}}{Character. Channel handling for RGB input (\code{"pick_red"}).}
+#'   \item{\code{normalize_low}}{Numeric. Lower percentile for intensity normalization (1).}
+#'   \item{\code{normalize_high}}{Numeric. Upper percentile for intensity normalization (99.8).}
+#'   \item{\code{rel_scale}}{Numeric. Relative image scaling applied before inference: 0.5 for Keyence and 0.25 for Opera Phenix.}
+#'   \item{\code{stardist_base_scale}}{Numeric. Scale that maps the dataset's estimated object diameter to the model's average object diameter, \eqn{stardist\_avg\_diameter / estimated\_dataset\_diameter}.}
+#'   \item{\code{effective_scale}}{Numeric. Final scale applied, \eqn{rel\_scale \times stardist\_base\_scale}.}
+#'   \item{\code{nms_thresh}}{Numeric. Non-maximum suppression threshold: 0.4 for Keyence and 0.3 for Opera Phenix.}
+#'   \item{\code{prob_thresh}}{Numeric. Object probability threshold: 0.5 for Keyence and 0.4 for Opera Phenix.}
+#'   \item{\code{stardist_avg_diameter}}{Numeric. Average object diameter of the pretrained model (22).}
+#'   \item{\code{estimated_dataset_diameter}}{Numeric. Estimated object diameter for the dataset (3.19 for Keyence, 3.39 for Opera Phenix).}
+#'   \item{\code{crop_to_cht_bbox}}{Numeric. Whether inference was cropped to the CHT bounding box (0, no, in every row).}
+#'   \item{\code{cht_bbox_halo}}{Numeric. Padding around the CHT bounding box (5; unused because no crop was applied).}
+#'   \item{\code{num_workers}}{Numeric. Number of parallel workers (1).}
+#'   \item{\code{worker_idx}}{Numeric. Worker index that produced the record (0).}
+#'   \item{\code{stardist_gpu_memory_limit_mb}}{Logical. \code{NA} in every row; no GPU memory limit was recorded.}
+#'   \item{\code{dataset}}{Character. Image set: \code{"keyence"} (10 images) or \code{"chem_screen"} (23 images, Opera Phenix).}
 #' }
 #' @details
-#' These records are the best-configuration subset of \code{stardist_inf}.
+#' The parameters are the best combination for each dataset, as chosen by mean per-image F1 in \code{stardist_res$best_run}; they are identical to it. The images are different from those in \code{stardist_res$best_run_df}, which are the sweep images the combination was chosen on, so F1 values differ between the two. The raw per-run inference table these records were drawn from is not included in the package.
 "stardist_inf_best"
 
-#' Best Cellpose inference configuration ran on validation images
+#' Best Cellpose-SAM inference configuration on held-out validation images
 #'
-#' Per-image evaluation metrics for selected best Cellpose inference settings.
+#' Per-image evaluation metrics for the best Cellpose-SAM inference settings, run on validation images not used in the parameter sweep.
 #'
-#' @format A data frame with 33 rows and 26 variables:
+#' @format A data frame with 33 rows and 26 variables: one row per image, for the 23 Opera Phenix (\code{"chem_screen"}) and 10 Keyence images that were held out from the parameter sweep, scored with the best parameter combination for each dataset.
 #' \describe{
-#'   \item{\code{file}}{Image file name.}
-#'   \item{\code{threshold}}{IoU threshold used for AP computation.}
-#'   \item{\code{cellprob_threshold}}{Cell probability threshold passed to Cellpose.}
-#'   \item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-#'   \item{\code{inst_seg_type}}{Instance segmentation model family label.}
-#'   \item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-#'   \item{\code{ap}}{Average precision at the specified threshold.}
-#'   \item{\code{tp}}{Number of true positives.}
-#'   \item{\code{fp}}{Number of false positives.}
-#'   \item{\code{fn}}{Number of false negatives.}
-#'   \item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-#'   \item{\code{tp_in_cht}}{True positives inside the CHT region.}
-#'   \item{\code{fp_in_cht}}{False positives inside the CHT region.}
-#'   \item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-#'   \item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-#'   \item{\code{tp_out_cht}}{True positives outside the CHT region.}
-#'   \item{\code{fp_out_cht}}{False positives outside the CHT region.}
-#'   \item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-#'   \item{\code{rgb_to_grey}}{Whether/how RGB images were converted to grayscale.}
-#'   \item{\code{diameter}}{Cellpose diameter parameter used for inference.}
-#'   \item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-#'   \item{\code{flow_threshold}}{Cellpose flow error threshold.}
-#'   \item{\code{niter}}{Number of Cellpose mask dynamics iterations.}
-#'   \item{\code{num_workers}}{Number of parallel workers used for inference.}
-#'   \item{\code{worker_idx}}{Worker index that produced the record.}
-#'   \item{\code{dataset}}{Dataset identifier.}
+#'   \item{\code{file}}{Character. Image file name (with extension).}
+#'   \item{\code{threshold}}{Numeric. IoU threshold used to match predictions to ground truth (0.5 in every row).}
+#'   \item{\code{cellprob_threshold}}{Numeric. Cellpose cell-probability threshold: -1 for Keyence and -0.25 for Opera Phenix.}
+#'   \item{\code{epoch}}{Numeric. 0 in every row (placeholder; the models are used as pretrained, with no training epoch).}
+#'   \item{\code{inst_seg_type}}{Logical. \code{NA} in every row; not used.}
+#'   \item{\code{train_test}}{Character. Split label from the source CSV; \code{"test"} in every row.}
+#'   \item{\code{ap}}{Numeric. \eqn{TP/(TP+FP+FN)} for the image. This is the average-precision convention used in the inference results, not precision; \code{ap} in \code{full_img_ns_met_df} is precision.}
+#'   \item{\code{tp}}{Numeric. True positive count.}
+#'   \item{\code{fp}}{Numeric. False positive count.}
+#'   \item{\code{fn}}{Numeric. False negative count.}
+#'   \item{\code{ap_in_cht}}{Numeric. \code{ap} computed from the counts inside the CHT region.}
+#'   \item{\code{tp_in_cht}}{Numeric. True positives inside the CHT region.}
+#'   \item{\code{fp_in_cht}}{Numeric. False positives inside the CHT region.}
+#'   \item{\code{fn_in_cht}}{Numeric. False negatives inside the CHT region.}
+#'   \item{\code{ap_out_cht}}{Numeric. \code{ap} computed from the counts outside the CHT region.}
+#'   \item{\code{tp_out_cht}}{Numeric. True positives outside the CHT region.}
+#'   \item{\code{fp_out_cht}}{Numeric. False positives outside the CHT region.}
+#'   \item{\code{fn_out_cht}}{Numeric. False negatives outside the CHT region.}
+#'   \item{\code{rgb_to_grey}}{Character. Channel handling for RGB input (\code{"pick_red"}).}
+#'   \item{\code{diameter}}{Numeric. Diameter value passed to Cellpose (2.13 for Keyence and 2.26 for Opera Phenix).}
+#'   \item{\code{rel_scale}}{Numeric. Relative image scaling applied before inference (1.5 in both datasets).}
+#'   \item{\code{flow_threshold}}{Numeric. Cellpose flow error threshold: 0.6 for Keyence and 0.8 for Opera Phenix.}
+#'   \item{\code{niter}}{Numeric. Number of mask-dynamics iterations: 0 for Keyence (Cellpose default) and 1000 for Opera Phenix.}
+#'   \item{\code{num_workers}}{Numeric. Number of parallel workers (1).}
+#'   \item{\code{worker_idx}}{Numeric. Worker index that produced the record (0).}
+#'   \item{\code{dataset}}{Character. Image set: \code{"keyence"} (10 images) or \code{"chem_screen"} (23 images, Opera Phenix).}
 #' }
 #' @details
-#' These records are the best-configuration subset of \code{cellpose_inf}.
+#' The parameters are the best combination for each dataset, as chosen by mean per-image F1 in \code{cellpose_sam_res$best_run}; they are identical to it. The images are different from those in \code{cellpose_sam_res$best_run_df}, which are the sweep images the combination was chosen on, so F1 values differ between the two. The raw per-run inference table these records were drawn from is not included in the package.
 "cellpose_inf_best"
 
-#' Best Cellpose inference configuration ran on validation images
-#' @format A data frame with 33 rows and 31 variables:
-#' \describe{
-#'   \item{\code{file}}{Image file name.}
-#'   \item{\code{threshold}}{IoU threshold used for AP computation.}
-#'   \item{\code{cellprob_threshold}}{Cell probability threshold passed to Cellpose.}
-#'   \item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-#'   \item{\code{inst_seg_type}}{Instance segmentation model family label.}
-#'   \item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-#'   \item{\code{ap}}{Average precision at the specified threshold.}
-#'   \item{\code{tp}}{Number of true positives.}
-#'   \item{\code{fp}}{Number of false positives.}
-#'   \item{\code{fn}}{Number of false negatives.}
-#'   \item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-#'   \item{\code{tp_in_cht}}{True positives inside the CHT region.}
-#'   \item{\code{fp_in_cht}}{False positives inside the CHT region.}
-#'   \item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-#'   \item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-#'   \item{\code{tp_out_cht}}{True positives outside the CHT region.}
-#'   \item{\code{fp_out_cht}}{False positives outside the CHT region.}
-#'   \item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-#'   \item{\code{mode}}{character ais or amg, mode of instance segmentation}
-#'   \item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-#'   \item{\code{min_size}}{double minimum size to count as positive cell}
-#'   \item{\code{tile_shape}}{character shape of tile given to micro-sam ais}
-#'   \item{\code{halo}}{character tile overlap}
-#'   \item{\code{center_distance_threshold}}{double Threshold for center-seed predictions used to initialize objects.}
-#'   \item{\code{boundary_distance_threshold}}{double Threshold for boundary-distance predictions used to separate touching objects.}
-#'   \item{\code{foreground_threshold}}{double Threshold for foreground probability used to define object-containing pixels.}
-#'   \item{\code{distance_smoothing}}{double Gaussian smoothing applied to distance prediction maps before watershed.}
-#'   \item{\code{foreground_smoothing}}{double Gaussian smoothing applied to foreground prediction map before thresholding.}
-#'   \item{\code{combo_uid}}{character unique combo identifier used with workers}
-#'   \item{\code{worker_rank}}{double Worker index that produced the record.}
-#'   \item{\code{dataset}}{Dataset identifier.}
+#' Best microSAM inference configuration on held-out validation images
 #'
-#'}
-#' @details DETAILS
+#' Per-image evaluation metrics for the best microSAM inference settings, run on validation images not used in the parameter sweep.
+#'
+#' @format A data frame with 33 rows and 31 variables: one row per image, for the 23 Opera Phenix (\code{"chem_screen"}) and 10 Keyence images that were held out from the parameter sweep, scored with the best parameter combination for each dataset.
+#' \describe{
+#'   \item{\code{file}}{Character. Image file name (with extension).}
+#'   \item{\code{threshold}}{Numeric. IoU threshold used to match predictions to ground truth (0.5 in every row).}
+#'   \item{\code{cellprob_threshold}}{Logical. \code{NA} in every row; a Cellpose-only parameter.}
+#'   \item{\code{epoch}}{Numeric. 0 in every row (placeholder; the models are used as pretrained, with no training epoch).}
+#'   \item{\code{inst_seg_type}}{Logical. \code{NA} in every row; not used.}
+#'   \item{\code{train_test}}{Character. Split label from the source CSV; \code{"test"} in every row.}
+#'   \item{\code{ap}}{Numeric. \eqn{TP/(TP+FP+FN)} for the image. This is the average-precision convention used in the inference results, not precision; \code{ap} in \code{full_img_ns_met_df} is precision.}
+#'   \item{\code{tp}}{Numeric. True positive count.}
+#'   \item{\code{fp}}{Numeric. False positive count.}
+#'   \item{\code{fn}}{Numeric. False negative count.}
+#'   \item{\code{ap_in_cht}}{Numeric. \code{ap} computed from the counts inside the CHT region.}
+#'   \item{\code{tp_in_cht}}{Numeric. True positives inside the CHT region.}
+#'   \item{\code{fp_in_cht}}{Numeric. False positives inside the CHT region.}
+#'   \item{\code{fn_in_cht}}{Numeric. False negatives inside the CHT region.}
+#'   \item{\code{ap_out_cht}}{Numeric. \code{ap} computed from the counts outside the CHT region.}
+#'   \item{\code{tp_out_cht}}{Numeric. True positives outside the CHT region.}
+#'   \item{\code{fp_out_cht}}{Numeric. False positives outside the CHT region.}
+#'   \item{\code{fn_out_cht}}{Numeric. False negatives outside the CHT region.}
+#'   \item{\code{mode}}{Character. microSAM instance segmentation mode: \code{"ais"} (automatic instance segmentation) in every row.}
+#'   \item{\code{rel_scale}}{Numeric. Relative image scaling applied before inference (0.5 in both datasets).}
+#'   \item{\code{min_size}}{Numeric. Minimum object size kept as a cell: 74 for Keyence and 68 for Opera Phenix.}
+#'   \item{\code{tile_shape}}{Character. Tile shape given to microSAM: \code{"(512, 512)"}.}
+#'   \item{\code{halo}}{Character. Tile overlap: \code{"(32, 32)"} for Keyence and \code{"(64, 64)"} for Opera Phenix.}
+#'   \item{\code{center_distance_threshold}}{Numeric. Threshold for center-distance predictions used to seed objects (0.3).}
+#'   \item{\code{boundary_distance_threshold}}{Numeric. Threshold for boundary-distance predictions used to separate touching objects (0.3).}
+#'   \item{\code{foreground_threshold}}{Numeric. Threshold for foreground probability defining object pixels: 0.3 for Keyence and 0.7 for Opera Phenix.}
+#'   \item{\code{distance_smoothing}}{Numeric. Gaussian smoothing applied to distance prediction maps before watershed (0).}
+#'   \item{\code{foreground_smoothing}}{Numeric. Gaussian smoothing applied to the foreground prediction map before thresholding (0.5).}
+#'   \item{\code{combo_uid}}{Character. Identifier of the parameter combination, used with the workers.}
+#'   \item{\code{worker_rank}}{Numeric. Worker index that produced the record (0).}
+#'   \item{\code{dataset}}{Character. Image set: \code{"keyence"} (10 images) or \code{"chem_screen"} (23 images, Opera Phenix).}
+#' }
+#' @details
+#' The parameters are the best combination for each dataset, as chosen by mean per-image F1 in \code{ms_sam_res$best_run}; they are identical to it. The images are different from those in \code{ms_sam_res$best_run_df}, which are the sweep images the combination was chosen on, so F1 values differ between the two. The raw per-run inference table these records were drawn from is not included in the package.
 "microsam_inf_best"
 
 
@@ -1881,42 +1888,58 @@
 
 #' Best-parameter-combination summary for Cellpose-SAM inference sweeps
 #'
-#' The result of applying the zf_im analysis repo's
-#' \code{summarise_and_get_best_run_df()} to \code{cellpose_inf}: per-parameter-
-#' combination mean metrics, the single best combination per dataset, and the
-#' underlying per-image rows for that best combination.
+#' Per-parameter-combination mean metrics from the Cellpose-SAM inference sweep, the best combination for each dataset, and the per-image results behind that best combination.
 #'
 #' @format A list with 3 elements:
 #' \describe{
-#'   \item{\code{summary_df}}{576 rows x 28 variables; one row per (diameter, rel_scale, flow_threshold, cellprob_threshold, niter, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
-#'   \item{\code{best_run}}{2 rows (one per dataset present at threshold 0.5) x 28 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
-#'   \item{\code{best_run_df}}{33 rows x 24 variables; the per-image \code{cellpose_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+#'   \item{\code{summary_df}}{A data frame with 576 rows and 28 variables: one row per parameter combination and dataset (288 per dataset: relative scale 0.25 to 1.5, flow threshold 0.2 to 0.8, cell-probability threshold -1 to 0, and 0, 1000, or 2000 iterations). The columns are the sweep parameters (\code{diameter}, \code{rel_scale}, \code{flow_threshold}, \code{cellprob_threshold}, \code{niter}), \code{dataset}, and the metrics below, each a mean over the \code{n_files} sweep images of the per-image value (for example, \code{mean_f1} is the mean per-image F1).
+#'     \describe{
+#'       \item{\code{mean_tp}, \code{mean_fp}, \code{mean_fn}}{Mean per-image true positive, false positive, and false negative counts.}
+#'       \item{\code{mean_tp_in_cht}, \code{mean_fp_in_cht}, \code{mean_fn_in_cht}}{The same counts inside the CHT region.}
+#'       \item{\code{mean_tp_out_cht}, \code{mean_fp_out_cht}, \code{mean_fn_out_cht}}{The same counts outside the CHT region.}
+#'       \item{\code{mean_precision}, \code{mean_recall}, \code{mean_f1}}{Mean per-image \eqn{TP/(TP+FP)}, \eqn{TP/(TP+FN)}, and F1.}
+#'       \item{\code{mean_ap}}{Mean per-image \eqn{TP/(TP+FP+FN)}; this is the average-precision convention of the inference results, not precision.}
+#'       \item{\code{mean_precision_in_cht}, \code{mean_recall_in_cht}, \code{mean_f1_in_cht}, \code{mean_ap_in_cht}}{The same metrics computed from the counts inside the CHT region.}
+#'       \item{\code{mean_precision_out_cht}, \code{mean_recall_out_cht}, \code{mean_f1_out_cht}, \code{mean_ap_out_cht}}{The same metrics computed from the counts outside the CHT region.}
+#'       \item{\code{n_files}}{Number of sweep images averaged: 10 for \code{"keyence"} and 23 for \code{"chem_screen"}.}
+#'     }
+#'   }
+#'   \item{\code{best_run}}{A data frame with 2 rows and 28 variables: the \code{summary_df} row with the highest \code{mean_f1} for each dataset.}
+#'   \item{\code{best_run_df}}{A data frame with 33 rows and 24 variables: the per-image rows (at IoU threshold 0.5) for the best combination in each dataset, for the 10 Keyence and 23 Opera Phenix sweep images. Its columns are those of \code{cellpose_inf_best} without \code{num_workers} and \code{worker_idx}; \code{inst_seg_type} is \code{NA} in every row.}
 #' }
 #' @details
 #' Derived from \code{cellpose_inf} by
 #' \code{inst/data-raw/generalist_best_run_summaries.R}, replicating
 #' \code{summarise_and_get_best_run_df()} and its Cellpose-SAM call site
 #' previously in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
-#' Consumed there (as \code{cellpose_sam_summary <- cellpose_sam_res$summary_df})
-#' by \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
+#' Consumed there (as \code{cellpose_sam_summary <- cellpose_sam_res$summary_df}) by
+#' \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
 #' \code{cellpose_inf} is not used directly anywhere else in that repo, so
 #' once it is updated to consume \code{cellpose_sam_res} directly, the raw
-#' \code{cellpose_inf} export can be retired.
+#' \code{cellpose_inf} export can be retired. The sweep images are not the held-out images in the corresponding \code{*_inf_best} object.
 #' @keywords datasets
 "cellpose_sam_res"
 
 #' Best-parameter-combination summary for StarDist inference sweeps
 #'
-#' The result of applying the zf_im analysis repo's
-#' \code{summarise_and_get_best_run_df()} to \code{stardist_inf}: per-parameter-
-#' combination mean metrics, the single best combination per dataset, and the
-#' underlying per-image rows for that best combination.
+#' Per-parameter-combination mean metrics from the StarDist inference sweep, the best combination for each dataset, and the per-image results behind that best combination.
 #'
 #' @format A list with 3 elements:
 #' \describe{
-#'   \item{\code{summary_df}}{846 rows x 35 variables; one row per (pretrained_model, normalize_low, normalize_high, rel_scale, stardist_base_scale, effective_scale, nms_thresh, prob_thresh, stardist_avg_diameter, estimated_dataset_diameter, crop_to_cht_bbox, cht_bbox_halo, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
-#'   \item{\code{best_run}}{2 rows x 35 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
-#'   \item{\code{best_run_df}}{33 rows x 32 variables; the per-image \code{stardist_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+#'   \item{\code{summary_df}}{A data frame with 846 rows and 35 variables: one row per parameter combination and dataset (576 for Keyence and 270 for Opera Phenix: two pretrained models, relative scale 0.25 to 1.5, and NMS and probability thresholds 0.2 to 0.5). The columns are the sweep parameters (\code{pretrained_model}, \code{normalize_low}, \code{normalize_high}, \code{rel_scale}, \code{stardist_base_scale}, \code{effective_scale}, \code{nms_thresh}, \code{prob_thresh}, \code{stardist_avg_diameter}, \code{estimated_dataset_diameter}, \code{crop_to_cht_bbox}, \code{cht_bbox_halo}; see \code{stardist_inf_best} for their meanings), \code{dataset}, and the metrics below, each a mean over the \code{n_files} sweep images of the per-image value (for example, \code{mean_f1} is the mean per-image F1).
+#'     \describe{
+#'       \item{\code{mean_tp}, \code{mean_fp}, \code{mean_fn}}{Mean per-image true positive, false positive, and false negative counts.}
+#'       \item{\code{mean_tp_in_cht}, \code{mean_fp_in_cht}, \code{mean_fn_in_cht}}{The same counts inside the CHT region.}
+#'       \item{\code{mean_tp_out_cht}, \code{mean_fp_out_cht}, \code{mean_fn_out_cht}}{The same counts outside the CHT region.}
+#'       \item{\code{mean_precision}, \code{mean_recall}, \code{mean_f1}}{Mean per-image \eqn{TP/(TP+FP)}, \eqn{TP/(TP+FN)}, and F1.}
+#'       \item{\code{mean_ap}}{Mean per-image \eqn{TP/(TP+FP+FN)}; this is the average-precision convention of the inference results, not precision.}
+#'       \item{\code{mean_precision_in_cht}, \code{mean_recall_in_cht}, \code{mean_f1_in_cht}, \code{mean_ap_in_cht}}{The same metrics computed from the counts inside the CHT region.}
+#'       \item{\code{mean_precision_out_cht}, \code{mean_recall_out_cht}, \code{mean_f1_out_cht}, \code{mean_ap_out_cht}}{The same metrics computed from the counts outside the CHT region.}
+#'       \item{\code{n_files}}{Number of sweep images averaged: 10 for \code{"keyence"} and 23 for \code{"chem_screen"}.}
+#'     }
+#'   }
+#'   \item{\code{best_run}}{A data frame with 2 rows and 35 variables: the \code{summary_df} row with the highest \code{mean_f1} for each dataset.}
+#'   \item{\code{best_run_df}}{A data frame with 33 rows and 32 variables: the per-image rows (at IoU threshold 0.5) for the best combination in each dataset, for the 10 Keyence and 23 Opera Phenix sweep images. Its columns are those of \code{stardist_inf_best} without \code{num_workers}, \code{worker_idx}, and \code{stardist_gpu_memory_limit_mb}; \code{cellprob_threshold} and \code{inst_seg_type} are \code{NA} in every row.}
 #' }
 #' @details
 #' Derived from \code{stardist_inf} by
@@ -1927,22 +1950,30 @@
 #' \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
 #' \code{stardist_inf} is not used directly anywhere else in that repo, so
 #' once it is updated to consume \code{stardist_res} directly, the raw
-#' \code{stardist_inf} export can be retired.
+#' \code{stardist_inf} export can be retired. The sweep images are not the held-out images in the corresponding \code{*_inf_best} object.
 #' @keywords datasets
 "stardist_res"
 
 #' Best-parameter-combination summary for microSAM inference sweeps
 #'
-#' The result of applying the zf_im analysis repo's
-#' \code{summarise_and_get_best_run_df()} to \code{microsam_inf}: per-parameter-
-#' combination mean metrics, the single best combination per dataset, and the
-#' underlying per-image rows for that best combination.
+#' Per-parameter-combination mean metrics from the microSAM inference sweep, the best combination for each dataset, and the per-image results behind that best combination.
 #'
 #' @format A list with 3 elements:
 #' \describe{
-#'   \item{\code{summary_df}}{2689 rows x 32 variables; one row per (rel_scale, tile_shape, halo, mode, center_distance_threshold, boundary_distance_threshold, foreground_threshold, distance_smoothing, foreground_smoothing, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
-#'   \item{\code{best_run}}{2 rows x 32 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
-#'   \item{\code{best_run_df}}{33 rows x 31 variables; the per-image \code{microsam_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+#'   \item{\code{summary_df}}{A data frame with 2689 rows and 32 variables: one row per parameter combination and dataset (1840 for Keyence and 849 for Opera Phenix, with relative scale 0.25 to 1, two tile shapes and halos, and automatic instance segmentation (\code{"ais"}) throughout). The columns are the sweep parameters (\code{rel_scale}, \code{tile_shape}, \code{halo}, \code{mode}, \code{center_distance_threshold}, \code{boundary_distance_threshold}, \code{foreground_threshold}, \code{distance_smoothing}, \code{foreground_smoothing}; see \code{microsam_inf_best} for their meanings), \code{dataset}, and the metrics below, each a mean over the \code{n_files} sweep images of the per-image value (for example, \code{mean_f1} is the mean per-image F1).
+#'     \describe{
+#'       \item{\code{mean_tp}, \code{mean_fp}, \code{mean_fn}}{Mean per-image true positive, false positive, and false negative counts.}
+#'       \item{\code{mean_tp_in_cht}, \code{mean_fp_in_cht}, \code{mean_fn_in_cht}}{The same counts inside the CHT region.}
+#'       \item{\code{mean_tp_out_cht}, \code{mean_fp_out_cht}, \code{mean_fn_out_cht}}{The same counts outside the CHT region.}
+#'       \item{\code{mean_precision}, \code{mean_recall}, \code{mean_f1}}{Mean per-image \eqn{TP/(TP+FP)}, \eqn{TP/(TP+FN)}, and F1.}
+#'       \item{\code{mean_ap}}{Mean per-image \eqn{TP/(TP+FP+FN)}; this is the average-precision convention of the inference results, not precision.}
+#'       \item{\code{mean_precision_in_cht}, \code{mean_recall_in_cht}, \code{mean_f1_in_cht}, \code{mean_ap_in_cht}}{The same metrics computed from the counts inside the CHT region.}
+#'       \item{\code{mean_precision_out_cht}, \code{mean_recall_out_cht}, \code{mean_f1_out_cht}, \code{mean_ap_out_cht}}{The same metrics computed from the counts outside the CHT region.}
+#'       \item{\code{n_files}}{Number of sweep images averaged: 10 for \code{"keyence"} and 23 for \code{"chem_screen"}.}
+#'     }
+#'   }
+#'   \item{\code{best_run}}{A data frame with 2 rows and 32 variables: the \code{summary_df} row with the highest \code{mean_f1} for each dataset.}
+#'   \item{\code{best_run_df}}{A data frame with 33 rows and 31 variables: the per-image rows (at IoU threshold 0.5) for the best combination in each dataset, for the 10 Keyence and 23 Opera Phenix sweep images. Its columns are the same as those of \code{microsam_inf_best}; \code{cellprob_threshold} and \code{inst_seg_type} are \code{NA} in every row.}
 #' }
 #' @details
 #' Derived from \code{microsam_inf} by
@@ -1953,7 +1984,7 @@
 #' \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
 #' \code{microsam_inf} is not used directly anywhere else in that repo, so
 #' once it is updated to consume \code{ms_sam_res} directly, the raw
-#' \code{microsam_inf} export can be retired.
+#' \code{microsam_inf} export can be retired. The sweep images are not the held-out images in the corresponding \code{*_inf_best} object.
 #' @keywords datasets
 "ms_sam_res"
 

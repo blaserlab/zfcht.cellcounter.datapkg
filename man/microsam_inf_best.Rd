@@ -3,51 +3,50 @@
 \docType{data}
 \name{microsam_inf_best}
 \alias{microsam_inf_best}
-\title{Best Cellpose inference configuration ran on validation images}
+\title{Best microSAM inference configuration on held-out validation images}
 \format{
-A data frame with 33 rows and 31 variables:
+A data frame with 33 rows and 31 variables: one row per image, for the 23 Opera Phenix (\code{"chem_screen"}) and 10 Keyence images that were held out from the parameter sweep, scored with the best parameter combination for each dataset.
 \describe{
-\item{\code{file}}{Image file name.}
-\item{\code{threshold}}{IoU threshold used for AP computation.}
-\item{\code{cellprob_threshold}}{Cell probability threshold passed to Cellpose.}
-\item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-\item{\code{inst_seg_type}}{Instance segmentation model family label.}
-\item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-\item{\code{ap}}{Average precision at the specified threshold.}
-\item{\code{tp}}{Number of true positives.}
-\item{\code{fp}}{Number of false positives.}
-\item{\code{fn}}{Number of false negatives.}
-\item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-\item{\code{tp_in_cht}}{True positives inside the CHT region.}
-\item{\code{fp_in_cht}}{False positives inside the CHT region.}
-\item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-\item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-\item{\code{tp_out_cht}}{True positives outside the CHT region.}
-\item{\code{fp_out_cht}}{False positives outside the CHT region.}
-\item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-\item{\code{mode}}{character ais or amg, mode of instance segmentation}
-\item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-\item{\code{min_size}}{double minimum size to count as positive cell}
-\item{\code{tile_shape}}{character shape of tile given to micro-sam ais}
-\item{\code{halo}}{character tile overlap}
-\item{\code{center_distance_threshold}}{double Threshold for center-seed predictions used to initialize objects.}
-\item{\code{boundary_distance_threshold}}{double Threshold for boundary-distance predictions used to separate touching objects.}
-\item{\code{foreground_threshold}}{double Threshold for foreground probability used to define object-containing pixels.}
-\item{\code{distance_smoothing}}{double Gaussian smoothing applied to distance prediction maps before watershed.}
-\item{\code{foreground_smoothing}}{double Gaussian smoothing applied to foreground prediction map before thresholding.}
-\item{\code{combo_uid}}{character unique combo identifier used with workers}
-\item{\code{worker_rank}}{double Worker index that produced the record.}
-\item{\code{dataset}}{Dataset identifier.}
-
+\item{\code{file}}{Character. Image file name (with extension).}
+\item{\code{threshold}}{Numeric. IoU threshold used to match predictions to ground truth (0.5 in every row).}
+\item{\code{cellprob_threshold}}{Logical. \code{NA} in every row; a Cellpose-only parameter.}
+\item{\code{epoch}}{Numeric. 0 in every row (placeholder; the models are used as pretrained, with no training epoch).}
+\item{\code{inst_seg_type}}{Logical. \code{NA} in every row; not used.}
+\item{\code{train_test}}{Character. Split label from the source CSV; \code{"test"} in every row.}
+\item{\code{ap}}{Numeric. \eqn{TP/(TP+FP+FN)} for the image. This is the average-precision convention used in the inference results, not precision; \code{ap} in \code{full_img_ns_met_df} is precision.}
+\item{\code{tp}}{Numeric. True positive count.}
+\item{\code{fp}}{Numeric. False positive count.}
+\item{\code{fn}}{Numeric. False negative count.}
+\item{\code{ap_in_cht}}{Numeric. \code{ap} computed from the counts inside the CHT region.}
+\item{\code{tp_in_cht}}{Numeric. True positives inside the CHT region.}
+\item{\code{fp_in_cht}}{Numeric. False positives inside the CHT region.}
+\item{\code{fn_in_cht}}{Numeric. False negatives inside the CHT region.}
+\item{\code{ap_out_cht}}{Numeric. \code{ap} computed from the counts outside the CHT region.}
+\item{\code{tp_out_cht}}{Numeric. True positives outside the CHT region.}
+\item{\code{fp_out_cht}}{Numeric. False positives outside the CHT region.}
+\item{\code{fn_out_cht}}{Numeric. False negatives outside the CHT region.}
+\item{\code{mode}}{Character. microSAM instance segmentation mode: \code{"ais"} (automatic instance segmentation) in every row.}
+\item{\code{rel_scale}}{Numeric. Relative image scaling applied before inference (0.5 in both datasets).}
+\item{\code{min_size}}{Numeric. Minimum object size kept as a cell: 74 for Keyence and 68 for Opera Phenix.}
+\item{\code{tile_shape}}{Character. Tile shape given to microSAM: \code{"(512, 512)"}.}
+\item{\code{halo}}{Character. Tile overlap: \code{"(32, 32)"} for Keyence and \code{"(64, 64)"} for Opera Phenix.}
+\item{\code{center_distance_threshold}}{Numeric. Threshold for center-distance predictions used to seed objects (0.3).}
+\item{\code{boundary_distance_threshold}}{Numeric. Threshold for boundary-distance predictions used to separate touching objects (0.3).}
+\item{\code{foreground_threshold}}{Numeric. Threshold for foreground probability defining object pixels: 0.3 for Keyence and 0.7 for Opera Phenix.}
+\item{\code{distance_smoothing}}{Numeric. Gaussian smoothing applied to distance prediction maps before watershed (0).}
+\item{\code{foreground_smoothing}}{Numeric. Gaussian smoothing applied to the foreground prediction map before thresholding (0.5).}
+\item{\code{combo_uid}}{Character. Identifier of the parameter combination, used with the workers.}
+\item{\code{worker_rank}}{Numeric. Worker index that produced the record (0).}
+\item{\code{dataset}}{Character. Image set: \code{"keyence"} (10 images) or \code{"chem_screen"} (23 images, Opera Phenix).}
 }
 }
 \usage{
 microsam_inf_best
 }
 \description{
-Best Cellpose inference configuration ran on validation images
+Per-image evaluation metrics for the best microSAM inference settings, run on validation images not used in the parameter sweep.
 }
 \details{
-DETAILS
+The parameters are the best combination for each dataset, as chosen by mean per-image F1 in \code{ms_sam_res$best_run}; they are identical to it. The images are different from those in \code{ms_sam_res$best_run_df}, which are the sweep images the combination was chosen on, so F1 values differ between the two. The raw per-run inference table these records were drawn from is not included in the package.
 }
 \keyword{datasets}

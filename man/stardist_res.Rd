@@ -7,19 +7,27 @@
 \format{
 A list with 3 elements:
 \describe{
-\item{\code{summary_df}}{846 rows x 35 variables; one row per (pretrained_model, normalize_low, normalize_high, rel_scale, stardist_base_scale, effective_scale, nms_thresh, prob_thresh, stardist_avg_diameter, estimated_dataset_diameter, crop_to_cht_bbox, cht_bbox_halo, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
-\item{\code{best_run}}{2 rows x 35 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
-\item{\code{best_run_df}}{33 rows x 32 variables; the per-image \code{stardist_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+\item{\code{summary_df}}{A data frame with 846 rows and 35 variables: one row per parameter combination and dataset (576 for Keyence and 270 for Opera Phenix: two pretrained models, relative scale 0.25 to 1.5, and NMS and probability thresholds 0.2 to 0.5). The columns are the sweep parameters (\code{pretrained_model}, \code{normalize_low}, \code{normalize_high}, \code{rel_scale}, \code{stardist_base_scale}, \code{effective_scale}, \code{nms_thresh}, \code{prob_thresh}, \code{stardist_avg_diameter}, \code{estimated_dataset_diameter}, \code{crop_to_cht_bbox}, \code{cht_bbox_halo}; see \code{stardist_inf_best} for their meanings), \code{dataset}, and the metrics below, each a mean over the \code{n_files} sweep images of the per-image value (for example, \code{mean_f1} is the mean per-image F1).
+\describe{
+\item{\code{mean_tp}, \code{mean_fp}, \code{mean_fn}}{Mean per-image true positive, false positive, and false negative counts.}
+\item{\code{mean_tp_in_cht}, \code{mean_fp_in_cht}, \code{mean_fn_in_cht}}{The same counts inside the CHT region.}
+\item{\code{mean_tp_out_cht}, \code{mean_fp_out_cht}, \code{mean_fn_out_cht}}{The same counts outside the CHT region.}
+\item{\code{mean_precision}, \code{mean_recall}, \code{mean_f1}}{Mean per-image \eqn{TP/(TP+FP)}, \eqn{TP/(TP+FN)}, and F1.}
+\item{\code{mean_ap}}{Mean per-image \eqn{TP/(TP+FP+FN)}; this is the average-precision convention of the inference results, not precision.}
+\item{\code{mean_precision_in_cht}, \code{mean_recall_in_cht}, \code{mean_f1_in_cht}, \code{mean_ap_in_cht}}{The same metrics computed from the counts inside the CHT region.}
+\item{\code{mean_precision_out_cht}, \code{mean_recall_out_cht}, \code{mean_f1_out_cht}, \code{mean_ap_out_cht}}{The same metrics computed from the counts outside the CHT region.}
+\item{\code{n_files}}{Number of sweep images averaged: 10 for \code{"keyence"} and 23 for \code{"chem_screen"}.}
+}
+}
+\item{\code{best_run}}{A data frame with 2 rows and 35 variables: the \code{summary_df} row with the highest \code{mean_f1} for each dataset.}
+\item{\code{best_run_df}}{A data frame with 33 rows and 32 variables: the per-image rows (at IoU threshold 0.5) for the best combination in each dataset, for the 10 Keyence and 23 Opera Phenix sweep images. Its columns are those of \code{stardist_inf_best} without \code{num_workers}, \code{worker_idx}, and \code{stardist_gpu_memory_limit_mb}; \code{cellprob_threshold} and \code{inst_seg_type} are \code{NA} in every row.}
 }
 }
 \usage{
 stardist_res
 }
 \description{
-The result of applying the zf_im analysis repo's
-\code{summarise_and_get_best_run_df()} to \code{stardist_inf}: per-parameter-
-combination mean metrics, the single best combination per dataset, and the
-underlying per-image rows for that best combination.
+Per-parameter-combination mean metrics from the StarDist inference sweep, the best combination for each dataset, and the per-image results behind that best combination.
 }
 \details{
 Derived from \code{stardist_inf} by
@@ -30,6 +38,6 @@ Consumed there (as \code{stardist_summary <- stardist_res$summary_df}) by
 \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
 \code{stardist_inf} is not used directly anywhere else in that repo, so
 once it is updated to consume \code{stardist_res} directly, the raw
-\code{stardist_inf} export can be retired.
+\code{stardist_inf} export can be retired. The sweep images are not the held-out images in the corresponding \code{*_inf_best} object.
 }
 \keyword{datasets}

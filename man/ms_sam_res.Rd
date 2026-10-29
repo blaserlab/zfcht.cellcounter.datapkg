@@ -7,19 +7,27 @@
 \format{
 A list with 3 elements:
 \describe{
-\item{\code{summary_df}}{2689 rows x 32 variables; one row per (rel_scale, tile_shape, halo, mode, center_distance_threshold, boundary_distance_threshold, foreground_threshold, distance_smoothing, foreground_smoothing, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
-\item{\code{best_run}}{2 rows x 32 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
-\item{\code{best_run_df}}{33 rows x 31 variables; the per-image \code{microsam_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+\item{\code{summary_df}}{A data frame with 2689 rows and 32 variables: one row per parameter combination and dataset (1840 for Keyence and 849 for Opera Phenix, with relative scale 0.25 to 1, two tile shapes and halos, and automatic instance segmentation (\code{"ais"}) throughout). The columns are the sweep parameters (\code{rel_scale}, \code{tile_shape}, \code{halo}, \code{mode}, \code{center_distance_threshold}, \code{boundary_distance_threshold}, \code{foreground_threshold}, \code{distance_smoothing}, \code{foreground_smoothing}; see \code{microsam_inf_best} for their meanings), \code{dataset}, and the metrics below, each a mean over the \code{n_files} sweep images of the per-image value (for example, \code{mean_f1} is the mean per-image F1).
+\describe{
+\item{\code{mean_tp}, \code{mean_fp}, \code{mean_fn}}{Mean per-image true positive, false positive, and false negative counts.}
+\item{\code{mean_tp_in_cht}, \code{mean_fp_in_cht}, \code{mean_fn_in_cht}}{The same counts inside the CHT region.}
+\item{\code{mean_tp_out_cht}, \code{mean_fp_out_cht}, \code{mean_fn_out_cht}}{The same counts outside the CHT region.}
+\item{\code{mean_precision}, \code{mean_recall}, \code{mean_f1}}{Mean per-image \eqn{TP/(TP+FP)}, \eqn{TP/(TP+FN)}, and F1.}
+\item{\code{mean_ap}}{Mean per-image \eqn{TP/(TP+FP+FN)}; this is the average-precision convention of the inference results, not precision.}
+\item{\code{mean_precision_in_cht}, \code{mean_recall_in_cht}, \code{mean_f1_in_cht}, \code{mean_ap_in_cht}}{The same metrics computed from the counts inside the CHT region.}
+\item{\code{mean_precision_out_cht}, \code{mean_recall_out_cht}, \code{mean_f1_out_cht}, \code{mean_ap_out_cht}}{The same metrics computed from the counts outside the CHT region.}
+\item{\code{n_files}}{Number of sweep images averaged: 10 for \code{"keyence"} and 23 for \code{"chem_screen"}.}
+}
+}
+\item{\code{best_run}}{A data frame with 2 rows and 32 variables: the \code{summary_df} row with the highest \code{mean_f1} for each dataset.}
+\item{\code{best_run_df}}{A data frame with 33 rows and 31 variables: the per-image rows (at IoU threshold 0.5) for the best combination in each dataset, for the 10 Keyence and 23 Opera Phenix sweep images. Its columns are the same as those of \code{microsam_inf_best}; \code{cellprob_threshold} and \code{inst_seg_type} are \code{NA} in every row.}
 }
 }
 \usage{
 ms_sam_res
 }
 \description{
-The result of applying the zf_im analysis repo's
-\code{summarise_and_get_best_run_df()} to \code{microsam_inf}: per-parameter-
-combination mean metrics, the single best combination per dataset, and the
-underlying per-image rows for that best combination.
+Per-parameter-combination mean metrics from the microSAM inference sweep, the best combination for each dataset, and the per-image results behind that best combination.
 }
 \details{
 Derived from \code{microsam_inf} by
@@ -30,6 +38,6 @@ Consumed there (as \code{ms_summary <- ms_sam_res$summary_df}) by
 \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
 \code{microsam_inf} is not used directly anywhere else in that repo, so
 once it is updated to consume \code{ms_sam_res} directly, the raw
-\code{microsam_inf} export can be retired.
+\code{microsam_inf} export can be retired. The sweep images are not the held-out images in the corresponding \code{*_inf_best} object.
 }
 \keyword{datasets}

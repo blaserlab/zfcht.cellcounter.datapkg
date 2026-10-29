@@ -7,29 +7,37 @@
 \format{
 A list with 3 elements:
 \describe{
-\item{\code{summary_df}}{576 rows x 28 variables; one row per (diameter, rel_scale, flow_threshold, cellprob_threshold, niter, dataset) combination, with mean tp/fp/fn/precision/recall/F1/AP (overall, in-CHT, out-of-CHT) and \code{n_files}.}
-\item{\code{best_run}}{2 rows (one per dataset present at threshold 0.5) x 28 variables; the \code{summary_df} row with the highest \code{mean_f1} per dataset.}
-\item{\code{best_run_df}}{33 rows x 24 variables; the per-image \code{cellpose_inf} rows (at threshold 0.5) matching \code{best_run}'s parameter combination(s).}
+\item{\code{summary_df}}{A data frame with 576 rows and 28 variables: one row per parameter combination and dataset (288 per dataset: relative scale 0.25 to 1.5, flow threshold 0.2 to 0.8, cell-probability threshold -1 to 0, and 0, 1000, or 2000 iterations). The columns are the sweep parameters (\code{diameter}, \code{rel_scale}, \code{flow_threshold}, \code{cellprob_threshold}, \code{niter}), \code{dataset}, and the metrics below, each a mean over the \code{n_files} sweep images of the per-image value (for example, \code{mean_f1} is the mean per-image F1).
+\describe{
+\item{\code{mean_tp}, \code{mean_fp}, \code{mean_fn}}{Mean per-image true positive, false positive, and false negative counts.}
+\item{\code{mean_tp_in_cht}, \code{mean_fp_in_cht}, \code{mean_fn_in_cht}}{The same counts inside the CHT region.}
+\item{\code{mean_tp_out_cht}, \code{mean_fp_out_cht}, \code{mean_fn_out_cht}}{The same counts outside the CHT region.}
+\item{\code{mean_precision}, \code{mean_recall}, \code{mean_f1}}{Mean per-image \eqn{TP/(TP+FP)}, \eqn{TP/(TP+FN)}, and F1.}
+\item{\code{mean_ap}}{Mean per-image \eqn{TP/(TP+FP+FN)}; this is the average-precision convention of the inference results, not precision.}
+\item{\code{mean_precision_in_cht}, \code{mean_recall_in_cht}, \code{mean_f1_in_cht}, \code{mean_ap_in_cht}}{The same metrics computed from the counts inside the CHT region.}
+\item{\code{mean_precision_out_cht}, \code{mean_recall_out_cht}, \code{mean_f1_out_cht}, \code{mean_ap_out_cht}}{The same metrics computed from the counts outside the CHT region.}
+\item{\code{n_files}}{Number of sweep images averaged: 10 for \code{"keyence"} and 23 for \code{"chem_screen"}.}
+}
+}
+\item{\code{best_run}}{A data frame with 2 rows and 28 variables: the \code{summary_df} row with the highest \code{mean_f1} for each dataset.}
+\item{\code{best_run_df}}{A data frame with 33 rows and 24 variables: the per-image rows (at IoU threshold 0.5) for the best combination in each dataset, for the 10 Keyence and 23 Opera Phenix sweep images. Its columns are those of \code{cellpose_inf_best} without \code{num_workers} and \code{worker_idx}; \code{inst_seg_type} is \code{NA} in every row.}
 }
 }
 \usage{
 cellpose_sam_res
 }
 \description{
-The result of applying the zf_im analysis repo's
-\code{summarise_and_get_best_run_df()} to \code{cellpose_inf}: per-parameter-
-combination mean metrics, the single best combination per dataset, and the
-underlying per-image rows for that best combination.
+Per-parameter-combination mean metrics from the Cellpose-SAM inference sweep, the best combination for each dataset, and the per-image results behind that best combination.
 }
 \details{
 Derived from \code{cellpose_inf} by
 \code{inst/data-raw/generalist_best_run_summaries.R}, replicating
 \code{summarise_and_get_best_run_df()} and its Cellpose-SAM call site
 previously in the \code{zf_im} analysis repo's \code{R/global_objects.R}.
-Consumed there (as \code{cellpose_sam_summary <- cellpose_sam_res$summary_df})
-by \code{generalist_inference.R} and \code{sup_generalist_inf.R}.
+Consumed there (as \code{cellpose_sam_summary <- cellpose_sam_res$summary_df}) by
+\code{generalist_inference.R} and \code{sup_generalist_inf.R}.
 \code{cellpose_inf} is not used directly anywhere else in that repo, so
 once it is updated to consume \code{cellpose_sam_res} directly, the raw
-\code{cellpose_inf} export can be retired.
+\code{cellpose_inf} export can be retired. The sweep images are not the held-out images in the corresponding \code{*_inf_best} object.
 }
 \keyword{datasets}

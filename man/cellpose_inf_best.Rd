@@ -3,45 +3,45 @@
 \docType{data}
 \name{cellpose_inf_best}
 \alias{cellpose_inf_best}
-\title{Best Cellpose inference configuration ran on validation images}
+\title{Best Cellpose-SAM inference configuration on held-out validation images}
 \format{
-A data frame with 33 rows and 26 variables:
+A data frame with 33 rows and 26 variables: one row per image, for the 23 Opera Phenix (\code{"chem_screen"}) and 10 Keyence images that were held out from the parameter sweep, scored with the best parameter combination for each dataset.
 \describe{
-\item{\code{file}}{Image file name.}
-\item{\code{threshold}}{IoU threshold used for AP computation.}
-\item{\code{cellprob_threshold}}{Cell probability threshold passed to Cellpose.}
-\item{\code{epoch}}{Training epoch of the model checkpoint used for inference.}
-\item{\code{inst_seg_type}}{Instance segmentation model family label.}
-\item{\code{train_test}}{Dataset split label (e.g., train/validation/test).}
-\item{\code{ap}}{Average precision at the specified threshold.}
-\item{\code{tp}}{Number of true positives.}
-\item{\code{fp}}{Number of false positives.}
-\item{\code{fn}}{Number of false negatives.}
-\item{\code{ap_in_cht}}{Average precision for detections inside the CHT region.}
-\item{\code{tp_in_cht}}{True positives inside the CHT region.}
-\item{\code{fp_in_cht}}{False positives inside the CHT region.}
-\item{\code{fn_in_cht}}{False negatives inside the CHT region.}
-\item{\code{ap_out_cht}}{Average precision for detections outside the CHT region.}
-\item{\code{tp_out_cht}}{True positives outside the CHT region.}
-\item{\code{fp_out_cht}}{False positives outside the CHT region.}
-\item{\code{fn_out_cht}}{False negatives outside the CHT region.}
-\item{\code{rgb_to_grey}}{Whether/how RGB images were converted to grayscale.}
-\item{\code{diameter}}{Cellpose diameter parameter used for inference.}
-\item{\code{rel_scale}}{Relative image scaling factor applied before inference.}
-\item{\code{flow_threshold}}{Cellpose flow error threshold.}
-\item{\code{niter}}{Number of Cellpose mask dynamics iterations.}
-\item{\code{num_workers}}{Number of parallel workers used for inference.}
-\item{\code{worker_idx}}{Worker index that produced the record.}
-\item{\code{dataset}}{Dataset identifier.}
+\item{\code{file}}{Character. Image file name (with extension).}
+\item{\code{threshold}}{Numeric. IoU threshold used to match predictions to ground truth (0.5 in every row).}
+\item{\code{cellprob_threshold}}{Numeric. Cellpose cell-probability threshold: -1 for Keyence and -0.25 for Opera Phenix.}
+\item{\code{epoch}}{Numeric. 0 in every row (placeholder; the models are used as pretrained, with no training epoch).}
+\item{\code{inst_seg_type}}{Logical. \code{NA} in every row; not used.}
+\item{\code{train_test}}{Character. Split label from the source CSV; \code{"test"} in every row.}
+\item{\code{ap}}{Numeric. \eqn{TP/(TP+FP+FN)} for the image. This is the average-precision convention used in the inference results, not precision; \code{ap} in \code{full_img_ns_met_df} is precision.}
+\item{\code{tp}}{Numeric. True positive count.}
+\item{\code{fp}}{Numeric. False positive count.}
+\item{\code{fn}}{Numeric. False negative count.}
+\item{\code{ap_in_cht}}{Numeric. \code{ap} computed from the counts inside the CHT region.}
+\item{\code{tp_in_cht}}{Numeric. True positives inside the CHT region.}
+\item{\code{fp_in_cht}}{Numeric. False positives inside the CHT region.}
+\item{\code{fn_in_cht}}{Numeric. False negatives inside the CHT region.}
+\item{\code{ap_out_cht}}{Numeric. \code{ap} computed from the counts outside the CHT region.}
+\item{\code{tp_out_cht}}{Numeric. True positives outside the CHT region.}
+\item{\code{fp_out_cht}}{Numeric. False positives outside the CHT region.}
+\item{\code{fn_out_cht}}{Numeric. False negatives outside the CHT region.}
+\item{\code{rgb_to_grey}}{Character. Channel handling for RGB input (\code{"pick_red"}).}
+\item{\code{diameter}}{Numeric. Diameter value passed to Cellpose (2.13 for Keyence and 2.26 for Opera Phenix).}
+\item{\code{rel_scale}}{Numeric. Relative image scaling applied before inference (1.5 in both datasets).}
+\item{\code{flow_threshold}}{Numeric. Cellpose flow error threshold: 0.6 for Keyence and 0.8 for Opera Phenix.}
+\item{\code{niter}}{Numeric. Number of mask-dynamics iterations: 0 for Keyence (Cellpose default) and 1000 for Opera Phenix.}
+\item{\code{num_workers}}{Numeric. Number of parallel workers (1).}
+\item{\code{worker_idx}}{Numeric. Worker index that produced the record (0).}
+\item{\code{dataset}}{Character. Image set: \code{"keyence"} (10 images) or \code{"chem_screen"} (23 images, Opera Phenix).}
 }
 }
 \usage{
 cellpose_inf_best
 }
 \description{
-Per-image evaluation metrics for selected best Cellpose inference settings.
+Per-image evaluation metrics for the best Cellpose-SAM inference settings, run on validation images not used in the parameter sweep.
 }
 \details{
-These records are the best-configuration subset of \code{cellpose_inf}.
+The parameters are the best combination for each dataset, as chosen by mean per-image F1 in \code{cellpose_sam_res$best_run}; they are identical to it. The images are different from those in \code{cellpose_sam_res$best_run_df}, which are the sweep images the combination was chosen on, so F1 values differ between the two. The raw per-run inference table these records were drawn from is not included in the package.
 }
 \keyword{datasets}

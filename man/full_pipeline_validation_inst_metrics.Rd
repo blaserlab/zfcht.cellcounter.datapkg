@@ -5,25 +5,31 @@
 \alias{full_pipeline_validation_inst_metrics}
 \title{Full pipeline validation instance segmentation metrics}
 \format{
-A data frame with 66 rows and 17 variables:
+A data frame with 66 rows and 23 variables. Each row is one validation image scored under one model: 10 Keyence images (\code{dataset = "keyence"}), 23 Opera Phenix images (\code{"chem_screen"}), and all 33 images again with the combined model (\code{"combined"}). The two "annotators" are the ground truth and the prediction, so the columns named for annotators hold counts, not human annotations.
 \describe{
-\item{\code{root_name}}{character. Base image filename used to identify each image.}
-\item{\code{first_annotator_name}}{character. Name or identifier of the first annotator in the comparison.}
-\item{\code{second_annotator_name}}{character. Name or identifier of the second annotator in the comparison.}
-\item{\code{count_first_annotator}}{double. Number of annotated instances contributed by the first annotator.}
-\item{\code{count_second_annotator}}{double. Number of annotated instances contributed by the second annotator.}
-\item{\code{threshold}}{double. Intersection-over-union threshold used to determine instance matches.}
-\item{\code{ap}}{double. Average precision for the instance comparison at the given threshold.}
-\item{\code{tp}}{double. Number of true positive matched instances.}
-\item{\code{fp}}{double. Number of false positive predicted instances.}
-\item{\code{fn}}{double. Number of false negative missed instances.}
-\item{\code{precision}}{double. Precision, calculated as true positives divided by all predicted positives.}
-\item{\code{recall}}{double. Recall, calculated as true positives divided by all ground-truth positives.}
-\item{\code{f1}}{double. F1 score, the harmonic mean of precision and recall.}
-\item{\code{iou}}{double. Aggregate or matched-object intersection-over-union summary for the comparison.}
-\item{\code{variant}}{character. Pipeline or model variant used for the comparison, such as \code{"own_method"}.}
-\item{\code{method}}{character. Broad method label used to group related variants or approaches.}
-\item{\code{dataset}}{character. Dataset source for the image, such as \code{"keyence"}, \code{"chem_screen"}, or \code{"combined"}.}
+\item{\code{root_name}}{Character. Image name without extension; matches \code{root_name} in \code{full_img_ns_met_df}. Names beginning \code{runx_mcherry} are Keyence images; all others are Opera Phenix images.}
+\item{\code{first_annotator_name}}{Character. \code{"seg_gt"} in every row: the ground-truth segmentation, which plays the role of the first annotator here.}
+\item{\code{second_annotator_name}}{Character. \code{"inst_pred"} in every row: the predicted instances, which play the role of the second annotator.}
+\item{\code{count_first_annotator}}{Numeric. Ground-truth cell count for the image; equal to \code{tp + fn} and to \code{external_count}.}
+\item{\code{count_second_annotator}}{Numeric. Predicted cell count for the image; equal to \code{tp + fp}.}
+\item{\code{threshold}}{Numeric. IoU threshold used to match predicted and ground-truth instances (0.5 in every row).}
+\item{\code{ap}}{Numeric. Per-image \eqn{TP/(TP+FP+FN)} at the IoU threshold. This is the instance-segmentation average-precision convention, not precision; \code{ap} in \code{full_img_ns_met_df} and \code{gen_comp_pw_full_img_met_df} is precision.}
+\item{\code{tp}}{Numeric. Number of true positive matched instances.}
+\item{\code{fp}}{Numeric. Number of false positive predicted instances.}
+\item{\code{fn}}{Numeric. Number of false negative (missed) instances, including any \code{missing_count_correction}.}
+\item{\code{precision}}{Numeric. \eqn{TP/(TP+FP)}.}
+\item{\code{recall}}{Numeric. \eqn{TP/(TP+FN)}.}
+\item{\code{f1}}{Numeric. F1 score, the harmonic mean of \code{precision} and \code{recall}.}
+\item{\code{iou}}{Numeric. Equal to \code{f1} in every row.}
+\item{\code{external_count}}{Numeric. Ground-truth count taken from an external annotation table; equal to \code{count_first_annotator} in every row.}
+\item{\code{external_count_root_col}}{Character. Name of the key column used to match images to the external table (\code{"root_name"}).}
+\item{\code{external_count_col}}{Character. Name of the external-table column holding the count (\code{"count_first_annotator"}).}
+\item{\code{external_count_matched_root}}{Character. The image name matched in the external table.}
+\item{\code{count_correction_target}}{Character. Where the missing-cell correction is applied: \code{"first_fn"} in every row, that is, to the false-negative count against the first annotator.}
+\item{\code{missing_count_correction}}{Numeric. Number of ground-truth cells absent from the pipeline's output that were added back to the false-negative count; 0 for every Keyence image and nonzero for 8 Opera Phenix images (44 cells in total).}
+\item{\code{variant}}{Character. \code{"own_method"} in every row.}
+\item{\code{method}}{Character. \code{"own_method"} in every row.}
+\item{\code{dataset}}{Character. Model or dataset the pipeline was run with: \code{"keyence"} (10 images), \code{"chem_screen"} (23 images), or \code{"combined"} (the same 33 images scored with the combined model).}
 }
 }
 \source{
@@ -34,11 +40,9 @@ Bash script calling run_count.py
 full_pipeline_validation_inst_metrics
 }
 \description{
-Validation-set instance segmentation metrics summarizing agreement
-between predicted instances and segmentation ground truth, as well as inter-annotator
-agreement comparisons, across datasets processed with the full pipeline.
+Per-image instance segmentation metrics for the own-method (U-Net) pipeline run end to end on the validation images, comparing predicted instances with the ground-truth segmentation.
 }
 \details{
-Note: This reflects the metrics when using predicted CHT masks
+Note: This reflects the metrics when using predicted CHT masks. \code{tp + fn} equals \code{count_first_annotator} in every row, including the rows with a \code{missing_count_correction}.
 }
 \keyword{datasets}
