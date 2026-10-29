@@ -5,8 +5,8 @@
 \alias{own_dbs_cell_simplemetrics_df}
 \title{Simple cell-level metrics for UW, Keyence, and chemical-screen images}
 \format{
-A tibble with 18176 rows and 5 variables, covering 353 images
-(229 chem_screen, 104 keyence, 20 uw):
+A tibble with 18132 rows and 5 variables, covering 351 images
+(227 chem_screen, 104 keyence, 20 uw):
 \describe{
 \item{\code{image_path}}{Character. Absolute path to the source image on the original
 author's machine (\code{/home/OSUMC.EDU/vesc06/...}); not portable.}
@@ -18,7 +18,7 @@ runs from 1 to the number of cells in each image.}
 \code{cell_index}. Median (range) by \code{img_type}: chem_screen 9 (5-50),
 keyence 8 (4-29), uw 164 (39-380).}
 \item{\code{img_type}}{Character. Image source: \code{"uw"} (387 cells),
-\code{"chem_screen"} (10006 cells), or \code{"keyence"} (7783 cells).}
+\code{"chem_screen"} (9962 cells), or \code{"keyence"} (7783 cells).}
 }
 }
 \source{
@@ -34,7 +34,11 @@ Each row corresponds to one cell instance in one image.
 \details{
 The source CSV (\code{cellwise_own_datasets_basic.csv}) was generated upstream by the
 Python script \code{simple_own_dataset_calc.py}, which is not part of this package.
-It was imported and saved by \code{inst/data-raw/load_csvs.R}.
+It was imported and saved by \code{inst/data-raw/load_csvs.R}, which keeps only the
+cells from the 351 images retained in \code{own_dbs_image_simplemetrics_df}; this
+drops the 44 cells (from 2 images) that had a segmentation but no JSON file. Every
+image therefore has a row in \code{own_dbs_image_simplemetrics_df}, and the number of
+cells per image equals its \code{n_cells}.
 }
 \seealso{
 \code{\link{own_dbs_image_simplemetrics_df}}
