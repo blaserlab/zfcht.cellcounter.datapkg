@@ -1,5 +1,11 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "updated_uw_by_n_val_metrics.rda"))
+
 main <- function() {
-  source(here::here("R", "helper_fxns", "by_n_train_gfp_uw.R"), local = TRUE)
+  source(
+    here::here("inst", "testing", "helper_fxns", "by_n_train_gfp_uw.R"),
+    local = TRUE
+  )
 
   uw_none_df <- updated_uw_by_n_val_metrics |>
     dplyr::filter(run == "hspc_3em04_cht_3em04")

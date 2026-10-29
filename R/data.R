@@ -1319,33 +1319,52 @@
 #' @name chem_screen_treatment_counts_df
 "chem_screen_treatment_counts_df"
 
-#' @title Validation Metrics for UW Training w/ variable N-Training Images updated
-#' for better pre-proccessing and more accurate instnace seg calculations
-#' uses same split
-
-#' @format A data frame with 144 rows and 19 variables:
+#' @title Validation metrics for UW training with a variable number of training images
+#' @description Per-image instance segmentation metrics for the own-method pipeline
+#' trained on a varying number of UW images (2 to 12) and evaluated on the same
+#' UW validation images. This is the updated version, with improved pre-processing
+#' and more accurate instance segmentation calculations, using the same split.
+#'
+#' @format A data frame with 144 rows and 26 variables. Each row is one validation
+#' image scored under one training configuration: 4 images x 6 training-set sizes
+#' (\code{n_train_imgs}) x 6 configurations. The \code{hspc_1em04_cht_1em04} and
+#' \code{hspc_3em04_cht_3em04} runs have one configuration each (both starting models
+#' \code{"none"}), and the \code{hspc_1em05_cht_1em05} and \code{hspc_3em05_cht_3em05}
+#' runs have two each (HSPC starting model \code{"combined"} or \code{"keyence"},
+#' CHT starting model \code{"keyence"}). The two "annotators" are the ground truth and
+#' the prediction, so the columns named for annotators hold counts, not human annotations.
 #' \describe{
-#'   \item{\code{root_name}}{character root_name of file}
-#'   \item{\code{first_annotator_name}}{character human}
-#'   \item{\code{second_annotator_name}}{character model}
-#'   \item{\code{count_first_annotator}}{double count for konur's counts}
-#'   \item{\code{count_second_annotator}}{double count for treatment}
-#'   \item{\code{threshold}}{double threshold for IOU}
-#'   \item{\code{ap}}{double Average precision at IOU}
-#'   \item{\code{tp}}{double True positive at IOU}
-#'   \item{\code{fp}}{double False positive at IOU}
-#'   \item{\code{fn}}{double False negative at IOU}
-#'   \item{\code{precision}}{double Precision metric}
-#'   \item{\code{recall}}{double Recall metric}
-#'   \item{\code{f1}}{double F1 metric}
-#'   \item{\code{iou}}{double intersection-over-union threshold >=}
-#'   \item{\code{run_name}}{character name of the validation run}
-#'   \item{\code{interagreement_csv}}{character path to csv for interhuman agreement results}
-#'   \item{\code{hspc_model}}{character HSPC Starting Model}
-#'   \item{\code{cht_model}}{character CHT Starting Model}
-#'   \item{\code{n_train_imgs}}{integer Number of Training Images}
-#'}
-#' @details DETAILS
+#'   \item{\code{root_name}}{Character. Image name without extension; one of 4 UW validation images.}
+#'   \item{\code{first_annotator_name}}{Character. \code{"seg_gt"} in every row: the ground-truth segmentation, which plays the role of the first annotator.}
+#'   \item{\code{second_annotator_name}}{Character. \code{"inst_pred"} in every row: the predicted instances, which play the role of the second annotator.}
+#'   \item{\code{count_first_annotator}}{Numeric. Ground-truth cell count for the image (5 to 32); equal to \code{tp + fn} and to \code{external_count}.}
+#'   \item{\code{count_second_annotator}}{Numeric. Predicted cell count for the image; equal to \code{tp + fp}.}
+#'   \item{\code{threshold}}{Numeric. IoU threshold used to match predicted and ground-truth instances (0.5 in every row).}
+#'   \item{\code{ap}}{Numeric. Per-image \eqn{TP/(TP+FP+FN)} at the IoU threshold. This is the instance-segmentation average-precision convention, not precision.}
+#'   \item{\code{tp}}{Numeric. Number of true positive matched instances.}
+#'   \item{\code{fp}}{Numeric. Number of false positive predicted instances.}
+#'   \item{\code{fn}}{Numeric. Number of false negative (missed) instances.}
+#'   \item{\code{precision}}{Numeric. \eqn{TP/(TP+FP)}.}
+#'   \item{\code{recall}}{Numeric. \eqn{TP/(TP+FN)}.}
+#'   \item{\code{f1}}{Numeric. F1 score, the harmonic mean of \code{precision} and \code{recall}.}
+#'   \item{\code{iou}}{Numeric. Equal to \code{f1} in every row.}
+#'   \item{\code{external_count}}{Numeric. Ground-truth count taken from an external annotation table; equal to \code{count_first_annotator} in every row.}
+#'   \item{\code{external_count_root_col}}{Character. Name of the key column used to match images to the external table (\code{"root_name"}).}
+#'   \item{\code{external_count_col}}{Character. Name of the external-table column holding the count (\code{"count_first_annotator"}).}
+#'   \item{\code{external_count_matched_root}}{Character. The image name matched in the external table.}
+#'   \item{\code{count_correction_target}}{Character. Where a missing-cell correction would be applied: \code{"first_fn"} in every row, that is, to the false-negative count against the first annotator.}
+#'   \item{\code{missing_count_correction}}{Numeric. Number of ground-truth cells added back to the false-negative count; 0 in every row.}
+#'   \item{\code{run_name}}{Character. Name of the validation run, of the form \code{<hspc_model>-<cht_model>_<n_train_imgs>} (for example \code{"none-none_10"}); internal reference.}
+#'   \item{\code{interagreement_csv}}{Character. Path of the per-image metrics CSV each row was read from, on network storage and with a user-specific home-directory prefix; internal reference.}
+#'   \item{\code{hspc_model}}{Character. Starting model for HSPC segmentation training: \code{"none"} (trained from scratch), \code{"keyence"}, or \code{"combined"}.}
+#'   \item{\code{cht_model}}{Character. Starting model for CHT segmentation training: \code{"none"} or \code{"keyence"}.}
+#'   \item{\code{n_train_imgs}}{Integer. Number of UW images used for training: 2, 4, 6, 8, 10, or 12.}
+#'   \item{\code{run}}{Character. Training sweep: \code{"hspc_3em04_cht_3em04"}, \code{"hspc_1em04_cht_1em04"}, \code{"hspc_1em05_cht_1em05"}, or \code{"hspc_3em05_cht_3em05"}. The names appear to give the HSPC and CHT learning rates (for example, 3em04 for 3e-4), but this is inferred from the names.}
+#' }
+#' @details Built by \code{inst/data-raw/load_gfp_uw_val_metrics.R}, which reads the
+#' per-run validation CSVs and parses \code{hspc_model}, \code{cht_model}, and
+#' \code{n_train_imgs} from the run directory name. The no-starting-model figure uses the
+#' \code{hspc_3em04_cht_3em04} run (24 rows).
 "updated_uw_by_n_val_metrics"
 
 
