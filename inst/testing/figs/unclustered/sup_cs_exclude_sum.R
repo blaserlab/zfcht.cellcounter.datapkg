@@ -1,3 +1,6 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "chem_screen_excluded_imgs.rda"))
+
 main <- function() {
   qc_retention_table_df <- chem_screen_excluded_imgs |>
     dplyr::mutate(
