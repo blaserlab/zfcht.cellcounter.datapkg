@@ -1,3 +1,37 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "own_hspc_metrics_all.rda"))
+
+# from globals.R --------------------------------------------------------
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+loss_color_map <- setNames(
+  brewer.pal(4, "Dark2"),
+  c("tversky", "soft_dice", "weighted_bce", "dice_bce")
+)
+
+loss_fxn_map <- c(
+  'tversky'= 'Tversky .3/.7',
+  'soft_dice' = 'Dice',
+  'weighted_bce' ="WM BCE",
+  'dice_bce' = 'Dice+BCE'
+)
+
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
 main <- function() {
   filtered_metrics <- own_hspc_metrics_all |>
     dplyr::filter(learning_rate == 0.0005,

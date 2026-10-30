@@ -801,40 +801,49 @@
 #' \code{own_hspc_runtime_all}
 "own_hspc_runtime_all"
 
-#' @title DICE+ Loss Training Summary Across Own Method HSPC Training Experiments
-#' @format A data frame with 1634 rows and 49 variables:
+#' @title Per-epoch training metrics for own-method HSPC segmentation experiments
+#' @description Training and validation loss and Dice for every epoch of the
+#' own-method (U-Net) HSPC segmentation training runs, with each run's settings and
+#' best-model summary repeated on every row. It covers the sweep over loss
+#' functions, augmentation, learning rate, and batch size.
+#'
+#' @format A data frame with 2011 rows and 49 variables. Each row is one training
+#' epoch of one run. There are 46 runs, identified by \code{best_json_path}: Keyence
+#' (26 runs, 1350 rows), Opera Phenix (\code{"chem_screen"}, 12 runs, 348 rows), and
+#' combined (8 runs, 313 rows). The same runs and row counts appear in
+#' \code{own_hspc_runtime_all}.
 #' \describe{
-#'   \item{\code{source_group}}{Identifier for the experiment batch or grouping used when aggregating runs.}
-#'   \item{\code{epochs_list}}{Epoch index for a metric row within a run (1-based training epoch counter).}
+#'   \item{\code{source_group}}{Identifier for the experiment batch or grouping used when aggregating runs. Nine values: \code{key_}, \code{cs_}, or \code{cbd_} (apparently Keyence, Opera Phenix, and combined) followed by \code{aug}, \code{other}, or \code{wbc}. The suffixes appear to mark the type of experiment (for example augmentation or weighted BCE), but this is inferred from the names.}
+#'   \item{\code{epochs_list}}{Epoch index for a metric row within a run (1-based training epoch counter); up to 141 for Keyence, 45 for Opera Phenix, and 106 for combined.}
 #'   \item{\code{train_loss}}{Training loss value recorded at the corresponding epoch.}
 #'   \item{\code{test_loss}}{Test/holdout loss value recorded at the corresponding epoch.}
 #'   \item{\code{train_dc}}{Training DICE coefficient recorded at the corresponding epoch.}
 #'   \item{\code{test_dc}}{Test/holdout DICE coefficient recorded at the corresponding epoch.}
-#'   \item{\code{metrics_csv_path}}{Filesystem path to the per-epoch loss/DICE metrics CSV used as a source.}
+#'   \item{\code{metrics_csv_path}}{Filesystem path to the per-epoch loss/DICE metrics CSV used as a source. Internal reference: an absolute path with a user-specific prefix.}
 #'   \item{\code{date}}{Run date stamp saved at training time (month/day/year string).}
 #'   \item{\code{time}}{Run time stamp saved at training time (HH:MM:SS).}
 #'   \item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
 #'   \item{\code{user}}{System username that launched the training run.}
-#'   \item{\code{dataset_source}}{Root directory of the dataset split used for training/testing.}
+#'   \item{\code{dataset_source}}{Root directory of the dataset split used for training/testing. Internal reference: an absolute path with a user-specific prefix.}
 #'   \item{\code{train_size}}{Number of unique training images before augmentation expansion.}
 #'   \item{\code{test_size}}{Number of test images in the run split.}
 #'   \item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
-#'   \item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation.}
-#'   \item{\code{aug_type}}{Augmentation preset applied to training images.}
-#'   \item{\code{rgb_to_grey}}{Channel conversion mode used to convert RGB inputs to grayscale representation.}
-#'   \item{\code{train_aug_multiply}}{Augmentation multiplier controlling synthetic training sample expansion.}
-#'   \item{\code{batch_size}}{Mini-batch size used by the optimizer.}
-#'   \item{\code{learning_rate}}{Learning rate used for model optimization.}
+#'   \item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation: 64 for Keyence and 128 for Opera Phenix and combined.}
+#'   \item{\code{aug_type}}{Augmentation preset applied to training images: \code{"original"}, \code{"hspcs"}, or \code{"normalize_original"}.}
+#'   \item{\code{rgb_to_grey}}{Channel conversion mode used to convert RGB inputs to grayscale representation; \code{"pick_red"} in every row.}
+#'   \item{\code{train_aug_multiply}}{Augmentation multiplier controlling synthetic training sample expansion (3 or 5).}
+#'   \item{\code{batch_size}}{Mini-batch size used by the optimizer (16 or 32).}
+#'   \item{\code{learning_rate}}{Learning rate used for model optimization (1e-4, 5e-4, or 1e-3).}
 #'   \item{\code{epochs}}{Requested maximum number of training epochs.}
 #'   \item{\code{epochs_completed}}{Actual number of epochs completed (can be less than \code{epochs} due to early stopping).}
 #'   \item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
 #'   \item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
-#'   \item{\code{mask_type}}{Segmentation target type, e.g. HSPC instance mask vs tail mask workflow.}
+#'   \item{\code{mask_type}}{Segmentation target type; \code{"hspc"} in every row.}
 #'   \item{\code{weighted_BCEWithLogitsLoss}}{Whether positive-class weighting was enabled for BCEWithLogits loss.}
-#'   \item{\code{loss_function}}{Primary loss function name used for training.}
+#'   \item{\code{loss_function}}{Primary loss function name used for training: \code{"tversky"}, \code{"soft_dice"}, \code{"weighted_bce"}, or \code{"dice_bce"}.}
 #'   \item{\code{loss_cht_only}}{Whether loss computation was constrained to the CHT region of interest.}
 #'   \item{\code{loss_weightmap_use}}{Whether pixel-wise weight maps were applied during loss computation.}
-#'   \item{\code{optimizer}}{Optimizer algorithm used for parameter updates (for example \code{AdamW}).}
+#'   \item{\code{optimizer}}{Optimizer algorithm used for parameter updates; \code{"AdamW"} in every row.}
 #'   \item{\code{number_non_improve}}{Early-stopping patience: number of non-improving epochs tolerated before stopping.}
 #'   \item{\code{final_train_loss}}{Final training loss at the last completed epoch.}
 #'   \item{\code{final_test_loss}}{Final test loss at the last completed epoch.}
@@ -843,19 +852,23 @@
 #'   \item{\code{best_test_loss}}{Best (minimum) test loss observed across the run.}
 #'   \item{\code{best_score}}{Best threshold-selection score for the run (F1 for HSPC workflows).}
 #'   \item{\code{best_threshold}}{Probability threshold that achieved \code{best_score}.}
-#'   \item{\code{model_path}}{Filesystem path to the final saved model checkpoint for the run.}
-#'   \item{\code{best_model_path}}{Filesystem path to the best-performing checkpoint selected during training.}
-#'   \item{\code{metric_csv}}{Filesystem path to the exported per-epoch metrics CSV for the run.}
-#'   \item{\code{ap_metrics_csv}}{Filesystem path to exported AP/precision-recall metrics (when available).}
+#'   \item{\code{model_path}}{Filesystem path to the final saved model checkpoint for the run. Internal reference: an absolute path with a user-specific prefix.}
+#'   \item{\code{best_model_path}}{Filesystem path to the best-performing checkpoint selected during training. Internal reference: an absolute path with a user-specific prefix.}
+#'   \item{\code{metric_csv}}{Filesystem path to the exported per-epoch metrics CSV for the run. Internal reference: an absolute path with a user-specific prefix.}
+#'   \item{\code{ap_metrics_csv}}{Filesystem path to exported AP/precision-recall metrics (when available). Internal reference: an absolute path with a user-specific prefix.}
 #'   \item{\code{med_cell_area}}{Median segmented cell area estimated from training data masks.}
 #'   \item{\code{ninety_five_perc_area}}{95th percentile of segmented cell area estimated from training data masks.}
-#'   \item{\code{best_json_path}}{Filesystem path to the JSON sidecar summarizing best-model run metadata.}
-#'   \item{\code{variant}}{Experiment variant label (typically encoding the hyperparameter/config combination).}
-#'   \item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
-#'   \item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
+#'   \item{\code{best_json_path}}{Filesystem path to the JSON sidecar summarizing best-model run metadata. Internal reference: an absolute path with a user-specific prefix.}
+#'   \item{\code{variant}}{Experiment variant label; \code{"own_method"} in every row.}
+#'   \item{\code{dataset}}{Dataset identifier: \code{"keyence"}, \code{"chem_screen"} (Opera Phenix), or \code{"combined"}.}
+#'   \item{\code{weight_mode}}{Positive-class weighting transform mode; \code{"sqrt"} in every row.}
 #' }
 #' @details
-#' Combined training summary for HSPC experiments generated from per-run JSON and metric CSV outputs.
+#' Combined training summary for HSPC experiments generated from per-run JSON and metric CSV outputs, by
+#' \code{inst/data-raw/add_in_hspc_runs.R}. The \code{user}, \code{date}, \code{time}, and
+#' \code{mach_date_time} columns are run metadata. The loss-function comparison figure uses the
+#' runs with learning rate 5e-4, \code{aug_type = "original"}, and \code{rgb_to_grey = "pick_red"},
+#' keeping the run with the highest test Dice for each dataset and loss function.
 #' @source the function to sweep many different training params
 #' \code{zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
 #' for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
