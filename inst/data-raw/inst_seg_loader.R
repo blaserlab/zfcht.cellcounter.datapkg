@@ -31,7 +31,8 @@ make_inst_stats <- function(
         dplyr::mutate(
           inst_type = x,
           recall = tp / (tp + fn),
-          f1 = (2 * ap * recall) / (ap + recall)
+          # ap is tp / (tp + fp + fn), not precision, so f1 cannot be built from it
+          f1 = dplyr::if_else((2 * tp + fp + fn) > 0, (2 * tp) / (2 * tp + fp + fn), NA_real_)
         )
     })
 
@@ -354,7 +355,7 @@ inst_comparision_obj_upd_uw_loading <- build_inst_seg_analysis(
   threshold_keep = 0.5,
   average_cell_area = average_cell_area
 )
-save(inst_comparision_obj_upd_uw_loading, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj_upd_uw_loading.rda")
+save(inst_comparision_obj_upd_uw_loading, file = "data/inst_comparision_obj_upd_uw_loading.rda")
 
 ftn_paths <- c(
   file.path(base_p, "keyence_goaldiam15_comp_inst_seg_AI_Manuscript_Images_060226.csv"),
@@ -368,4 +369,4 @@ inst_comparision_obj_goal_fifteen <- build_inst_seg_analysis(
   threshold_keep = 0.5,
   average_cell_area = average_cell_area
 )
-save(inst_comparision_obj_goal_fifteen, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/inst_comparision_obj_goal_fifteen.rda")
+save(inst_comparision_obj_goal_fifteen, file = "data/inst_comparision_obj_goal_fifteen.rda")

@@ -1,3 +1,32 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "inst_comparision_obj_goal_fifteen.rda"))
+load(here::here("data", "inst_comparision_obj_upd_uw_loading.rda"))
+
+# from globals.R --------------------------------------------------------
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
+inst_label_map <- c(
+  "recop" = "Cellpose",
+  "cc"    = "CC",
+  "fps"   = "Watershed"
+)
+
 main <- function() {
   diam_color_map <- c(
     "Original\nScale" = "#4C78A8",

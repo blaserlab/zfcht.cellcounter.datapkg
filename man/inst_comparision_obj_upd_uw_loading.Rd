@@ -3,81 +3,37 @@
 \docType{data}
 \name{inst_comparision_obj_upd_uw_loading}
 \alias{inst_comparision_obj_upd_uw_loading}
-\title{Compare instance segmentation methods across image types w/ updated UW image loading}
+\title{Instance segmentation strategies compared at the original image scale, parameter sweep}
 \format{
-An object of class \code{list} of length 11.
+A named list of 11 elements. All tables are tibbles. Covers 104 Keyence, 227 Opera Phenix and 20 \code{uw} images (351 in total) under 24 parameter combinations per dataset.
+\describe{
+\item{\code{inputs}}{List of the arguments used to build the object: \code{filepaths} (the per-dataset metric CSVs, \code{keyence_comp_inst_seg_AI_Manuscript_Images_051926.csv}, \code{chem_screen_comp_inst_seg_AI_Manuscript_Images_051926.csv} and \code{uw_comp_inst_seg_AI_Manuscript_Images_051926.csv}), \code{img_types}, \code{instance_types} (\code{"cc"}, \code{"recop"}, \code{"fps"}), \code{file_col} (\code{"file"}) and \code{threshold_keep} (0.5).}
+\item{\code{inst_met}}{25,272 rows, one per image, instance strategy and parameter combination at IoU threshold 0.5, reshaped from the CSVs. Columns: \code{file} (image root name), \code{threshold}, \code{ap} (\eqn{TP/(TP+FP+FN)}, not precision), \code{tp}, \code{fp}, \code{fn}, \code{improvement_ap_watershed_minus} and \code{improvement_ap_fps_minus} (filled only for \code{cc} rows, NA otherwise; carried over from the CSVs and not used downstream), the five parameters \code{rgb_to_grey}, \code{aug_type}, \code{thr_relative}, \code{minsize_frac_area} and \code{min_distance_frac_radius}, \code{img_type}, \code{inst_type}, \code{recall} (\eqn{TP/(TP+FN)}) and \code{f1} (\eqn{2TP/(2TP+FP+FN)}; NA only when tp, fp and fn are all 0, which does not occur).}
+\item{\code{per_image}}{25,272 rows, one per image, strategy and parameter combination. Columns: \code{img_type}, \code{threshold}, \code{inst_type}, the five parameters, \code{file}, \code{tp}, \code{fp}, \code{fn}, \code{precision_img} (\eqn{TP/(TP+FP)}, NA if there are no predictions; 24 NA rows, all Opera Phenix \code{recop} for one parameter combination that produced no predictions, tp = fp = 0 and fn = 22), \code{recall_img} and \code{f1_img} (\eqn{2TP/(2TP+FP+FN)}; 0 for an image with no predictions). This is the table used by the figure scripts.}
+\item{\code{inst_stats}}{216 rows, one per \code{img_type}, \code{inst_type} and parameter combination, summarizing \code{per_image}: \code{n_images}, summed \code{tp}, \code{fp}, \code{fn}, the pooled \code{precision_total}, \code{recall_total} and \code{f1_total}, and the means of the per-image values \code{precision_per_img}, \code{recall_per_img} and \code{f1_per_img} (NA images ignored).}
+\item{\code{best_runs}}{9 rows, one per \code{img_type} and \code{inst_type}, with columns \code{img_type}, \code{inst_type}, \code{threshold} and the five parameters. Selection: for Keyence and Opera Phenix a single shared setting of \code{thr_relative}, \code{minsize_frac_area}, \code{min_distance_frac_radius} and \code{aug_type} is chosen, restricted to the highest \code{thr_relative} in the grid (0.5) and maximizing the geometric mean over the two datasets of the best \code{fps} mean per-image F1; \code{uw} keeps its own best \code{fps} setting. \code{rgb_to_grey} takes a single value within each dataset in this sweep (\code{pick_red} for Keyence and Opera Phenix, \code{pick_green} for \code{uw}). Result: Keyence and Opera Phenix use \code{pick_red}, \code{original}, 0.5, 0.25, 0.5; \code{uw} uses \code{pick_green}, \code{original}, 0.4, 0.5, 0.5. Parameters are selected and evaluated on the same images.}
+\item{\code{per_img_best}}{\code{per_image} restricted to the \code{best_runs} parameters (1,053 rows): \code{img_type}, \code{inst_type}, \code{file}, \code{f1_img}.}
+\item{\code{per_wide}}{\code{per_img_best} in wide form (351 rows, one per image) with \code{f1_img} in columns \code{cc}, \code{fps} and \code{recop}; images missing any strategy are dropped.}
+\item{\code{paired_tests}}{One row per \code{img_type}: \code{n} (paired images) and two-sided paired Wilcoxon signed-rank p-values (normal approximation, unadjusted) \code{p_cc_vs_recop}, \code{p_cc_vs_fps} and \code{p_recop_vs_fps}.}
+\item{\code{paired_tests_long}}{The same p-values in long form (\code{img_type}, \code{n}, \code{comparison}, \code{p}) plus \code{p_adj}, Benjamini-Hochberg adjusted within each \code{img_type} (3 comparisons).}
+\item{\code{p_annot}}{\code{paired_tests_long} plus plotting columns for significance brackets: \code{group1}, \code{group2}, \code{label} (\code{"ns"}, or \code{"*"}, \code{"**"}, \code{"***"} for \code{p_adj} at most 0.05, 0.01, 0.001), \code{ymax} (highest mean + SE within the \code{img_type}) and \code{y.position} (bracket height).}
+\item{\code{sum_df}}{One row per \code{img_type} and \code{inst_type}: \code{n} images, \code{mean_f1_img}, \code{se_f1} (standard error), and \code{mean_cell_size} (mean cell area in pixels, rounded, from \code{own_dbs_cell_simplemetrics_df}).}
+}
 }
 \source{
-the function to calculate differences and create flows
-\code{/zf_cht_cell_counter_project/python/experiments/analysis/instance_seg_comparision_constrained.py}
-for the significance tests : \code{~/xavier_workspace/zfcht.cellcounter.datapkg/inst/data-raw/inst_seg_loader.R}
+Metric CSVs from the instance segmentation comparison scripts in \code{zf_cht_cell_counter_project/python/experiments/analysis/} (\code{instance_seg_comparision_constrained.py}); tests and summaries built in \code{inst/data-raw/inst_seg_loader.R}.
 }
 \usage{
 inst_comparision_obj_upd_uw_loading
 }
-\arguments{
-\item{df}{A data frame containing at least \code{img_type}, \code{inst_type},
-\code{f1_img}, and any grouping columns needed for the paired tests.}
-}
-\value{
-A named list with four tibbles:
-\describe{
-\item{\code{paired_tests}}{
-Tibble with one row per \code{img_type} and columns:
-\itemize{
-\item \code{img_type}: image domain.
-\item \code{n}: number of paired observations.
-\item \code{p_cc_vs_recop}: paired-test p-value for cc vs recop.
-\item \code{p_cc_vs_fps}: paired-test p-value for cc vs fps.
-\item \code{p_recop_vs_fps}: paired-test p-value for recop vs fps.
-}
-}
-\item{\code{paired_tests_long}}{
-Long-format tibble with one row per \code{img_type} × comparison.
-Columns include:
-\itemize{
-\item \code{img_type}
-\item \code{n}
-\item \code{comparison}
-\item \code{p}: raw p-value
-\item \code{p_adj}: multiple-testing adjusted p-value
-}
-}
-\item{\code{p_annot}}{
-Annotation-ready tibble for significance brackets in plots.
-Columns include:
-\itemize{
-\item \code{img_type}
-\item \code{n}
-\item \code{comparison}
-\item \code{p}
-\item \code{p_adj}
-\item \code{group1}
-\item \code{group2}
-\item \code{label}: significance label such as \code{"ns"}, \code{"*"}, \code{"**"}, or \code{"***"}
-\item \code{ymax}
-\item \code{y.position}
-}
-}
-\item{\code{sum_df}}{
-Summary tibble with one row per \code{img_type} × \code{inst_type}.
-Columns include:
-\itemize{
-\item \code{img_type}
-\item \code{inst_type}
-\item \code{n}
-\item \code{mean_f1_img}
-\item \code{se_f1}
-\item \code{mean_cell_size}
-}
-}
-}
-}
 \description{
-Computes paired statistical tests, adjusted p-values, annotation-ready
-significance labels, and summary statistics for each image type.
+Per-image F1 of three instance-construction strategies (Cellpose, connected components, watershed) across a sweep of post-processing parameters on Keyence, Opera Phenix and out-of-domain (\code{uw}) images at original scale, with the selected best parameters, paired tests and summaries. Updated loading of the \code{uw} images (051926 CSVs).
 }
 \details{
-Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
+Each dataset has 24 parameter combinations: \code{aug_type} (\code{original}, \code{normalize_original}) x \code{thr_relative} (3 values: 0.1, 0.3, 0.5 for Keyence and Opera Phenix; 0.1, 0.2, 0.4 for \code{uw}) x \code{minsize_frac_area} (0.25, 0.5) x \code{min_distance_frac_radius} (0.25, 0.5), with \code{rgb_to_grey} fixed per dataset (\code{pick_red} for Keyence and Opera Phenix, \code{pick_green} for \code{uw}). In \code{sum_df} the mean per-image F1 of cc, fps and recop is 0.93, 0.94 and 0.47 for Opera Phenix, 0.71, 0.93 and 0.32 for Keyence, and 0.85, 0.94 and 0.98 for \code{uw}. The rounded mean cell area (\code{mean_cell_size}) is 10 px for Opera Phenix, 9 for Keyence and 173 for \code{uw}, so the Keyence and Opera Phenix cells are much smaller than the \code{uw} cells; the low \code{recop} scores on those two datasets are in line with the improvement after resizing (see \code{inst_comparision_obj_goal_fifteen}), but the cause was not tested here.
+
+\code{inst_type} codes follow \code{inst_label_map} in the analysis project: \code{recop} = Cellpose, \code{cc} = CC, \code{fps} = Watershed. The meaning of the five parameters is not documented here (\code{thr_relative}, \code{minsize_frac_area} and \code{min_distance_frac_radius} appear to be instance-construction settings; \code{rgb_to_grey} is the channel used, \code{pick_red} or \code{pick_green}).
+
+\code{inst_met$f1} was corrected after the first build of this object; earlier builds computed it from \code{ap} instead of \eqn{2TP/(2TP+FP+FN)}. \code{per_image} and everything downstream were not affected.
 }
 \keyword{datasets}
