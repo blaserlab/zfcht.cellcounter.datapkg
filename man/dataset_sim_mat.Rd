@@ -5,26 +5,40 @@
 \alias{dataset_sim_mat}
 \title{Dataset x dataset mean pairwise embedding cosine similarity matrix}
 \format{
-A numeric matrix, 13 x 13, with matching row/column names (dataset
-identifiers; \code{"chem_screen"} recoded to \code{"opera_phenix"} for
-display).
+A numeric matrix, 13 x 13 (values 0.670 to 0.936, no \code{NA}), with
+identical row and column names in alphabetical order of the dataset family
+(the part of \code{embed_raw$key} before the \code{:}; \code{"chem_screen"}
+is recoded to \code{"opera_phenix"} for display, which does not change its
+position in the order). The matrix is symmetric.
 }
 \usage{
 dataset_sim_mat
 }
 \description{
 A square matrix of mean cosine similarity between all pairs of generalist
-training/benchmark datasets, aggregated from per-image-pair similarities in
-\code{embed_cos_max} using \code{embed_raw} for dataset membership.
+training/benchmark datasets, aggregated from the patch-by-patch CLIP
+embedding similarities in \code{embed_cos_max} using \code{embed_raw} for
+dataset membership.
 }
 \details{
+Each entry is the mean of the cosine similarities between every sampled patch
+of the row dataset and every sampled patch of the column dataset (200 patches
+per dataset, except \code{ctc} with 423, \code{embedseg} with 800 and
+\code{livecell} with 1600). Sub-datasets are pooled within their family. The diagonal is the within-dataset mean and
+includes each patch's similarity with itself (1), so it is inflated slightly
+(by about 1/n of the block) relative to a mean over distinct patch pairs.
+Diagonal values range from 0.800 to 0.936.
+
 Derived from \code{embed_raw} and \code{embed_cos_max} by
-\code{inst/data-raw/gen_ds_similarity.R}. This aggregation is
+\code{inst/data-raw/gen_ds_similarity.R}; recomputing the block means directly
+reproduces the stored matrix to within 1e-15. This aggregation is
 computationally expensive (a hand-optimized \code{rowsum()}-based
 block-mean computation, chosen for a ~300x speedup over a long-format
-join/summarise at this scale) and was moved here so it does not need to be
-recomputed on every analysis run, even though (as of this writing) it is
-only consumed by one script. Consumed by the \code{zf_im} analysis repo's
-\code{R/figs/staging/gen_ds_heatmap_sh.R}.
+join/summarise at this scale) and is stored so it does not need to be
+recomputed on every analysis run. It is used by the heatmap figure script
+\code{gen_ds_heatmap_sh.R}, together with \link{dataset_hc}.
+}
+\seealso{
+\link{dataset_hc}, \link{embed_cos_max}, \link{embed_raw}
 }
 \keyword{datasets}

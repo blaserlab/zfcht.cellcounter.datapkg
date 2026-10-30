@@ -5,7 +5,12 @@
 \alias{dataset_hc}
 \title{Average-linkage clustering of datasets by (1 - cosine similarity)}
 \format{
-An object of class \code{hclust}.
+An object of class \code{hclust} for 13 observations, with
+\code{method = "average"} and \code{labels} identical to the row names of
+\code{dataset_sim_mat} (alphabetical, with \code{"opera_phenix"} in place
+of \code{"chem_screen"}). \code{$order} gives the leaf order used for the
+heatmap rows and columns, and \code{$height} the merge distances
+(\code{1 - similarity}).
 }
 \usage{
 dataset_hc
@@ -16,10 +21,17 @@ using average linkage on \code{1 - dataset_sim_mat} as the distance matrix.
 }
 \details{
 Derived from \code{dataset_sim_mat} by
-\code{inst/data-raw/gen_ds_similarity.R}. Computed by hand (rather than via
-\code{SummarizedHeatmap()}'s default Euclidean-distance clustering) because
-clustering on \code{1 - cosine similarity} isn't one of
-\code{stats::dist()}'s built-in distance methods. Consumed by the
-\code{zf_im} analysis repo's \code{R/figs/staging/gen_ds_heatmap_sh.R}.
+\code{inst/data-raw/gen_ds_similarity.R}, as
+\code{hclust(as.dist(1 - dataset_sim_mat), method = "average")}. Computed by
+hand (rather than via \code{SummarizedHeatmap()}'s default Euclidean-distance
+clustering) because clustering on \code{1 - cosine similarity} isn't one of
+\code{stats::dist()}'s built-in distance methods. Because the diagonal of
+\code{dataset_sim_mat} is not exactly 1, \code{as.dist()} ignores it and only
+the off-diagonal entries are clustered. It is used by the heatmap figure
+script \code{gen_ds_heatmap_sh.R}, which injects it into the
+\code{SummarizedHeatmap} for the dendrogram and row/column order.
+}
+\seealso{
+\link{dataset_sim_mat}
 }
 \keyword{datasets}

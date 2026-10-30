@@ -26,6 +26,15 @@ color for each generalist-model training-set membership category
 (\code{membership_code} in \link{gen_ds_membership}), used when plotting the
 generalist-dataset comparison heatmap and its legends.
 }
+\details{
+Names are the \code{membership_code} values that actually occur in
+\link{gen_ds_membership} (five of the ten possible codes). Colors for \code{micro_sam},
+\code{chem_screen} and \code{keyence} are fixed and come from the analysis
+\code{method_color_map}, and the other two codes get the RColorBrewer colors
+farthest (in CIELAB distance) from those three, chosen by \code{pick_farthest()} in
+the data-raw script. A code with no entry here (e.g. \code{micro+stardist}) is
+dropped from the legend by the heatmap script.
+}
 \seealso{
 \link{gen_ds_membership}
 }

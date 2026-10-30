@@ -1,3 +1,24 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "dataset_hc.rda"))
+load(here::here("data", "dataset_sim_mat.rda"))
+load(here::here("data", "gen_comp_gt_cellwise_df.rda"))
+load(here::here("data", "gen_comp_gt_imagewise_df.rda"))
+load(here::here("data", "gen_ds_membership.rda"))
+load(here::here("data", "gen_ds_pal.rda"))
+
+# from globals.R --------------------------------------------------------
+axis_text_fontsize <- 8
+legend_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
 ## Heatmap figure built with the SummarizedHeatmap package.
 ##
 ## Every panel (heatmap, dendrogram, membership strip, QC boxplots) sits in one
