@@ -656,47 +656,49 @@
 #'
 "gen_comp_pw_full_img_met_df"
 
-#' Threshold-selected HSPC segmentation summary
+#' CHT segmentation model validation scores
 #'
-#' Structured output used for reporting per-image segmentation quality alongside
-#' dataset-level summary statistics after selecting each model's best threshold.
+#' Per-image validation scores for the chosen CHT (caudal hematopoietic tissue)
+#' segmentation models, the first stage of the own-method pipeline, with their group
+#' means. There is one model for Keyence images and, for Opera Phenix images, one
+#' model for images at or below the size cutoff and one for oversized images.
 #'
-#' The object is a named list with two tibbles:
+#' @format A named list with two tibbles:
 #' \describe{
-#'   \item{image_data}{Per-image long-format metrics.}
-#'   \item{mean_data}{Dataset-level aggregated metric summaries used for plotting.}
-#' }
-#'
-#' @format A named list with:
-#' \describe{
-#'   \item{image_data}{A tibble with 10 columns:
+#'   \item{\code{data}}{A tibble with 66 rows and 10 variables: one row per validation image and metric (33 images x 2 metrics). The images are 10 Keyence, 20 Opera Phenix at or below the cutoff, and 3 oversized Opera Phenix.
 #'     \describe{
-#'       \item{image}{Character. Source image filename.}
-#'       \item{best_threshold}{Numeric. Selected inference threshold for the run/image.}
-#'       \item{metric}{Character or factor. Metric label (for example \code{"cell_detected_frac"} or \code{"single_dice"}).}
-#'       \item{value}{Numeric. Metric value for the given image and metric.}
-#'       \item{dataset}{Factor. Dataset group (for example \code{"Keyence"}, \code{"Chem Screen"}, \code{"Oversized\\nChem Screen"}).}
-#'       \item{method}{Factor. Method key used in analysis pipelines (for example \code{"keyence"}, \code{"chem_screen"}, \code{"chem_screen_large"}).}
-#'       \item{n_train}{Integer. Number of training images associated with the model or experimental subset.}
-#'       \item{source_csv}{Character. Path to metric CSV used to build the row.}
-#'       \item{source_json}{Character. Path to run/config JSON metadata used for context.}
-#'       \item{dataset_label}{Factor. Plot-ready multi-line label with dataset name and \code{n} (for example \code{"Keyence\\n(n=84)"}).}
+#'       \item{\code{image}}{Character. Validation image file name.}
+#'       \item{\code{best_threshold}}{Numeric. Probability threshold selected as best for the CHT model: 0.7 for Keyence and 0.85 for both Opera Phenix splits.}
+#'       \item{\code{metric}}{Character. Per-image score: \code{"cell_detected_frac"} (fraction of HSPCs that fall inside the predicted CHT) or \code{"single_dice"} (Dice coefficient of the predicted CHT).}
+#'       \item{\code{value}}{Numeric. Score for the image and metric.}
+#'       \item{\code{dataset}}{Factor. Image group the model was validated on: \code{"Keyence"}, \code{"Chem Screen"} (Opera Phenix images at or below the size cutoff), or \code{"Oversized\\nChem Screen"} (Opera Phenix images above the cutoff). Figures label \code{"Chem Screen"} as Opera Phenix.}
+#'       \item{\code{method}}{Factor. Model key: \code{"keyence"}, \code{"chem_screen"}, or \code{"chem_screen_large"}, matching \code{dataset}; its levels are the names of the package's method color map.}
+#'       \item{\code{n_train}}{Integer. Number of training images for the model: 84 for Keyence, 158 for Opera Phenix, and 23 for the oversized Opera Phenix model.}
+#'       \item{\code{source_csv}}{Character. Path of the per-image metrics CSV each row was read from, on network storage with a user-specific home-directory prefix; internal reference.}
+#'       \item{\code{source_json}}{Character. Path of the run configuration JSON used to count training images, with the same prefix; internal reference.}
+#'       \item{\code{dataset_label}}{Factor. Plot label combining the dataset and its training-set size, for example \code{"Keyence\\n(n=84)"}.}
 #'     }
 #'   }
-#'   \item{mean_data}{A tibble with 9 columns:
+#'   \item{\code{mean_data}}{A tibble with 6 rows and 9 variables: one row per model and metric, summarizing \code{data}.
 #'     \describe{
-#'       \item{metric}{Character. Aggregated metric name.}
-#'       \item{dataset}{Factor. Dataset group.}
-#'       \item{dataset_label}{Factor. Plot-ready dataset label with sample size.}
-#'       \item{method}{Factor. Method key.}
-#'       \item{n_train}{Integer. Training-set size for the grouped method/dataset.}
-#'       \item{mean_value}{Numeric. Group mean of \code{value}.}
-#'       \item{sd_value}{Numeric. Group standard deviation of \code{value}.}
-#'       \item{ymin}{Numeric. Lower summary bound used for interval visualization.}
-#'       \item{ymax}{Numeric. Upper summary bound used for interval visualization.}
+#'       \item{\code{metric}}{Character. Score being summarized, as in \code{data}.}
+#'       \item{\code{dataset}}{Factor. Image group, as in \code{data}.}
+#'       \item{\code{dataset_label}}{Factor. Plot label with the training-set size, as in \code{data}.}
+#'       \item{\code{method}}{Factor. Model key, as in \code{data}.}
+#'       \item{\code{n_train}}{Integer. Number of training images for the model.}
+#'       \item{\code{mean_value}}{Numeric. Mean of \code{value} across the validation images in the group.}
+#'       \item{\code{sd_value}}{Numeric. Standard deviation of \code{value} across the validation images in the group.}
+#'       \item{\code{ymin}}{Numeric. \code{mean_value - sd_value}, floored at 0.}
+#'       \item{\code{ymax}}{Numeric. \code{mean_value + sd_value}, capped at 1.}
 #'     }
 #'   }
 #' }
+#'
+#' @details
+#' Built by \code{inst/data-raw/load_cht_data.R}. The Opera Phenix models are the
+#' 2048 pixel cutoff run (\code{chem_screen_cht__combo_007}, 04_07_2026), so the Opera
+#' Phenix scores equal the 2048 row of \code{cs_cutoff_metrics}. Hyperparameters were
+#' chosen from the training sweep by average F1 per image domain.
 #'
 #' @source `/python/experiments/in_lab_shell/own_methods/aug_lr_rgb_cht.sh` iterative
 #' call to run training with many different hyperperameters -- best chosen for this
