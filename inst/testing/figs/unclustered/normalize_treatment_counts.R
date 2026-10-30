@@ -5,6 +5,21 @@
 # Dose-response curves are fit only to positive treated concentrations using
 # raw replicate values.
 
+# data objects ----------------------------------------------------------
+load(here::here("data", "chem_screen_treatment_counts_df.rda"))
+
+# from globals.R --------------------------------------------------------
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
 main <- function() {
   # constants ------------------------------------------------------
   ibrutinib_dodge_width_log <- 0.025
