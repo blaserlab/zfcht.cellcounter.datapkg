@@ -68,6 +68,22 @@ konur_counts <- readr::read_csv(
 chem_screen_treatment_counts_df <- load_treatment_untreat_cellcounts(
   "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/inference/own_methods/full_pipeline/treat_untreat_inf_alt_rot"
 ) |>
-  left_join(konur_counts, by = "root_name")
+  left_join(konur_counts, by = "root_name") |>
+  mutate(
+    concentration   = as.numeric(concentration),
+    treatment_clean = str_to_lower(treatment),
+    tp              = as.numeric(tp),
+    fp              = as.numeric(fp),
+    model_count     = tp + fp
+  ) |>
+  select(
+    root_name,
+    model_treatment,
+    treatment,
+    treatment_clean,
+    concentration,
+    mcherry_score,
+    model_count
+  )
 
-save(chem_screen_treatment_counts_df, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/chem_screen_treatment_counts_df.rda")
+save(chem_screen_treatment_counts_df, file = "data/chem_screen_treatment_counts_df.rda")

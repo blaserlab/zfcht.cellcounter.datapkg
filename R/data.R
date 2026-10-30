@@ -1284,36 +1284,30 @@
 "microsam_inf_best"
 
 
-#' Per-treatment training of chem-screen w/o untreated + given treatment values
-#' 's validation images
+#' @title Ibrutinib dose response curve
+#' @description Human and U-Net model HSPC counts for the chemical-screen validation
+#' images, used to plot the ibrutinib dose-response curve. Each row is one validation
+#' image scored with one drug's treatment-specific U-Net model (the own-method
+#' pipeline, not Cellpose).
 #'
-#' @format A data frame with 193 rows and 24 variables:
+#' @format A data frame with 193 rows and 7 variables. There are 147 distinct images:
+#' five drug-specific models (\code{model_treatment}) with 31 to 44 rows each, and the same
+#' 12 untreated control images reused across the models (11 to 12 per model). Only the
+#' ibrutinib rows (44) are used in the dose-response figure.
 #' \describe{
-#'   \item{\code{file_x}}{Character. Image or prediction file name from the agreement-metrics table.}
-#'   \item{\code{threshold}}{Double. Instance-overlap threshold used to determine matches between predicted and reference cells.}
-#'   \item{\code{cellprob_threshold}}{Double. Cellpose cell-probability threshold used when generating instance masks.}
-#'   \item{\code{epoch}}{Double. Training epoch for the model checkpoint evaluated.}
-#'   \item{\code{inst_seg_type}}{Character. Instance-segmentation method or post-processing variant evaluated.}
-#'   \item{\code{train_test}}{Character. Data split assigned to the image, typically training or testing.}
-#'   \item{\code{ap}}{Double. Agreement score computed from true-positive, false-positive, and false-negative instance matches at the selected threshold.}
-#'   \item{\code{tp}}{Double. Number of matched instances counted as true positives.}
-#'   \item{\code{fp}}{Double. Number of unmatched predicted instances counted as false positives.}
-#'   \item{\code{fn}}{Double. Number of reference instances missed by the model and counted as false negatives.}
-#'   \item{\code{stem}}{Character. Normalized image stem used as a join key between agreement metrics and treatment counts.}
-#'   \item{\code{root_name}}{Character. Root image name after removing path and suffix components.}
-#'   \item{\code{useable}}{Logical. Usability flag carried from the agreement or image metadata table.}
-#'   \item{\code{file_y}}{Character. Image or count file name from the treatment-count table.}
-#'   \item{\code{model_treatment}}{Character. Treatment label used in the model/agreement output.}
-#'   \item{\code{source_csv}}{Character. Source CSV file containing the treatment-count record.}
-#'   \item{\code{well}}{Character. Plate well identifier for the chem-screen image.}
-#'   \item{\code{treatment}}{Character. Compound or treatment label from the treatment-count metadata.}
-#'   \item{\code{concentration}}{Double. Treatment concentration, in micromolar when available.}
-#'   \item{\code{usable}}{Logical. Usability flag from the treatment-count curation table.}
-#'   \item{\code{mcherry_score}}{Double. Manual mCherry-positive HSPC treatment count or score for the image.}
-#'   \item{\code{date}}{Character. Acquisition or curation date associated with the treatment-count record.}
-#'   \item{\code{path}}{Character. Original image path or relative path recorded for the treatment-count image.}
-#'   \item{\code{note}}{Character. Free-text notes from treatment-count curation.}
+#'   \item{\code{root_name}}{Character. Image name without extension.}
+#'   \item{\code{model_treatment}}{Character. Drug whose treatment-specific U-Net model scored the image: \code{"crenolanib"}, \code{"dactinomycin"}, \code{"gilteritinib"}, \code{"ibrutinib"}, or \code{"quizartinib"}.}
+#'   \item{\code{treatment}}{Character. Treatment applied to the imaged fish: \code{"untreated"} for control images, otherwise the drug, which always equals \code{model_treatment}.}
+#'   \item{\code{treatment_clean}}{Character. \code{treatment} in lower case.}
+#'   \item{\code{concentration}}{Numeric. Drug concentration in micromolar; 0 for untreated images. Nine values per model including 0; dactinomycin uses lower concentrations (0.0009 to 2) than the other four drugs (0.005 to 10).}
+#'   \item{\code{mcherry_score}}{Numeric. Manual (human) count of mCherry-positive HSPCs in the image (12 to 91).}
+#'   \item{\code{model_count}}{Numeric. Number of HSPCs predicted by the U-Net model for the image (0 to 140), the sum of true positives and false positives from the validation run.}
 #' }
+#' @details Validation data. Built by
+#' \code{inst/data-raw/load_chem_screen_treatment_counts.R} from the per-drug cell-count
+#' CSVs of the full-pipeline validation runs (instance segmentation type \code{"fps"}, IoU
+#' threshold 0.5), joined by \code{root_name} to the treatment and human-count table
+#' \code{cs_drug_map.csv}.
 #' @source Validation: \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/treatment_run_val.sh}
 #' Training \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/gpu0_treat_swp.sh + gpu1_treat_swp.sh}
 #' @name chem_screen_treatment_counts_df
