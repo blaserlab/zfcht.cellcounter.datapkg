@@ -1,4 +1,11 @@
 # Extract manuscript-relevant generalist-model training settings.
+#
+# Reads run_config.json files (and, for StarDist, config.json and
+# thresholds.json in the model output directory) via the paths stored in
+# gen_comp_pw_full_img_met_df; these files live on network storage.
+
+# data objects ----------------------------------------------------------
+load(here::here("data", "gen_comp_pw_full_img_met_df.rda"))
 
 read_json_safe <- function(path) {
   if (
@@ -96,7 +103,10 @@ read_run <- function(path) {
   read_json_safe(path)
 }
 
-get_output_dir <- function(run) {
+# The model_dir recorded in run_config.json carries the home directory of
+# whoever ran training (or a different mount), so re-root the path under the
+# AI_Manuscript_Images directory that holds the run_config.json we were given.
+get_output_dir <- function(run, run_config_path) {
   args_output_dir <- get_first_nested(
     run,
     list(
@@ -114,10 +124,24 @@ get_output_dir <- function(run) {
   )
 
   if (!is.na(args_output_dir) && !is.na(local_name)) {
-    return(file.path(args_output_dir, local_name))
+    args_output_dir <- file.path(args_output_dir, local_name)
   }
 
-  args_output_dir
+  if (is.na(args_output_dir)) {
+    return(NA_character_)
+  }
+
+  project_root <- sub(
+    "(AI_Manuscript_Images)/.*$", "\\1",
+    path.expand(run_config_path)
+  )
+  rerooted <- file.path(
+    project_root,
+    sub("^.*AI_Manuscript_Images/+", "", args_output_dir)
+  )
+
+  # Recorded path wins when it resolves (e.g. a local copy of the models)
+  if (dir.exists(path.expand(args_output_dir))) args_output_dir else rerooted
 }
 
 write_generalist_training_settings <- function(
@@ -261,7 +285,7 @@ write_generalist_training_settings <- function(
   stardist_config_settings <- generalist_runs |>
     dplyr::filter(method == "stardist") |>
     dplyr::mutate(
-      output_dir = purrr::map_chr(run, get_output_dir),
+      output_dir = purrr::map2_chr(run, run_config_json, get_output_dir),
       config_path = file.path(output_dir, "config.json"),
       config = purrr::map(config_path, read_json_safe)
     ) |>
@@ -302,7 +326,7 @@ write_generalist_training_settings <- function(
   stardist_threshold_settings <- generalist_runs |>
     dplyr::filter(method == "stardist") |>
     dplyr::mutate(
-      output_dir = purrr::map_chr(run, get_output_dir),
+      output_dir = purrr::map2_chr(run, run_config_json, get_output_dir),
       thresholds_path = file.path(output_dir, "thresholds.json"),
       thresholds = purrr::map(thresholds_path, read_json_safe)
     ) |>
