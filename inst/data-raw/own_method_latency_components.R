@@ -1,9 +1,6 @@
-# latency_f1_component_df / own_latency_wide: U-Net pipeline latency by
-# component (CHT segmentation, CHT preprocessing, HSPC segmentation), averaged
-# per dataset weighted by number of inputs.
-#
-# Derived from R/figs/staging/latency_sgl_img_f1_scatter.R in the zf_im
-# analysis repo.
+# latency_f1_component_df / own_latency_wide: single-image U-Net pipeline
+# latency by component (CHT segmentation, CHT preprocessing, HSPC
+# segmentation), averaged per dataset weighted by number of inputs.
 library(dplyr)
 library(tidyr)
 
@@ -83,7 +80,7 @@ stopifnot(
 )
 
 latency_f1_component_df <- own_component_df |>
-  filter(latency_set == "all", latency_ms > 0) |>
+  filter(latency_set == "sgl_img", latency_ms > 0) |>
   transmute(
     strategy = "own_method",
     dataset_name,

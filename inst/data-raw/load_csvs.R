@@ -13,8 +13,8 @@ chem_screen_annot_agmt <- read_csv("~/network/X/Labs/Blaser/share/shared_project
   filter(root_name != "summary") |>
   # Placeholder/legacy columns that are only populated for the summary row
   select(-c(matched_cell_ids, unmatched_points, unmatched_cell_ids, count_sec_annotator))
-save(keyence_annot_agmt, file = "/workspace/brad_workspace/zfcht.cellcounter.datapkg/data/keyence_annot_agmt.rda")
-save(chem_screen_annot_agmt, file = "/workspace/brad_workspace/zfcht.cellcounter.datapkg/data/chem_screen_annot_agmt.rda")
+save(keyence_annot_agmt, file = here::here("data", "keyence_annot_agmt.rda"))
+save(chem_screen_annot_agmt, file = here::here("data", "chem_screen_annot_agmt.rda"))
 
 own_dbs_image_simplemetrics_df <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/prelim_paper_viz/own_dataset_summary/imagewise_own_datasets_basic.csv") |>
   # drop malformed entries: images missing a segmentation or JSON file (20

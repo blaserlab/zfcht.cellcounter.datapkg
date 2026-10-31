@@ -122,8 +122,8 @@
 #'   \item{root_name}{Image stem (character).}
 #'   \item{count_first_annotator}{Cell count from the first annotator (KO), i.e. ground-truth instances (numeric, whole-valued; range 4-120).}
 #'   \item{count_second_annotator}{Cell point count from the second annotator (AC) (numeric, whole-valued; range 13-112).}
-#'   \item{nomatch_roi_pairs}{Unmatched ROI point coordinates (character). Stored as a Python `repr` string, e.g. `"[(np.int64(242), np.int64(471)), ...]"`; not directly parseable in R.}
-#'   \item{nomatch_cell_indices}{Unmatched ground-truth cell IDs (character). Stored as a Python `repr` string, e.g. `"[np.uint16(12), ...]"`.}
+#'   \item{nomatch_roi_pairs}{Unmatched second-annotator ROI point coordinates, as (first, second) coordinate pairs. One pair per false negative, so its length equals `fn` in every row. Stored as a Python `repr` string, e.g. `"[(np.int64(242), np.int64(471)), ...]"`; not directly parseable in R.}
+#'   \item{nomatch_cell_indices}{Unmatched first-annotator (ground-truth) cell IDs (character). One ID per false positive, so its length equals `fp` in every row. Stored as a Python `repr` string, e.g. `"[np.uint16(12), ...]"`.}
 #'   \item{tp}{True positives under centroid-distance matching (numeric).}
 #'   \item{fp}{False positives: first-annotator instances with no matching second-annotator point (numeric).}
 #'   \item{fn}{False negatives: second-annotator points with no matching first-annotator instance (numeric).}
@@ -169,8 +169,8 @@
 #'   \item{root_name}{Image stem (character), the well ID prefixed by the date, e.g. `"10122024_B11"`.}
 #'   \item{count_first_annotator}{Cell count from the first annotator (KO), i.e. ground-truth instances (numeric, whole-valued; range 12-70).}
 #'   \item{count_second_annotator}{Cell point count from the second annotator (AC) (numeric, whole-valued; range 8-94).}
-#'   \item{nomatch_roi_pairs}{Unmatched ROI point coordinates (character). Stored as a Python `repr` string; not directly parseable in R.}
-#'   \item{nomatch_cell_indices}{Unmatched ground-truth cell IDs (character). Stored as a Python `repr` string.}
+#'   \item{nomatch_roi_pairs}{Unmatched second-annotator ROI point coordinates, as (first, second) coordinate pairs. One pair per false negative, so its length equals `fn` in every row. Stored as a Python `repr` string; not directly parseable in R.}
+#'   \item{nomatch_cell_indices}{Unmatched first-annotator (ground-truth) cell IDs (character). One ID per false positive, so its length equals `fp` in every row. Stored as a Python `repr` string.}
 #'   \item{tp}{True positives under centroid-distance matching (numeric).}
 #'   \item{fp}{False positives: first-annotator instances with no matching second-annotator point (numeric).}
 #'   \item{fn}{False negatives: second-annotator points with no matching first-annotator instance (numeric).}
@@ -1966,24 +1966,35 @@
 
 #' U-Net pipeline latency by component, per dataset
 #'
-#' Mean U-Net pipeline latency by processing component (CHT segmentation, CHT
-#' preprocessing, HSPC segmentation) for each dataset, in seconds per
-#' full-image equivalent.
+#' Single-image latency of the in-lab U-Net pipeline broken down by processing
+#' component (CHT segmentation, CHT preprocessing, HSPC segmentation) for each
+#' dataset, in seconds per full image.
 #'
-#' @format A data frame with 9 rows and 4 variables:
+#' @format A tibble with 9 rows (3 datasets x 3 components) and 4 variables:
 #' \describe{
-#'   \item{\code{strategy}}{Always \code{"own_method"}.}
-#'   \item{\code{dataset_name}}{One of \code{"keyence"}, \code{"chem_screen"}, \code{"combined"}.}
-#'   \item{\code{latency_component}}{Factor: \code{"CHT segmentation"}, \code{"CHT preprocessing"}, \code{"HSPC segmentation"}.}
-#'   \item{\code{component_latency_s}}{Latency in seconds per full-image equivalent, averaged across runs weighted by \code{n_inputs}.}
+#'   \item{\code{strategy}}{Character. \code{"own_method"} in every row.}
+#'   \item{\code{dataset_name}}{Character. \code{"keyence"}, \code{"chem_screen"} (Opera Phenix), or \code{"combined"}.}
+#'   \item{\code{latency_component}}{Factor with levels \code{"CHT segmentation"}, \code{"CHT preprocessing"}, \code{"HSPC segmentation"} (this order). CHT preprocessing is the rotation and crop step that precedes CHT segmentation.}
+#'   \item{\code{component_latency_s}}{Numeric. Mean latency of the component in seconds per full image (\code{ms_per_full_img_equiv / 1000} from \code{own_method_latency_df}); HSPC values are the per-patch time scaled up to a whole image.}
 #' }
 #' @details
-#' Derived from \code{own_method_latency_df} by
-#' \code{inst/data-raw/own_method_latency_components.R}, replicating logic
-#' previously computed in the \code{zf_im} analysis repo's
-#' \code{R/figs/staging/latency_sgl_img_f1_scatter.R}. The "combined" CHT and
-#' preprocessing latencies are the \code{n_inputs}-weighted mean of keyence and
-#' chem_screen. Consumed there by \code{unet_latency_decomp_plot.R}.
+#' Built from the single-image subset of \code{own_method_latency_df}: CHT
+#' segmentation rows at batch size 1, HSPC segmentation rows at batch size 16
+#' (one image's patches at a time), and all preprocessing rows (no batch size).
+#' Within each dataset and component, rows are averaged weighted by
+#' \code{n_inputs}; for preprocessing this averages the two benchmark rows. The
+#' values equal the \code{cht_ms}, \code{hspc_ms} and \code{prep_ms} columns of
+#' \code{own_latency_wide}, divided by 1000. Other batch sizes in
+#' \code{own_method_latency_df} (CHT 6; HSPC 32 to 224) are excluded, so that the
+#' stacked components describe single-image latency; averaging all rows instead
+#' would shift individual components by up to about 6\%. The \code{combined}
+#' values are measured directly. The script falls back to the \code{n_inputs}-weighted mean of
+#' keyence and chem_screen for CHT and preprocessing only if combined rows are
+#' missing, and that fallback is not used. Rows with zero or missing latency are
+#' dropped. Used by \code{unet_latency_decomp_plot.R}, which sums the three
+#' components for each dataset in a stacked bar. Built by
+#' \code{inst/data-raw/own_method_latency_components.R}.
+#' @seealso [own_latency_wide], [own_method_latency_df]
 #' @keywords datasets
 "latency_f1_component_df"
 

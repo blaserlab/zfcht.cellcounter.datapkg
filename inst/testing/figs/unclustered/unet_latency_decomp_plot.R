@@ -1,3 +1,25 @@
+# data objects ----------------------------------------------------------
+load(here::here("data", "latency_f1_component_df.rda"))
+
+# from globals.R --------------------------------------------------------
+axis_text_fontsize <- 8
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
+)
+
+short_dataset_map <- c(
+  "keyence"     = "Keyence",
+  "chem_screen" = "Opera Phenix",
+  "combined" = "Combined",
+  "uw"          = "Out-of-Domain"
+)
+
 main <- function() {
   # Component order (stack/legend order) is defined by the names of this vector
   component_colors <- c(
