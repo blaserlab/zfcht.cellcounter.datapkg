@@ -34,8 +34,8 @@ save(gen_comp_gt_cellwise_df, file = "~/xavier_workspace/zfcht.cellcounter.datap
 embed_cos_max <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/prelim_paper_viz/benchmark_comp/embedding_cosine_matrix.csv")
 save(
   embed_cos_max,
-  file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/embed_cos_max.rda",
+  file = here::here("data", "embed_cos_max.rda"),
   compress = "xz"
 )
 embed_raw <- read_csv("~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/found_model_comparision/prelim_paper_viz/benchmark_comp/embeddings.csv")
-save(embed_raw, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/embed_raw.rda")
+save(embed_raw, file = here::here("data", "embed_raw.rda"))

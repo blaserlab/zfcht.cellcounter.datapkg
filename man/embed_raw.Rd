@@ -25,7 +25,7 @@ at \code{a01_install_comp_ds.py}. The table includes source identifiers plus 512
 embedding dimensions (\verb{e0 ... e511}, the ViT-B/32 model).
 }
 \details{
-The table has 4823 rows from 31 datasets (\code{key}): 200 patches for each of 21
+The table has 4823 rows from 31 datasets (\code{key}): 200 patches for each of 22
 keys (including \code{chem_screen}, \code{keyence}, \code{cellpose:cyto}, and the \verb{livecell:*}
 sets), 223 for \code{ctc:base}, and 25 for each of the eight other \verb{ctc:*}
 sub-datasets. Rows are sampled patches and do not correspond one-to-one to the
@@ -35,7 +35,7 @@ but 104 images there, and \code{chem_screen} has 200 against 227.
 \code{path} is unique. The sample number in \code{path} is global across the table (e.g.
 \code{cellpose:cyto} starts at \code{sample_00001600}), not per dataset. There are no \code{NA}
 values. Row norms are 1 within float32 tolerance (0.9994 to 1.0005). 138 rows
-(75 distinct vectors, in 10 datasets, mostly \code{embedseg:Mouse-Skull-Nuclei-CBG},
+(63 distinct vectors, in 10 datasets, mostly \code{embedseg:Mouse-Skull-Nuclei-CBG},
 \code{cellpose:cyto}, and \code{deepbacs}) share an identical embedding with another row.
 
 The upstream CSV (\code{embeddings.csv}, in the
