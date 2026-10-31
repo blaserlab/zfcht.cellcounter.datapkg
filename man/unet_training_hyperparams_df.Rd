@@ -7,104 +7,51 @@
 \format{
 A data frame with 6 rows and 23 variables:
 \describe{
-\item{\code{dataset}}{
-Character. Dataset used to train and evaluate the model.
-}
-\item{\code{model_key}}{
-Character. Unique identifier for the trained model configuration.
-}
-\item{\code{model_family}}{
-Character. General model or prediction-task family.
-}
-\item{\code{train_size}}{
-Integer. Number of images in the training set.
-}
-\item{\code{test_size}}{
-Integer. Number of images in the held-out test set.
-}
-\item{\code{train_dim}}{
-Integer. Input image dimension, in pixels, used during model training.
-}
-\item{\code{starting_model}}{
-Character. Model architecture or pretrained weights used to initialize
-training.
-}
-\item{\code{pos_weight}}{
-Double. Weight applied to positive-class pixels when calculating the
-binary cross-entropy loss.
-}
-\item{\code{aug_type}}{
-Character. Data-augmentation strategy applied during training.
-}
-\item{\code{rgb_to_grey}}{
-Character. Method used to convert RGB images to grayscale before
-training.
-}
-\item{\code{train_aug_multiply}}{
-Integer. Number of augmented training examples generated per original
-training image.
-}
-\item{\code{batch_size}}{
-Integer. Number of training examples processed in each optimization
-batch.
-}
-\item{\code{learning_rate}}{
-Double. Initial learning rate used by the optimizer.
-}
-\item{\code{epochs}}{
-Integer. Maximum number of training epochs.
-}
-\item{\code{fract_cell_threshold}}{
-Double. Foreground-pixel fraction threshold used when constructing or
-retaining training samples.
-}
-\item{\code{needs_interpol}}{
-Logical. Whether image interpolation was required during input
-preprocessing.
-}
-\item{\code{mask_type}}{
-Character. Type of segmentation mask used as the training target.
-}
-\item{\code{weighted_BCEWithLogitsLoss}}{
-Logical. Whether class-weighted binary cross-entropy with logits was
-included in the loss calculation.
-}
-\item{\code{loss_function}}{
-Character. Loss function used to optimize the model.
-}
-\item{\code{loss_cht_only}}{
-Logical. Whether loss was calculated only within the caudal
-hematopoietic tissue (CHT) region.
-}
-\item{\code{loss_weightmap_use}}{
-Logical. Whether a spatial weight map was used when calculating the
-training loss.
-}
-\item{\code{optimizer}}{
-Character. Optimization algorithm used for model training.
-}
-\item{\code{number_non_improve}}{
-Integer. Number of consecutive epochs without validation improvement
-permitted before early stopping.
-}
+\item{\code{dataset}}{Character. \code{"keyence"}, \code{"chem_screen"} (Opera Phenix), or \code{"combined"}. The combined dataset has an HSPC model only.}
+\item{\code{model_key}}{Character. Configuration identifier: \code{"model_hspc"}, \code{"model_cht"}, or \code{"model_cht_large"}. \code{dataset} and \code{model_key} together identify a row.}
+\item{\code{model_family}}{Character. \code{"hspc"}, \code{"cht"}, or \code{"cht_large"}; the \code{model_key} without the \code{model_} prefix.}
+\item{\code{train_size}}{Integer. Size of the training set. The unit (images or patches) is not recorded in the object; the HSPC models train on patches (\code{train_dim} 64 or 128 px) and the CHT models on whole images or crops (\code{train_dim} 640 or 1024 px), so the counts are presumably patches and images, respectively.}
+\item{\code{test_size}}{Integer. Size of the held-out set used during training (for early stopping and model selection), in the same unit as \code{train_size}.}
+\item{\code{train_dim}}{Integer. Side length in pixels of the model input: the patch size for HSPC models (64 Keyence; 128 Opera Phenix and combined) and the input image size for CHT models (640 Keyence; 1024 Opera Phenix).}
+\item{\code{starting_model}}{Character. Checkpoint used to initialize training. NA (random initialization) in every row except \code{model_cht_large}, where it is the file path of the best checkpoint of the Opera Phenix CHT run \code{chem_screen_cht__combo_007} (the 2048 px cutoff run in \code{cs_cutoff_metrics}). This path is a machine-specific internal reference.}
+\item{\code{pos_weight}}{Numeric. Weight on positive-class pixels in the weighted binary cross-entropy loss. Set only for the CHT rows (5.12 Keyence, 10.89 Opera Phenix, 13.27 Opera Phenix large); NA for HSPC rows, which use a loss weight map instead (see \code{loss_weightmap_use}).}
+\item{\code{aug_type}}{Character. Augmentation and preprocessing: \code{"original"} (no rotation or normalization), \code{"original_rotation"} (random rotation, shown as -30 to +30 degrees in the supplementary table), or \code{"normalize_original"} (percentile normalization).}
+\item{\code{rgb_to_grey}}{Character. Channel handling when converting to grayscale; \code{"pick_red"} (the red channel) in every row.}
+\item{\code{train_aug_multiply}}{Integer. Augmented copies generated per training example; 3 in every row.}
+\item{\code{batch_size}}{Integer. Training batch size.}
+\item{\code{learning_rate}}{Numeric. Learning rate of the optimizer.}
+\item{\code{epochs}}{Integer. Maximum number of training epochs (120 to 500); training can stop earlier (see \code{number_non_improve}).}
+\item{\code{fract_cell_threshold}}{Numeric. Threshold on the fraction of cell (foreground) content, 0.7 in every row. Its exact role in sample selection is not recorded in the object.}
+\item{\code{needs_interpol}}{Logical. TRUE for the HSPC rows and FALSE for the CHT rows. Presumably indicates that HSPC inputs are interpolated (resized) during preprocessing; the meaning is inferred.}
+\item{\code{mask_type}}{Character. Training target: \code{"hspc"} for HSPC models or \code{"tail"} for CHT (tail) masks.}
+\item{\code{weighted_BCEWithLogitsLoss}}{Logical. TRUE for the CHT rows (class-weighted BCE with \code{pos_weight}) and FALSE for the HSPC rows.}
+\item{\code{loss_function}}{Character. \code{"weighted_bce"} in every row.}
+\item{\code{loss_cht_only}}{Logical. Whether loss was restricted to the CHT region; FALSE in every row.}
+\item{\code{loss_weightmap_use}}{Logical. Whether a spatial weight map was used in the loss; TRUE for the HSPC rows and FALSE for the CHT rows.}
+\item{\code{optimizer}}{Character. \code{"AdamW"} in every row.}
+\item{\code{number_non_improve}}{Integer. Early-stopping patience: epochs without validation improvement allowed before stopping (10, 20, or 5).}
 }
 }
 \usage{
 unet_training_hyperparams_df
 }
 \description{
-Training dataset characteristics, preprocessing settings, model
-initialization parameters, loss-function settings, and optimization
-hyperparameters for the six U-Net model configurations evaluated in the
-study.
+Training set sizes, preprocessing and augmentation settings, initialization,
+loss configuration, and optimization hyperparameters for the six U-Net
+training configurations of the in-lab method: HSPC models for Keyence, Opera
+Phenix (\code{chem_screen}), and the combined dataset, and CHT models for
+Keyence and Opera Phenix plus a large-image CHT fine-tune for Opera Phenix.
 }
 \details{
-Each row represents one trained U-Net configuration. Together, the columns
-record the associated dataset split, preprocessing and augmentation
-settings, model initialization, loss configuration, and optimization
-hyperparameters needed to describe and reproduce model training.
-}
-\seealso{
-\code{\link{unet_training_hyperparams_df}}
+Each row is one trained U-Net configuration. \code{model_family} determines
+the loss setup: CHT rows use class-weighted BCE (\code{pos_weight}) and no
+weight map, whereas HSPC rows use a weight map and have no \code{pos_weight}.
+Constant columns (\code{rgb_to_grey}, \code{train_aug_multiply},
+\code{fract_cell_threshold}, \code{loss_function}, \code{loss_cht_only},
+\code{optimizer}) are retained to document the full training setup. Used by
+\code{sup_unet_training_settings.R} to build the supplementary table of
+U-Net training settings. Built by
+\code{inst/data-raw/load_unet_training_metadata.R}, which reads the defaults
+from the Python \code{zf_cht_cell_counter} model setup via \pkg{reticulate}.
 }
 \keyword{datasets}

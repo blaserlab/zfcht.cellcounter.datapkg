@@ -1,3 +1,5 @@
+load(here::here("data", "unet_training_hyperparams_df.rda"))
+
 
 main <- function() {
   validate_unet_training_metadata <- function(x) {

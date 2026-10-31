@@ -1,3 +1,5 @@
+load(here::here("data", "gen_tab.rda"))
+gen_tab
 main <- function() {
   generalist_rescale_table <- gen_tab %>%
     gt(rowname_col = "Input") %>%

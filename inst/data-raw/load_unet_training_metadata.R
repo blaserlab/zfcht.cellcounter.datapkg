@@ -209,5 +209,5 @@ unet_training_hyperparams_df <- build_training_hyperparams_df(
 
 save(
   unet_training_hyperparams_df,
-  file = path.expand("~/xavier_workspace/zfcht.cellcounter.datapkg/data/unet_training_hyperparams_df.rda")
+  file = here::here("data", "unet_training_hyperparams_df.rda")
 )
