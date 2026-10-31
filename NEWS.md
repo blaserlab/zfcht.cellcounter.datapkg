@@ -5,6 +5,17 @@ editor_options:
     wrap: 72
 ---
 
+# zfcht.cellcounter.datapkg.v9046 (development version)
+
+- Added generalist_training_settings (per-run Cellpose-SAM, microSAM, and
+  StarDist training settings read from run_config.json, config.json, and
+  thresholds.json) and gen_train_hyperparam_table_df (the five-row
+  hyperparameter summary table), built by
+  inst/data-raw/gen_train_hyperparam.R. These replace the extraction code in
+  the analysis project's sup_gen_train_hyperparam_table.R, which now only
+  formats the table.
+- BWB primary review of the package is complete.
+
 # zfcht.cellcounter.datapkg.v9045 (development version)
 
 - Removed data objects not used by the zf_im analysis repo: full_img_ns_rt_df,

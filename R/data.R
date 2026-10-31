@@ -1981,3 +1981,86 @@
 #' the U-Net CHT/preprocessing setup cost to generalist workflow latencies.
 #' @keywords datasets
 "own_latency_wide"
+
+#' Generalist-model training settings read from run configuration files
+#'
+#' Training settings for the generalist baselines (Cellpose-SAM, microSAM,
+#' StarDist), one row per method, dataset, and preprocessing variant, read from
+#' each run's configuration files.
+#'
+#' @format A named list of six tibbles. Each per-method tibble has 9 rows (3
+#'   datasets x 3 variants) and begins with the columns \code{method},
+#'   \code{dataset} (\code{"keyence"}, \code{"chem_screen"}, \code{"combined"}),
+#'   and \code{variant} (\code{"full_img"}, \code{"cht"}, \code{"patchwise"}).
+#'   All settings columns are character except \code{geom_config_used}
+#'   (logical).
+#' \describe{
+#'   \item{\code{shared_generalist_training_settings}}{2 columns (\code{setting},
+#'     \code{value}), 9 rows: protocol text shared by all three methods (model
+#'     selection on tuning-set F1 at IoU >= 0.5, evaluation interval, early
+#'     stopping, final evaluation on the independent test set). Typed in, not
+#'     read from the configuration files.}
+#'   \item{\code{cellpose_sam_training_settings}}{9 x 19. Starting model,
+#'     input channel, learning rate, weight decay, batch size, maximum epochs,
+#'     evaluation interval, early-stopping patience (\code{early_stop_no_improve},
+#'     epochs), CHT crop options (\code{crop_to_cht_bbox}, \code{cht_bbox_halo}),
+#'     \code{geom_config_used}, the flow and cell-probability thresholds tested
+#'     (semicolon-separated), the selected thresholds, and \code{min_size}.}
+#'   \item{\code{micro_sam_training_settings}}{9 x 16. Backbone, input channel,
+#'     patch size and shape, batch size, objects per batch, whether instance
+#'     segmentation was trained, maximum epochs, evaluation interval,
+#'     early-stopping patience, \code{geom_config_used}, and CHT crop options.}
+#'   \item{\code{stardist_training_settings}}{9 x 13. Starting model,
+#'     \code{pretrained}, input channel, augmenter, wrapper maximum epochs,
+#'     evaluation interval and early-stopping patience (the \code{wrapper_*}
+#'     columns), CHT crop options, and \code{geom_config_used}.}
+#'   \item{\code{stardist_config_settings}}{9 x 31. The StarDist model
+#'     configuration (\code{config.json} in the model directory): network
+#'     architecture (\code{n_rays}, \code{grid}, U-Net depth, kernel size,
+#'     filters, activation) and \code{train_*} settings (patch size, loss
+#'     weights, epochs, steps per epoch, learning rate, batch size, and
+#'     reduce-learning-rate schedule).}
+#'   \item{\code{stardist_threshold_settings}}{9 x 6. The probability and
+#'     non-maximum-suppression thresholds selected on the tuning set
+#'     (\code{thresholds.json}) and \code{threshold_selection_metric}.}
+#' }
+#' @details
+#' Built by \code{inst/data-raw/gen_train_hyperparam.R} from the
+#' \code{run_config_json} paths in \code{gen_comp_pw_full_img_met_df} (one
+#' distinct run per method, dataset, and variant), plus \code{config.json} and
+#' \code{thresholds.json} in the StarDist model directories. Those files are on
+#' network storage, and the model directory recorded in \code{run_config.json}
+#' carries another user's home prefix, so the script re-roots it under the
+#' \code{AI_Manuscript_Images} folder; it cannot be rebuilt without the share.
+#' A value of \code{NA} means the setting is not recorded for that run (for
+#' example CHT crop options in runs without CHT cropping). Values that vary
+#' across runs include batch size (2 or 4 for Cellpose-SAM and microSAM) and
+#' the selected thresholds; several defaults are constant across all runs.
+#' Used by \code{gen_train_hyperparam_table_df}.
+#' @seealso [gen_train_hyperparam_table_df], [gen_comp_pw_full_img_met_df]
+#' @keywords datasets
+"generalist_training_settings"
+
+#' Generalist-model training hyperparameter summary table
+#'
+#' The five-row hyperparameter summary of the generalist baselines used for the
+#' supplementary training-settings table.
+#'
+#' @format A tibble with 5 rows and 4 character columns: \code{Setting}
+#'   (starting model, training patch/input size, batch size, learning rate,
+#'   weight decay) and one column each for \code{Cellpose-SAM}, \code{microSAM},
+#'   and \code{StarDist}. Cells may contain markdown (backticks for model names)
+#'   and Unicode superscripts for scientific notation.
+#' @details
+#' Built by \code{inst/data-raw/gen_train_hyperparam.R}. Cellpose-SAM batch size
+#' (a range over 2 and 4), microSAM batch size (a range over 2 and 4),
+#' Cellpose-SAM learning rate, and Cellpose-SAM weight decay are taken from
+#' \code{generalist_training_settings}. The remaining cells are typed in: the
+#' starting models, the input sizes, the StarDist batch size (8, matching
+#' \code{config.json}), the StarDist learning rate (3e-4, matching
+#' \code{config.json}), and the microSAM learning rate (1e-5) and weight decay
+#' (1e-2). The microSAM learning rate and weight decay are labeled defaults and
+#' are not recorded in the configuration files, so they were not checked here.
+#' @seealso [generalist_training_settings]
+#' @keywords datasets
+"gen_train_hyperparam_table_df"
