@@ -5,29 +5,57 @@
 \alias{best_current_own_runs}
 \title{Best own-method (U-Net) validation runs per dataset}
 \format{
-A data frame with 66 rows and 59 variables. Most columns are
-inherited unchanged from \code{own_hspc_validation_all} (training
-hyperparameters, run metadata); notable added/derived columns:
+A data frame (class \code{data.frame}) with 66 rows and 59 variables:
+one row per held-out image (10 Keyence, 23 chem_screen, 33 combined) for
+the selected run of each dataset. The first 54 columns are inherited
+unchanged from \code{own_hspc_validation_all} (see its documentation for
+training settings, run metadata and path columns); five are added:
 \describe{
 \item{\code{method}}{Always \code{"own_method"}.}
-\item{\code{count}}{\code{tp + fn} (total ground-truth count).}
-\item{\code{recall}, \code{precision}, \code{f1}, \code{ap}}{Per-image instance-segmentation metrics computed from \code{tp}/\code{fp}/\code{fn}.}
+\item{\code{count}}{\code{tp + fn}, the ground-truth cell count of the image.}
+\item{\code{recall}}{\code{tp / (tp + fn)}, 0 when the denominator is 0.}
+\item{\code{precision}}{\code{tp / (tp + fp)}, 0 when the denominator is 0.}
+\item{\code{f1}}{Harmonic mean of \code{precision} and \code{recall}
+(\code{2tp / (2tp + fp + fn)}), 0 when both are 0.}
 }
+The inherited \code{ap} column is recomputed as \code{tp / (tp + fp + fn)}
+(not average precision). \code{threshold} is a probability threshold, not an
+IoU threshold, and is 0.5 in every row; \code{inst_seg_type} is \code{fps}
+in every row.
 }
 \usage{
 best_current_own_runs
 }
 \description{
-\code{own_hspc_validation_all}, filtered to each dataset's best-performing
-training run (ranked by mean F1 among \code{fps}-type runs at IoU threshold
-0.5), with precision/recall/F1/AP and a \code{method = "own_method"} label
-added.
+Per-image validation metrics of the single best own-method (in-lab U-Net)
+training run for each dataset, taken from \code{own_hspc_validation_all} at
+a fixed probability threshold of 0.5 and the \code{fps} post-processing.
 }
 \details{
-Derived from \code{own_hspc_validation_all} by
-\code{inst/data-raw/best_current_own_runs.R}, replicating the
-\code{best_json_path_per_dataset} / \code{best_current_own_runs} logic
-previously computed in the \code{zf_im} analysis repo's \code{R/globals.R}.
-Consumed there to build \code{plot_metrics_tbl} and \code{own_met_summary}.
+Built by \code{inst/data-raw/best_current_own_runs.R}, which replicates the
+\code{best_json_path_per_dataset} logic of the analysis repo's
+\code{R/globals.R} (the same logic is repeated in
+\code{inst/data-raw/gpu_cost_summaries.R}; keep the copies in sync).
+For each dataset, the run (\code{best_json_path}) with the highest mean
+per-image F1 among the \code{fps} rows at \code{threshold} 0.5 is kept, and
+only that run's rows at those settings are retained.
+
+Two properties of this selection are intentional but worth knowing. First,
+the rows are the held-out validation images (the independent test set), so
+the best of the 44 runs is chosen by its performance on the same images it is
+evaluated on, which can bias the reported F1 upward; the tuning-set score
+\code{best_score} is carried along but not used for selection. Second, the
+evaluation uses the fixed threshold of 0.5 rather than each run's tuned
+threshold (\code{best_threshold} = \code{cellprob_threshold}: 0.50 Keyence,
+0.65 chem_screen, 0.55 combined), so the metrics are not at the
+tuning-selected operating point.
+
+The selected runs are: Keyence \code{key_wbc} (learning rate 5e-4, batch size
+32, \code{train_dim} 64, 120 epochs, \code{original} augmentation);
+chem_screen \code{cs_aug} (5e-4, 16, 128, 200, \code{normalize_original});
+combined \code{cbd_aug} (1e-3, 16, 128, 200, \code{normalize_original}).
+Mean per-image F1 is about 0.753, 0.755 and 0.757 for Keyence, chem_screen
+and combined. Consumed to build \code{plot_metrics_tbl} and
+\code{own_met_summary}.
 }
 \keyword{datasets}

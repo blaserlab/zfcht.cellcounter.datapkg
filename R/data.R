@@ -1594,25 +1594,37 @@
 
 #' Best own-method (U-Net) validation runs per dataset
 #'
-#' \code{own_hspc_validation_all}, filtered to each dataset's best-performing
-#' training run (ranked by mean F1 among \code{fps}-type runs at IoU threshold
-#' 0.5), with precision/recall/F1/AP and a \code{method = "own_method"} label
-#' added.
+#' Per-image validation metrics of the single best own-method (in-lab U-Net)
+#' training run for each dataset, taken from \code{own_hspc_validation_all} at
+#' a fixed probability threshold of 0.5 and the \code{fps} post-processing.
 #'
-#' @format A data frame with 66 rows and 59 variables. Most columns are
-#'   inherited unchanged from \code{own_hspc_validation_all} (training
-#'   hyperparameters, run metadata); notable added/derived columns:
+#' @format A data frame (class \code{data.frame}) with 66 rows and 59 variables:
+#'   one row per held-out image (10 Keyence, 23 chem_screen, 33 combined) for
+#'   the selected run of each dataset. The first 54 columns are inherited
+#'   unchanged from \code{own_hspc_validation_all} (see its documentation for
+#'   training settings, run metadata and path columns); five are added:
 #' \describe{
 #'   \item{\code{method}}{Always \code{"own_method"}.}
-#'   \item{\code{count}}{\code{tp + fn} (total ground-truth count).}
-#'   \item{\code{recall}, \code{precision}, \code{f1}, \code{ap}}{Per-image instance-segmentation metrics computed from \code{tp}/\code{fp}/\code{fn}.}
+#'   \item{\code{count}}{\code{tp + fn}, the ground-truth cell count of the image.}
+#'   \item{\code{recall}}{\code{tp / (tp + fn)}, 0 when the denominator is 0.}
+#'   \item{\code{precision}}{\code{tp / (tp + fp)}, 0 when the denominator is 0.}
+#'   \item{\code{f1}}{Harmonic mean of \code{precision} and \code{recall}
+#'     (\code{2tp / (2tp + fp + fn)}), 0 when both are 0.}
 #' }
+#' The inherited \code{ap} column is recomputed as \code{tp / (tp + fp + fn)}
+#' (not average precision). \code{threshold} is a probability threshold of 0.5 in every row; \code{inst_seg_type} is \code{fps}
+#' in every row.
+#'
 #' @details
-#' Derived from \code{own_hspc_validation_all} by
-#' \code{inst/data-raw/best_current_own_runs.R}, replicating the
-#' \code{best_json_path_per_dataset} / \code{best_current_own_runs} logic
-#' previously computed in the \code{zf_im} analysis repo's \code{R/globals.R}.
-#' Consumed there to build \code{plot_metrics_tbl} and \code{own_met_summary}.
+#' Built by \code{inst/data-raw/best_current_own_runs.R}, which replicates the
+#' \code{best_json_path_per_dataset} logic of the analysis repo's
+#' \code{R/globals.R} (the same logic is repeated in
+#' \code{inst/data-raw/gpu_cost_summaries.R}; keep the copies in sync).
+#' For each dataset, the run (\code{best_json_path}) with the highest mean
+#' per-image F1 among the \code{fps} rows at \code{threshold} 0.5 is kept, and
+#' only that run's rows at those settings are retained.
+#'
+#' \code{own_met_summary}.
 #' @keywords datasets
 "best_current_own_runs"
 
