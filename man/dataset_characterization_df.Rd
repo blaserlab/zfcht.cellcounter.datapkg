@@ -7,78 +7,95 @@
 \format{
 A named list with 2 top-level elements:
 \describe{
-\item{\code{combined}}{A named list containing the characterization data
-for the Keyence, chemical-screen, and UW two-channel datasets. Contains:
+\item{\code{combined}}{A named list with three elements:
 \describe{
-\item{\code{table_data}}{A data frame with 12 rows and 17 variables:
+\item{\code{table_data}}{A data frame with 12 rows (3 datasets x 4
+splits) and 17 variables. All columns are character: numbers are
+already formatted for display (counts as integers, other values to two
+decimals, "mean +/- SD" strings), and empty strings mark values that do not
+apply.
 \describe{
-\item{\code{dataset_name}}{Character. Dataset name: \code{"Keyence"},
-\code{"Chem Screen"}, or \code{"CD41-GFP flk-mCherry"}.}
-\item{\code{microscope}}{Character. Microscope used for image
-acquisition.}
-\item{\code{magnification}}{Character. Objective magnification used
-for image acquisition.}
-\item{\code{dataset_label}}{Character. HTML-formatted dataset label
-used as the \pkg{gt} row-group label.}
-\item{\code{split_dir}}{Character. Internal dataset split label:
-\code{"all"}, \code{"train"}, \code{"test"}, or
-\code{"validation"}.}
-\item{\code{split}}{Character. Manuscript-facing dataset split label.}
-\item{\code{images}}{Character. Number of images in the split.}
-\item{\code{image_percent_of_dataset}}{Character. Percentage of the
-corresponding dataset represented by the split.}
-\item{\code{hspc_instances}}{Character. Total number of annotated HSPC
-instances in the split.}
-\item{\code{hspc_instances_mean_sd}}{Character. Mean and standard
-deviation of annotated HSPC instances per image.}
-\item{\code{cell_size_mean_sd}}{Character. Mean and standard deviation
-of annotated cell size in pixels.}
-\item{\code{height_mean_sd}}{Character. Mean and standard deviation of
-image height in pixels.}
-\item{\code{width_mean_sd}}{Character. Mean and standard deviation of
-image width in pixels.}
-\item{\code{cht_area_fraction_mean_sd}}{Character. Mean and standard
-deviation of the fraction of image area occupied by the CHT
-annotation.}
-\item{\code{imaging_date_counts}}{Character. Imaging-date distribution
-for the split.}
-\item{\code{genotype_counts}}{Character. Genotype distribution for the
-split, when available.}
-\item{\code{imaging_time_counts}}{Character. Imaging-time distribution
-for the split.}
+\item{\code{dataset_name}}{Dataset name: \code{"Keyence"},
+\code{"Chem Screen"} (the Opera Phenix images; the figure script
+relabels it "Opera Phenix"), or \code{"CD41-GFP flk-mCherry"} (the UW
+two-channel images).}
+\item{\code{microscope}}{Microscope: \code{"Keyence BZ-X710"},
+\code{"Opera Phenix\nHigh-Content"} (contains a literal newline), or
+\code{"Nikon A1plus"}.}
+\item{\code{magnification}}{Objective magnification: \code{"20x"}
+(Keyence), \code{"20x"} (Chem Screen), \code{"25x"} (UW).}
+\item{\code{dataset_label}}{HTML-formatted dataset label (name,
+microscope, magnification) used as the \pkg{gt} row-group label. The
+figure script rebuilds it after renaming "Chem Screen".}
+\item{\code{split_dir}}{Internal split name: \code{"all"},
+\code{"train"}, \code{"test"}, or \code{"validation"}.}
+\item{\code{split}}{Manuscript-facing split label. Note the naming:
+\code{"test"} is labeled "Tuning / in-training validation" and
+\code{"validation"} is labeled "Independent test".}
+\item{\code{images}}{Number of images in the split.}
+\item{\code{image_percent_of_dataset}}{Percentage of the dataset's
+images in the split.}
+\item{\code{hspc_instances}}{Total number of annotated HSPC instances
+in the split.}
+\item{\code{hspc_instances_mean_sd}}{Mean and standard deviation of
+annotated HSPC instances per image.}
+\item{\code{cell_size_mean_sd}}{Mean and standard deviation of
+annotated cell size in pixels. The values (about 9 to 10 for Keyence
+and Chem Screen, about 173 for UW) look like cell area rather than
+diameter; this is inferred and not confirmed.}
+\item{\code{height_mean_sd}}{Mean and standard deviation of image
+height in pixels (SD is 0 for Keyence at 480 px and UW at 512 px,
+which have fixed image sizes).}
+\item{\code{width_mean_sd}}{Mean and standard deviation of image width
+in pixels (640 px for Keyence and 1024 px for UW, SD 0).}
+\item{\code{cht_area_fraction_mean_sd}}{Mean and standard deviation of
+the fraction of image area occupied by the CHT annotation.}
+\item{\code{imaging_date_counts}}{Number of images per imaging date,
+as \code{"date=n; date=n"}. Date formats differ between datasets:
+\code{MMDDYYYY} for Keyence and Chem Screen, \code{MM.DD.YY} for UW.}
+\item{\code{genotype_counts}}{Number of images per genotype. Empty
+for Keyence and Chem Screen; \code{"WT"} and \code{"adrb3a-hetxhom"}
+for UW.}
+\item{\code{imaging_time_counts}}{Number of images per imaging time:
+\code{"72hpf"} and \code{"96hpf"} for Keyence, \code{"72hpf"} for Chem
+Screen, \code{"3dpf"} for UW.}
 }}
-\item{\code{output_path}}{Character. Default output path for the rendered
-dataset characterization table.}
-\item{\code{show_metadata_columns}}{Logical. Whether the microscope and
-magnification columns should be displayed in the rendered table.}
+\item{\code{output_path}}{Character. Output path used for the rendered
+table when it was generated (machine-specific, internal reference).}
+\item{\code{show_metadata_columns}}{Logical, \code{FALSE}. The
+microscope and magnification columns are hidden in the table; that
+information appears in the row-group label instead.}
 }}
-\item{\code{metric_labels}}{A named list mapping internal table-data column
-names to manuscript-facing \pkg{gt} column labels.}
+\item{\code{metric_labels}}{A named list of 11 character labels mapping
+the metric columns of \code{table_data} (\code{images} through
+\code{imaging_time_counts}) to \pkg{gt} column labels.}
 }
 }
 \source{
-Internal zebrafish CHT microscopy dataset split summaries generated from
-Keyence, chemical-screen, and UW two-channel image annotations.
+Internal split summaries of the Keyence, Chem Screen (Opera Phenix), and UW
+two-channel image annotations.
 }
 \usage{
 dataset_characterization_df
 }
 \description{
-Precomputed dataset characterization summaries used to generate manuscript
-and supplemental \pkg{gt} tables for the annotated zebrafish CHT imaging
-datasets.
+Precomputed dataset characterization summaries used to generate the
+supplementary \pkg{gt} table describing the annotated zebrafish CHT imaging
+datasets (Keyence, Chem Screen / Opera Phenix, and the UW CD41-GFP
+flk-mCherry two-channel images).
 }
 \details{
 The object stores already-formatted table data, a default output path, and
 column labels so that the \pkg{gt} table can be recreated without rereading
 or reshaping the original split-summary CSV files.
 
-Generated from split-summary CSV files produced after characterizing the
-annotated Keyence, chemical-screen, and UW two-channel zebrafish CHT imaging
-datasets. Each dataset contributes four rows corresponding to all images,
-training, tuning or in-training validation, and independent test splits.
-
-This intermediate data object stores the formatted inputs needed to recreate
-the final \pkg{gt} table but does not contain the rendered \pkg{gt} object.
+Built by \code{inst/data-raw/load_dataset_characterization.R} from the
+\code{*_split_summary.csv} files written by the Python function
+\code{characterize_dataset_directory()}. Each dataset has four rows: all
+images, training, tuning (\code{"test"}), and independent test
+(\code{"validation"}). Images and HSPC counts of the three splits sum to the
+"All images" row in every dataset (Keyence 84/10/10 of 104, Chem Screen
+181/23/23 of 227, UW 12/4/4 of 20). The object holds the formatted inputs
+only, not the rendered \pkg{gt} table.
 }
 \keyword{datasets}

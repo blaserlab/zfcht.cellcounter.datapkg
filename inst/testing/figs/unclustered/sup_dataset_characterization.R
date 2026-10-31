@@ -1,3 +1,5 @@
+load(here::here("data", "dataset_characterization_df.rda"))
+
 main <- function() {
   make_dataset_split_gt_table_from_data <- function(
       table_data,
@@ -54,11 +56,6 @@ main <- function() {
           ignore_case = TRUE
         ),
         "Opera Phenix"
-      ),
-      magnification = dplyr::if_else(
-        dataset_name == "Opera Phenix",
-        "20x",
-        magnification
       ),
       dataset_label = sprintf(
         paste0(

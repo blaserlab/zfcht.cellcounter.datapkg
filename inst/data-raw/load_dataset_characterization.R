@@ -505,7 +505,7 @@ dataset_metadata <- data.frame(
   ),
   magnification = c(
     "20x",
-    "10x",
+    "20x",
     "25x"
   ),
   stringsAsFactors = FALSE
@@ -541,7 +541,5 @@ dataset_characterization_df <- list(
 
 save(
   dataset_characterization_df,
-  file = path.expand(
-    "~/xavier_workspace/zfcht.cellcounter.datapkg/data/dataset_characterization_df.rda"
-  )
+  file = here::here("data", "dataset_characterization_df.rda")
 )
