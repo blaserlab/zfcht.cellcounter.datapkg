@@ -3,29 +3,29 @@
 \docType{data}
 \name{own_hspc_validation_all}
 \alias{own_hspc_validation_all}
-\title{Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments}
+\title{Own-method HSPC validation metrics per run, image, threshold and post-processing}
 \format{
-A data frame with 26055 rows and 54 variables:
+A data frame with 33480 rows and 54 variables, one row per run x validation image x probability threshold x post-processing type:
 \describe{
-\item{\code{source_group}}{Character label for the run family or ingestion source (for example, grouped benchmark source).}
-\item{\code{file}}{Image filename evaluated for instance metrics (typically a \code{.png} basename).}
-\item{\code{threshold}}{Evaluation IoU threshold used for AP/TP/FP/FN matching.}
-\item{\code{cellprob_threshold}}{Cell-probability cutoff used to convert probability maps into instance masks.}
-\item{\code{epoch}}{Training epoch associated with the metric snapshot or exported evaluation row.}
-\item{\code{inst_seg_type}}{Instance-segmentation evaluation mode or post-processing strategy label.}
-\item{\code{train_test}}{Split indicator for where the image belongs (for example \code{train}, \code{test}, or \code{validation}).}
-\item{\code{ap}}{Average precision score for the image at the stated threshold configuration.}
+\item{\code{source_group}}{Sweep the run belongs to: \code{key_}, \code{cs_} or \code{cbd_} (Keyence, chem_screen, combined) followed by \code{aug} (augmentation sweep), \code{wbc} (weighted-BCE sweep, Keyence only) or \code{other} (Tversky, Dice and Dice+BCE losses).}
+\item{\code{file}}{Held-out validation image name (10 Keyence, 23 chem_screen or 33 combined images per run).}
+\item{\code{threshold}}{Probability threshold (15 values from 0.20 to 0.90) applied to the model output to make the predicted mask for this row; every run, image and \code{inst_seg_type} has one row per value. Not an IoU threshold.}
+\item{\code{cellprob_threshold}}{Probability threshold selected for the run on the tuning set. Constant within a run and equal to \code{best_threshold} (0.25 to 0.80 across runs). Compare with \code{threshold} to find the rows at the tuned value.}
+\item{\code{epoch}}{Placeholder; always 0 in this object.}
+\item{\code{inst_seg_type}}{Post-processing used to turn the thresholded probability map into instances: \code{connected_comp}, \code{fps} or \code{watershed_min_4}.}
+\item{\code{train_test}}{Placeholder; always "train" in this object. The rows are evaluated on the held-out validation images.}
+\item{\code{ap}}{Per-image \code{tp / (tp + fp + fn)} (not average precision), rounded in the source CSVs.}
 \item{\code{tp}}{True-positive instance count at the stated threshold configuration.}
 \item{\code{fp}}{False-positive instance count at the stated threshold configuration.}
 \item{\code{fn}}{False-negative instance count at the stated threshold configuration.}
-\item{\code{validation_csv_path}}{Filesystem path to the validation/instance-metrics CSV used as a source row file.}
-\item{\code{date}}{Run date stamp saved at training time (month/day/year string).}
+\item{\code{validation_csv_path}}{Path to the per-image instance-metrics CSV this row was read from (machine-specific home-directory prefix; internal reference).}
+\item{\code{date}}{Training date stamp as an \code{MMDDYYYY} string (four values, 04092026 to 04152026).}
 \item{\code{time}}{Run time stamp saved at training time (HH:MM:SS).}
 \item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
-\item{\code{user}}{System username that launched the training run.}
-\item{\code{dataset_source}}{Root directory of the dataset split used for training/testing.}
-\item{\code{train_size}}{Number of unique training images before augmentation expansion.}
-\item{\code{test_size}}{Number of test images in the run split.}
+\item{\code{user}}{System username that launched the run (constant, \code{vesc06}).}
+\item{\code{dataset_source}}{Directory of the patch-level train/test split used for training (\code{shared_splits/<dataset>/patches}; machine-specific prefix).}
+\item{\code{train_size}}{Number of training items before augmentation, as recorded at training time (patches, inferred from \code{dataset_source}; 1092, 2534 or 3122 for Keyence, chem_screen and combined).}
+\item{\code{test_size}}{Number of tuning items recorded at training time (130, 322 or 392 for Keyence, chem_screen and combined); not the number of validation images in \code{file}.}
 \item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
 \item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation.}
 \item{\code{aug_type}}{Augmentation preset applied to training images.}
@@ -33,8 +33,8 @@ A data frame with 26055 rows and 54 variables:
 \item{\code{train_aug_multiply}}{Augmentation multiplier controlling synthetic training sample expansion.}
 \item{\code{batch_size}}{Mini-batch size used by the optimizer.}
 \item{\code{learning_rate}}{Learning rate used for model optimization.}
-\item{\code{epochs}}{Requested maximum number of training epochs.}
-\item{\code{epochs_completed}}{Actual number of epochs completed (can be less than \code{epochs} due to early stopping).}
+\item{\code{epochs}}{Requested maximum number of training epochs (120 or 200).}
+\item{\code{epochs_completed}}{Epochs actually run; every run stopped early (10 to 141).}
 \item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
 \item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
 \item{\code{mask_type}}{Segmentation target type, e.g. HSPC instance mask vs tail mask workflow.}
@@ -49,8 +49,8 @@ A data frame with 26055 rows and 54 variables:
 \item{\code{final_train_dice}}{Final training DICE score at the last completed epoch.}
 \item{\code{final_test_dice}}{Final test DICE score at the last completed epoch.}
 \item{\code{best_test_loss}}{Best (minimum) test loss observed across the run.}
-\item{\code{best_score}}{Best threshold-selection score for the run (F1 for HSPC workflows).}
-\item{\code{best_threshold}}{Probability threshold that achieved \code{best_score}.}
+\item{\code{best_score}}{Tuning-set F1 at \code{best_threshold} for the run.}
+\item{\code{best_threshold}}{Probability threshold with the best tuning-set score; equals \code{cellprob_threshold}.}
 \item{\code{model_path}}{Filesystem path to the final saved model checkpoint for the run.}
 \item{\code{best_model_path}}{Filesystem path to the best-performing checkpoint selected during training.}
 \item{\code{metric_csv}}{Filesystem path to the exported per-epoch loss/DICE metrics CSV for the run.}
@@ -58,91 +58,35 @@ A data frame with 26055 rows and 54 variables:
 \item{\code{med_cell_area}}{Median segmented cell area estimated from training data masks.}
 \item{\code{ninety_five_perc_area}}{95th percentile of segmented cell area estimated from training data masks.}
 \item{\code{best_json_path}}{Filesystem path to the JSON sidecar summarizing best-model run metadata.}
-\item{\code{variant}}{Experiment variant label (typically encoding the hyperparameter/config combination).}
-\item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
-\item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
-}
-
-A data frame with 26055 rows and 54 variables:
-\describe{
-\item{\code{source_group}}{Character label for the run family or ingestion source (for example, grouped benchmark source).}
-\item{\code{file}}{Image filename evaluated for instance metrics (typically a \code{.png} basename).}
-\item{\code{threshold}}{Evaluation IoU threshold used for AP/TP/FP/FN matching.}
-\item{\code{cellprob_threshold}}{Cell-probability cutoff used to convert probability maps into instance masks.}
-\item{\code{epoch}}{Training epoch associated with the metric snapshot or exported evaluation row.}
-\item{\code{inst_seg_type}}{Instance-segmentation evaluation mode or post-processing strategy label.}
-\item{\code{train_test}}{Split indicator for where the image belongs (for example \code{train}, \code{test}, or \code{validation}).}
-\item{\code{ap}}{Average precision score for the image at the stated threshold configuration.}
-\item{\code{tp}}{True-positive instance count at the stated threshold configuration.}
-\item{\code{fp}}{False-positive instance count at the stated threshold configuration.}
-\item{\code{fn}}{False-negative instance count at the stated threshold configuration.}
-\item{\code{validation_csv_path}}{Filesystem path to the validation/instance-metrics CSV used as a source row file.}
-\item{\code{date}}{Run date stamp saved at training time (month/day/year string).}
-\item{\code{time}}{Run time stamp saved at training time (HH:MM:SS).}
-\item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
-\item{\code{user}}{System username that launched the training run.}
-\item{\code{dataset_source}}{Root directory of the dataset split used for training/testing.}
-\item{\code{train_size}}{Number of unique training images before augmentation expansion.}
-\item{\code{test_size}}{Number of test images in the run split.}
-\item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
-\item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation.}
-\item{\code{aug_type}}{Augmentation preset applied to training images.}
-\item{\code{rgb_to_grey}}{Channel conversion mode used to convert RGB inputs to grayscale representation.}
-\item{\code{train_aug_multiply}}{Augmentation multiplier controlling synthetic training sample expansion.}
-\item{\code{batch_size}}{Mini-batch size used by the optimizer.}
-\item{\code{learning_rate}}{Learning rate used for model optimization.}
-\item{\code{epochs}}{Requested maximum number of training epochs.}
-\item{\code{epochs_completed}}{Actual number of epochs completed (can be less than \code{epochs} due to early stopping).}
-\item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
-\item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
-\item{\code{mask_type}}{Segmentation target type, e.g. HSPC instance mask vs tail mask workflow.}
-\item{\code{weighted_BCEWithLogitsLoss}}{Whether positive-class weighting was enabled for BCEWithLogits loss.}
-\item{\code{loss_function}}{Primary loss function name used for training.}
-\item{\code{loss_cht_only}}{Whether loss computation was constrained to the CHT region of interest.}
-\item{\code{loss_weightmap_use}}{Whether pixel-wise weight maps were applied during loss computation.}
-\item{\code{optimizer}}{Optimizer algorithm used for parameter updates (for example \code{AdamW}).}
-\item{\code{number_non_improve}}{Early-stopping patience: number of non-improving epochs tolerated before stopping.}
-\item{\code{final_train_loss}}{Final training loss at the last completed epoch.}
-\item{\code{final_test_loss}}{Final test loss at the last completed epoch.}
-\item{\code{final_train_dice}}{Final training DICE score at the last completed epoch.}
-\item{\code{final_test_dice}}{Final test DICE score at the last completed epoch.}
-\item{\code{best_test_loss}}{Best (minimum) test loss observed across the run.}
-\item{\code{best_score}}{Best threshold-selection score for the run (F1 for HSPC workflows).}
-\item{\code{best_threshold}}{Probability threshold that achieved \code{best_score}.}
-\item{\code{model_path}}{Filesystem path to the final saved model checkpoint for the run.}
-\item{\code{best_model_path}}{Filesystem path to the best-performing checkpoint selected during training.}
-\item{\code{metric_csv}}{Filesystem path to the exported per-epoch loss/DICE metrics CSV for the run.}
-\item{\code{ap_metrics_csv}}{Filesystem path to exported AP/precision-recall metrics (when available).}
-\item{\code{med_cell_area}}{Median segmented cell area estimated from training data masks.}
-\item{\code{ninety_five_perc_area}}{95th percentile of segmented cell area estimated from training data masks.}
-\item{\code{best_json_path}}{Filesystem path to the JSON sidecar summarizing best-model run metadata.}
-\item{\code{variant}}{Experiment variant label (typically encoding the hyperparameter/config combination).}
-\item{\code{dataset}}{Human-readable dataset identifier used in comparative analyses.}
-\item{\code{weight_mode}}{Positive-class weighting transform mode (e.g. \code{sqrt}, \code{three_quarter_root}, \code{linear}).}
+\item{\code{variant}}{Always \code{own_method} (the in-lab U-Net).}
+\item{\code{dataset}}{Dataset the run was trained on and evaluated for: \code{keyence}, \code{chem_screen} (Opera Phenix) or \code{combined}.}
+\item{\code{weight_mode}}{Positive-class weighting transform; always \code{sqrt} in this object.}
 }
 }
 \source{
 the function to sweep many different training params
 \code{zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
 for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
-
-the function to sweep many different training params
-\code{zf_cht_cell_counter_project/python/zf_cht_cell_counter/src/zf_cht_cell_counter/cli/sweep_train_splits.py}
-for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
 }
 \usage{
 own_hspc_validation_all
-
-own_hspc_validation_all
 }
 \description{
-Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments
-
-Instance Segmentation Metrics Summary Across Own Method HSPC Training Experiments
+Own-method HSPC validation metrics per run, image, threshold and post-processing
 }
 \details{
-Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
-
-Combined instance-level validation and training summary for HSPC experiments generated from per-run JSON and metrics CSV outputs.
+44 U-Net training runs (26 Keyence, 11 chem_screen, 7 combined) from the
+augmentation, weighted-BCE and alternative-loss sweeps, each evaluated on its
+dataset's held-out images with 15 probability thresholds and 3 post-processing
+types (150, 345 and 495 rows per type and run). Swept settings: learning rate
+(1e-4, 5e-4, 1e-3), batch size (16, 32), \code{train_dim} (64, 128),
+\code{train_aug_multiply} (3, 5), epochs (120, 200) and early-stopping patience
+(10, 20). Constant columns: \code{epoch}, \code{train_test}, \code{user},
+\code{mask_suffix}, \code{rgb_to_grey}, \code{fract_cell_threshold},
+\code{needs_interpol}, \code{mask_type}, \code{weighted_BCEWithLogitsLoss},
+\code{optimizer}, \code{variant} and \code{weight_mode}. The best run per
+dataset is the one with the highest mean per-image F1 at \code{inst_seg_type == "fps"}
+and \code{threshold} 0.5 (see \code{best_current_own_runs}). Path columns carry a
+machine-specific home-directory prefix and are internal references.
 }
 \keyword{datasets}

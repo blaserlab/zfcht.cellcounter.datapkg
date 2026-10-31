@@ -334,7 +334,7 @@ own_hspc_runtime_all    <- bind_output_part(outputs, "runtime_df")
 own_hspc_metrics_all    <- bind_output_part(outputs, "metrics_df")
 own_hspc_validation_all <- bind_output_part(outputs, "validation_df")
 
-save(own_hspc_runtime_all, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_hspc_runtime_all.rda")
-save(own_hspc_metrics_all, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_hspc_metrics_all.rda")
-save(own_hspc_validation_all, file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/own_hspc_validation_all.rda")
+save(own_hspc_runtime_all, file = here::here("data", "own_hspc_runtime_all.rda"))
+save(own_hspc_metrics_all, file = here::here("data", "own_hspc_metrics_all.rda"))
+save(own_hspc_validation_all, file = here::here("data", "own_hspc_validation_all.rda"))
 
