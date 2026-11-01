@@ -14,7 +14,7 @@ throughput/latency-per-full-image-equivalent columns). The retained batch sizes 
 \code{NA} for \code{"prep"}.
 }
 \usage{
-best_own_method_throughput
+data(best_own_method_throughput)
 }
 \description{
 \code{own_method_latency_df}, reduced to the minimum

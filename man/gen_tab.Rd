@@ -14,7 +14,7 @@ A data frame with 3 rows and 10 variables:
 }
 }
 \usage{
-gen_tab
+data(gen_tab)
 }
 \description{
 Tabulated relative rescaling factor / estimated object diameter used for

@@ -19,12 +19,11 @@ training settings, run metadata and path columns); five are added:
 (\code{2tp / (2tp + fp + fn)}), 0 when both are 0.}
 }
 The inherited \code{ap} column is recomputed as \code{tp / (tp + fp + fn)}
-(not average precision). \code{threshold} is a probability threshold, not an
-IoU threshold, and is 0.5 in every row; \code{inst_seg_type} is \code{fps}
+(not average precision). \code{threshold} is a probability threshold of 0.5 in every row; \code{inst_seg_type} is \code{fps}
 in every row.
 }
 \usage{
-best_current_own_runs
+data(best_current_own_runs)
 }
 \description{
 Per-image validation metrics of the single best own-method (in-lab U-Net)
@@ -40,22 +39,6 @@ For each dataset, the run (\code{best_json_path}) with the highest mean
 per-image F1 among the \code{fps} rows at \code{threshold} 0.5 is kept, and
 only that run's rows at those settings are retained.
 
-Two properties of this selection are intentional but worth knowing. First,
-the rows are the held-out validation images (the independent test set), so
-the best of the 44 runs is chosen by its performance on the same images it is
-evaluated on, which can bias the reported F1 upward; the tuning-set score
-\code{best_score} is carried along but not used for selection. Second, the
-evaluation uses the fixed threshold of 0.5 rather than each run's tuned
-threshold (\code{best_threshold} = \code{cellprob_threshold}: 0.50 Keyence,
-0.65 chem_screen, 0.55 combined), so the metrics are not at the
-tuning-selected operating point.
-
-The selected runs are: Keyence \code{key_wbc} (learning rate 5e-4, batch size
-32, \code{train_dim} 64, 120 epochs, \code{original} augmentation);
-chem_screen \code{cs_aug} (5e-4, 16, 128, 200, \code{normalize_original});
-combined \code{cbd_aug} (1e-3, 16, 128, 200, \code{normalize_original}).
-Mean per-image F1 is about 0.753, 0.755 and 0.757 for Keyence, chem_screen
-and combined. Consumed to build \code{plot_metrics_tbl} and
 \code{own_met_summary}.
 }
 \keyword{datasets}

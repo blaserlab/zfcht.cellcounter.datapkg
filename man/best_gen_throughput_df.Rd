@@ -14,7 +14,7 @@ equivalent columns). \code{stage} is \code{"hspc_segmentation"} in every
 row, and the retained batch sizes are 16, 32, or 64.
 }
 \usage{
-best_gen_throughput_df
+data(best_gen_throughput_df)
 }
 \description{
 \code{gen_latency_throughput_dervied_obj}, filtered to

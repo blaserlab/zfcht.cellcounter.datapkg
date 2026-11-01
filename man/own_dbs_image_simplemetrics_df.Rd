@@ -34,7 +34,7 @@ excluding background); equals \code{n_unique_labels_including_bg - 1}.}
 Internal zebrafish CHT microscopy datasets (UW / Keyence / chemical-screen).
 }
 \usage{
-own_dbs_image_simplemetrics_df
+data(own_dbs_image_simplemetrics_df)
 }
 \description{
 Image-level summary metrics computed from ground-truth instance segmentations.

@@ -69,7 +69,7 @@ the function to sweep many different training params
 for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
 }
 \usage{
-own_hspc_validation_all
+data(own_hspc_validation_all)
 }
 \description{
 Own-method HSPC validation metrics per run, image, threshold and post-processing

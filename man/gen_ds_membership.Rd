@@ -18,7 +18,7 @@ A tibble with 13 rows (one per dataset family) and 5 variables:
 \code{inst/data-raw/gen_ds_colors.R}
 }
 \usage{
-gen_ds_membership
+data(gen_ds_membership)
 }
 \description{
 For each source dataset used in the generalist model

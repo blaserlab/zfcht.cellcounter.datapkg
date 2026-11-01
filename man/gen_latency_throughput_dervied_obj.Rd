@@ -48,7 +48,7 @@ several batch sizes each).
 }
 }
 \usage{
-gen_latency_throughput_dervied_obj
+data(gen_latency_throughput_dervied_obj)
 }
 \description{
 Latency and throughput benchmark results for the generalist cell-segmentation

@@ -14,7 +14,7 @@ A data frame with 3 rows and 4 variables:
 }
 }
 \usage{
-own_latency_wide
+data(own_latency_wide)
 }
 \description{
 Mean U-Net pipeline latency in milliseconds per full-image equivalent for

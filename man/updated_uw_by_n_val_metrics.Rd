@@ -43,7 +43,7 @@ the prediction, so the columns named for annotators hold counts, not human annot
 }
 }
 \usage{
-updated_uw_by_n_val_metrics
+data(updated_uw_by_n_val_metrics)
 }
 \description{
 Per-image instance segmentation metrics for the own-method pipeline

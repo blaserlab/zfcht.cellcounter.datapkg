@@ -36,7 +36,7 @@ A data frame with 33 rows and 26 variables: one row per image, for the 23 Opera 
 }
 }
 \usage{
-cellpose_inf_best
+data(cellpose_inf_best)
 }
 \description{
 Per-image evaluation metrics for the best Cellpose-SAM inference settings, run on validation images not used in the parameter sweep.

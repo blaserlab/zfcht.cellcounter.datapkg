@@ -52,7 +52,7 @@ the actual runs can be found at \code{python/experiments/in_lab_shell/own_method
 computation functions at  \verb{/python/zf_cht_cell_counter/src/zf_cht_cell_counter/utils/measure_compute.py}
 }
 \usage{
-cht_seg_training_rt_df
+data(cht_seg_training_rt_df)
 }
 \description{
 Per-epoch training runtime, compute usage, and run-level metadata for the

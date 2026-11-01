@@ -44,7 +44,7 @@ pipeline stage, differing in batch size.
 }
 }
 \usage{
-own_method_latency_df
+data(own_method_latency_df)
 }
 \description{
 Latency benchmark results for the custom U-Net pipeline used to quantify

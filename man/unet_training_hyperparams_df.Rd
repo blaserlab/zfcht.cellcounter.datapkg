@@ -33,7 +33,7 @@ A data frame with 6 rows and 23 variables:
 }
 }
 \usage{
-unet_training_hyperparams_df
+data(unet_training_hyperparams_df)
 }
 \description{
 Training set sizes, preprocessing and augmentation settings, initialization,

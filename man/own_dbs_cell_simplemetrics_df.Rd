@@ -25,7 +25,7 @@ keyence 8 (4-29), uw 164 (39-380).}
 Internal zebrafish CHT microscopy datasets (UW / Keyence / chemical-screen).
 }
 \usage{
-own_dbs_cell_simplemetrics_df
+data(own_dbs_cell_simplemetrics_df)
 }
 \description{
 Cell-level summary metrics computed from ground-truth instance segmentations.

@@ -24,7 +24,7 @@ A named list of 11 elements. All tables are tibbles. Covers 104 Keyence and 227 
 Metric CSVs from the instance segmentation comparison scripts in \code{zf_cht_cell_counter_project/python/experiments/analysis/} (\code{instance_seg_comparision.py}); tests and summaries built in \code{inst/data-raw/inst_seg_loader.R}.
 }
 \usage{
-inst_comparision_obj_goal_fifteen
+data(inst_comparision_obj_goal_fifteen)
 }
 \description{
 Per-image F1 of three instance-construction strategies (Cellpose, connected components, watershed) on Keyence and Opera Phenix images that were resized so the goal cell diameter is 15 px, with paired tests and summaries. Compared with \code{inst_comparision_obj_upd_uw_loading} (original scale) in the goal-diameter figure.

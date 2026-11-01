@@ -33,7 +33,7 @@ A tibble with 539470 rows (one per ROI) and 21 variables:
 \code{a02_dataset_metrics_calc.py} (not part of this package)
 }
 \usage{
-gen_comp_gt_cellwise_df
+data(gen_comp_gt_cellwise_df)
 }
 \description{
 One row per labeled ROI (\code{labels > 0}) with geometry, local neighborhood,

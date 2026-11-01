@@ -68,7 +68,7 @@ the function to sweep many different training params
 for the configs : \code{zf_cht_cell_counter_project/python/experiments/training/configs}
 }
 \usage{
-own_hspc_metrics_all
+data(own_hspc_metrics_all)
 }
 \description{
 Training and validation loss and Dice for every epoch of the

@@ -15,7 +15,7 @@ A tibble with 4823 rows and 4824 variables:
 \code{a03_clip_embed_comp.py} (not part of this package)
 }
 \usage{
-embed_cos_max
+data(embed_cos_max)
 }
 \description{
 Square, symmetric matrix of cosine similarities between the sampled image

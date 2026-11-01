@@ -16,7 +16,7 @@ A data frame with 22 rows and 6 variables:
 }
 }
 \usage{
-cs_cutoff_metrics
+data(cs_cutoff_metrics)
 }
 \description{
 Mean per-image CHT segmentation scores on Opera Phenix validation

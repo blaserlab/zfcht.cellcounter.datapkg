@@ -13,7 +13,7 @@ heatmap rows and columns, and \code{$height} the merge distances
 (\code{1 - similarity}).
 }
 \usage{
-dataset_hc
+data(dataset_hc)
 }
 \description{
 An \code{hclust} object clustering the datasets in \code{dataset_sim_mat}

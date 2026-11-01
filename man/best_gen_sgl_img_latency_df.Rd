@@ -16,7 +16,7 @@ equivalent columns), including the hyphenated \code{strategy} spellings. The
 retained run is the batch size with the lowest latency.
 }
 \usage{
-best_gen_sgl_img_latency_df
+data(best_gen_sgl_img_latency_df)
 }
 \description{
 \code{gen_latency_throughput_dervied_obj}, filtered to

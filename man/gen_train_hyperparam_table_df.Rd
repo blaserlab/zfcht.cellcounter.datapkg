@@ -12,7 +12,7 @@ and \code{StarDist}. Cells may contain markdown (backticks for model names)
 and Unicode superscripts for scientific notation.
 }
 \usage{
-gen_train_hyperparam_table_df
+data(gen_train_hyperparam_table_df)
 }
 \description{
 The five-row hyperparameter summary of the generalist baselines used for the

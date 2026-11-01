@@ -51,7 +51,7 @@ the actual runs can be found at \code{python/experiments/in_lab_shell/full_img} 
 computation functions at  \verb{/python/zf_cht_cell_counter/src/zf_cht_cell_counter/utils/measure_compute.py}
 }
 \usage{
-gen_comp_pw_full_img_rt_df
+data(gen_comp_pw_full_img_rt_df)
 }
 \description{
 Per-epoch training runtime, compute usage, and run-level metadata for the

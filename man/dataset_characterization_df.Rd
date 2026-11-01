@@ -76,7 +76,7 @@ Internal split summaries of the Keyence, Chem Screen (Opera Phenix), and UW
 two-channel image annotations.
 }
 \usage{
-dataset_characterization_df
+data(dataset_characterization_df)
 }
 \description{
 Precomputed dataset characterization summaries used to generate the

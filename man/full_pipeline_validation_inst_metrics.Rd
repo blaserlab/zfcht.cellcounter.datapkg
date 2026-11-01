@@ -37,7 +37,7 @@ Bash script calling run_count.py
 ~/xavier_workspace/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/run_full_val.sh
 }
 \usage{
-full_pipeline_validation_inst_metrics
+data(full_pipeline_validation_inst_metrics)
 }
 \description{
 Per-image instance segmentation metrics for the own-method (U-Net) pipeline run end to end on the validation images, comparing predicted instances with the ground-truth segmentation.

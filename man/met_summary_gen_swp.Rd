@@ -19,7 +19,7 @@ A data frame with 27 rows and 9 variables:
 }
 }
 \usage{
-met_summary_gen_swp
+data(met_summary_gen_swp)
 }
 \description{
 Mean per-image F1 joined to total training GPU-GB-hours, for every

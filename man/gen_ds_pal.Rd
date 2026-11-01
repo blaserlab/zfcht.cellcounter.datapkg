@@ -18,7 +18,7 @@ A named character vector of length 5 of hex color codes:
 \code{inst/data-raw/gen_ds_colors.R}
 }
 \usage{
-gen_ds_pal
+data(gen_ds_pal)
 }
 \description{
 Named vector of hex color codes giving a consistent fill

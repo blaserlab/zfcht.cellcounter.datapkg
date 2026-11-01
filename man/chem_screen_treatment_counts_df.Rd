@@ -24,7 +24,7 @@ Validation: \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/
 Training \code{~/zf_cht_cell_counter_project/python/experiments/in_lab_shell/own_methods/gpu0_treat_swp.sh + gpu1_treat_swp.sh}
 }
 \usage{
-chem_screen_treatment_counts_df
+data(chem_screen_treatment_counts_df)
 }
 \description{
 Human and U-Net model HSPC counts for the chemical-screen validation

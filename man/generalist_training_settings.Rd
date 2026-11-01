@@ -43,7 +43,7 @@ non-maximum-suppression thresholds selected on the tuning set
 }
 }
 \usage{
-generalist_training_settings
+data(generalist_training_settings)
 }
 \description{
 Training settings for the generalist baselines (Cellpose-SAM, microSAM,

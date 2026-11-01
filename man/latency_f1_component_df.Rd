@@ -14,7 +14,7 @@ A tibble with 9 rows (3 datasets x 3 components) and 4 variables:
 }
 }
 \usage{
-latency_f1_component_df
+data(latency_f1_component_df)
 }
 \description{
 Single-image latency of the in-lab U-Net pipeline broken down by processing

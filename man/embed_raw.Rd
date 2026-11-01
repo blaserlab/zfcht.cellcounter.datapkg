@@ -16,7 +16,7 @@ A tibble with 4823 rows (one per sampled image patch) and 514 variables:
 \code{a03_clip_embed_comp.py} (not part of this package)
 }
 \usage{
-embed_raw
+data(embed_raw)
 }
 \description{
 One row per sampled image patch encoded by CLIP (\code{model.encode_image}) after

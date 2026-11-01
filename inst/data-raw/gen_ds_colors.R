@@ -13,10 +13,10 @@ gen_model_train_set <- list(
   chem_screen = c("chem_screen"),
   keyence     = c("keyence"),
   micro_sam   = c("ctc", "tissuenet", "deepbacs",
-                  "plantseg", "neurips", "dsb", "cellpose",
+                  "plantseg", "dsb", "cellpose",
                   "omnipose", "orgasegment", "livecell", "embedseg"),
   cellpose_sam = c("tissuenet", "deepbacs",
-                   "neurips", "dsb", "cellpose",
+                   "dsb", "cellpose",
                    "omnipose", "livecell"),
   stardist    = c("dsb")
 )

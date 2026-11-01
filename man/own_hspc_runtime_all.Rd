@@ -97,7 +97,7 @@ for the configs :\code{zf_cht_cell_counter_project/python/experiments/training/c
 \code{own_hspc_runtime_all}
 }
 \usage{
-own_hspc_runtime_all
+data(own_hspc_runtime_all)
 }
 \description{
 Consolidated runtime for gpu measuring etc across many different own_methods hspc

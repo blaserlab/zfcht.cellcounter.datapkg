@@ -41,7 +41,7 @@ A data frame with 33 rows and 31 variables: one row per image, for the 23 Opera 
 }
 }
 \usage{
-microsam_inf_best
+data(microsam_inf_best)
 }
 \description{
 Per-image evaluation metrics for the best microSAM inference settings, run on validation images not used in the parameter sweep.

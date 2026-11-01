@@ -24,7 +24,7 @@ A list with 3 elements:
 }
 }
 \usage{
-stardist_res
+data(stardist_res)
 }
 \description{
 Per-parameter-combination mean metrics from the StarDist inference sweep, the best combination for each dataset, and the per-image results behind that best combination.

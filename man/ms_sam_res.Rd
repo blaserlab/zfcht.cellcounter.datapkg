@@ -24,7 +24,7 @@ A list with 3 elements:
 }
 }
 \usage{
-ms_sam_res
+data(ms_sam_res)
 }
 \description{
 Per-parameter-combination mean metrics from the microSAM inference sweep, the best combination for each dataset, and the per-image results behind that best combination.

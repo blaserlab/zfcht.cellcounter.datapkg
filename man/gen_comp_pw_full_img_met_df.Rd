@@ -49,7 +49,7 @@ computation functions at  \verb{/python/zf_cht_cell_counter/src/zf_cht_cell_coun
 \code{create_metrics_plot() in dzfcht.cellcounter.datapkg} for summary plotting and score aggregation logic.
 }
 \usage{
-gen_comp_pw_full_img_met_df
+data(gen_comp_pw_full_img_met_df)
 }
 \description{
 Per-image detection metrics (at one IoU threshold) for the generalist

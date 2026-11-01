@@ -24,7 +24,7 @@ A named list of 11 elements. All tables are tibbles. Covers 104 Keyence, 227 Ope
 Metric CSVs from the instance segmentation comparison scripts in \code{zf_cht_cell_counter_project/python/experiments/analysis/} (\code{instance_seg_comparision_constrained.py}); tests and summaries built in \code{inst/data-raw/inst_seg_loader.R}.
 }
 \usage{
-inst_comparision_obj_upd_uw_loading
+data(inst_comparision_obj_upd_uw_loading)
 }
 \description{
 Per-image F1 of three instance-construction strategies (Cellpose, connected components, watershed) across a sweep of post-processing parameters on Keyence, Opera Phenix and out-of-domain (\code{uw}) images at original scale, with the selected best parameters, paired tests and summaries. Updated loading of the \code{uw} images (051926 CSVs).

@@ -37,6 +37,13 @@ dataset_sim_mat <- dataset_block_sums |>
   sweep(2, dataset_n[colnames(dataset_block_sums)], "/") |>
   t()
 
+# neurips has no ground-truth metrics yet; entries for other dataset pairs
+# are independent of it, so dropping it here needs no recomputation
+dataset_sim_mat <- dataset_sim_mat[
+  rownames(dataset_sim_mat) != "neurips",
+  colnames(dataset_sim_mat) != "neurips"
+]
+
 # the chem_screen dataset is displayed under its current name everywhere
 # downstream (heatmap axes, QC boxplot axis); membership codes are untouched
 recode_display <- function(x) recode(x, chem_screen = "opera_phenix")

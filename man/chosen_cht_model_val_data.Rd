@@ -42,7 +42,7 @@ call to run training with many different hyperperameters -- best chosen for this
 by average F1 per image domain
 }
 \usage{
-chosen_cht_model_val_data
+data(chosen_cht_model_val_data)
 }
 \description{
 Per-image validation scores for the chosen CHT (caudal hematopoietic tissue)

@@ -45,7 +45,7 @@ A data frame with 33 rows and 35 variables: one row per image, for the 23 Opera 
 }
 }
 \usage{
-stardist_inf_best
+data(stardist_inf_best)
 }
 \description{
 Per-image evaluation metrics for the best StarDist inference settings, run on validation images not used in the parameter sweep.

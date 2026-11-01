@@ -10,7 +10,7 @@ A tibble with 96 rows and 7 variables. Each row is one well (image) from one of 
 \item{\code{image_date}}{character Plate/imaging date, \code{"08292025"} (64 rows) or \code{"12092025"} (32 rows). Matches the date suffix of \code{root_name} in \code{chem_screen_treatment_counts_df}. The source CSV for the first plate is named \code{08282025_analysis.csv} but is stored in the \code{08292025} folder and its images are dated 08292025.}
 \item{\code{well}}{character Well on the plate, letter then number, for example \code{"A12"}. Unique within \code{image_date} but repeated across the two plates; \code{paste0(well, "_", image_date)} gives the \code{root_name} used in \code{chem_screen_treatment_counts_df}.}
 \item{\code{treatment}}{character \code{"ibrutinib"} (64 rows, 32 per plate) or \code{"untreated"} (32 rows, all from the 08292025 plate).}
-\item{\code{concentration}}{numeric Drug concentration; 0 for untreated. Ibrutinib has eight concentrations (0.005, 0.014, 0.041, 0.123, 0.37, 1.11, 3.33, 10), four wells per concentration per plate. The unit is not recorded in the source files.}
+\item{\code{concentration}}{numeric Drug concentration; 0 for untreated. Ibrutinib has eight concentrations (0.005, 0.014, 0.041, 0.123, 0.37, 1.11, 3.33, 10), four wells per concentration per plate.}
 \item{\code{usable}}{logical \code{TRUE} if the image was kept for the dose-response analysis (44 rows: 32 ibrutinib and 12 untreated), \code{FALSE} if it was excluded (52 rows: 32 ibrutinib and 20 untreated).}
 \item{\code{mcherry_score}}{numeric The first annotator's mCherry cell count for the image. It is 0 for every excluded image (the image was not scored) and at least 13 for every retained image, so it should not be averaged across all rows.}
 \item{\code{note}}{character Reason for exclusion, recorded only for the 08292025 plate. Values: \code{"blank"} (24), \code{"yolk-focused"} (8), \code{"partial CHT"} (2), and one each of \code{"dead"}, \code{"fragmented image"}, \code{"auto-fluorescence"}, \code{"poor segmentation"}, \code{"orientation"} and \code{"orientation/yolk-focused"}. NA for all retained rows (44), for all 11 excluded 12092025 images (that plate has no notes), and for one excluded 08292025 image, so an NA note on an excluded image means "no reason recorded".}
@@ -20,7 +20,7 @@ A tibble with 96 rows and 7 variables. Each row is one well (image) from one of 
 Per-plate analysis CSVs in the AI_Manuscript_Images share: \code{08292025_images_and_analysis/08282025_analysis.csv} and \code{12092025_images_and_analysis/12092025_analysis.csv}.
 }
 \usage{
-chem_screen_excluded_imgs
+data(chem_screen_excluded_imgs)
 }
 \description{
 Image-level exclusion decisions for the ibrutinib dose-response plates and their untreated controls in the Opera Phenix chemical screen. The first annotator decided which images to exclude based on gross image characteristics (for example blank wells, dead embryos, or the CHT not being visible).

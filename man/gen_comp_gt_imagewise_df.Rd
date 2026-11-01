@@ -28,7 +28,7 @@ A tibble with 5738 rows (one per image) and 33 variables:
 \code{python/experiments/benchmark_comp/a02_dataset_metrics_calc.py}
 }
 \usage{
-gen_comp_gt_imagewise_df
+data(gen_comp_gt_imagewise_df)
 }
 \description{
 One row per image patch processed by the benchmark comparison dataloader at \code{a01_install_comp_ds.py}.

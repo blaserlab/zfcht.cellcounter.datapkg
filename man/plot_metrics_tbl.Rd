@@ -15,7 +15,7 @@ A data frame with 890 rows and 5 variables:
 }
 }
 \usage{
-plot_metrics_tbl
+data(plot_metrics_tbl)
 }
 \description{
 One row per (file, method, dataset, plot_variant) with per-image F1,

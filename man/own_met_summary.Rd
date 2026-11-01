@@ -10,7 +10,7 @@ A data frame with 3 rows and 9 variables; same columns as
 \code{"own_method"}.
 }
 \usage{
-own_met_summary
+data(own_met_summary)
 }
 \description{
 Mean per-image F1 (from \code{best_current_own_runs}) joined to total
