@@ -1,10 +1,16 @@
 Package: zfcht.cellcounter.datapkg
-Title: Processed Data for the Zebrafish CHT AI Imaging Project
-Version: 0.0.0.9047
-Authors@R: 
-    person("Xavier", "Vesco", , "vesco.16@osu.edu", role = c("aut", "cre"))
-    person("Bradley", "Blaser", , "blaser.4@osu.edu", role = c("aut", "cre"))
-Description: Data package for zebrafish cell counting project
+Title: Benchmark Data for Automated Hematopoietic Cell Counting in Zebrafish
+Version: 1.0.0
+Authors@R: c(
+    person("Bradley", "Blaser", , "blaser.4@osu.edu", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-3168-5423")),
+    person("Xavier", "Vesco", , "vesco.16@osu.edu", role = "aut")
+    )
+Description: Provides curated data for evaluating automated counts of
+    hematopoietic stem and progenitor cells in the zebrafish caudal
+    hematopoietic tissue. The datasets document image characteristics,
+    tissue segmentation and cell detection performance, agreement between
+    annotators, and computational costs of model training and inference.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
