@@ -6,12 +6,12 @@
 \title{Per-epoch training metrics for own-method HSPC segmentation experiments}
 \format{
 A data frame with 2011 rows and 49 variables. Each row is one training
-epoch of one run. There are 46 runs, identified by \code{best_json_path}: Keyence
+epoch of one run. There are 46 retained run records, identified by \code{best_json_path}: Keyence
 (26 runs, 1350 rows), Opera Phenix (\code{"chem_screen"}, 12 runs, 348 rows), and
 combined (8 runs, 313 rows). The same runs and row counts appear in
 \code{own_hspc_runtime_all}.
 \describe{
-\item{\code{source_group}}{Identifier for the experiment batch or grouping used when aggregating runs. Nine values: \code{key_}, \code{cs_}, or \code{cbd_} (apparently Keyence, Opera Phenix, and combined) followed by \code{aug}, \code{other}, or \code{wbc}. The suffixes appear to mark the type of experiment (for example augmentation or weighted BCE), but this is inferred from the names.}
+\item{\code{source_group}}{Identifier for the experiment batch or grouping used when aggregating runs. Nine ingestion groups defined in \code{add_in_hspc_runs.R}: \code{key_}, \code{cs_}, or \code{cbd_} denotes Keyence, Opera Phenix, or combined; \code{aug}, \code{other}, and \code{wbc} select the augmentation, other-loss, and weighted-BCE sweep directories. These groups can contain multiple runs.}
 \item{\code{epochs_list}}{Epoch index for a metric row within a run (1-based training epoch counter); up to 141 for Keyence, 45 for Opera Phenix, and 106 for combined.}
 \item{\code{train_loss}}{Training loss value recorded at the corresponding epoch.}
 \item{\code{test_loss}}{Test/holdout loss value recorded at the corresponding epoch.}
@@ -23,8 +23,8 @@ combined (8 runs, 313 rows). The same runs and row counts appear in
 \item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
 \item{\code{user}}{System username that launched the training run.}
 \item{\code{dataset_source}}{Root directory of the dataset split used for training/testing. Internal reference: an absolute path with a user-specific prefix.}
-\item{\code{train_size}}{Number of unique training images before augmentation expansion.}
-\item{\code{test_size}}{Number of test images in the run split.}
+\item{\code{train_size}}{Number of matched training patch/mask file pairs before augmentation expansion; not source-image count.}
+\item{\code{test_size}}{Number of matched tuning patch/mask file pairs in the training run split; not independent test images.}
 \item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
 \item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation: 64 for Keyence and 128 for Opera Phenix and combined.}
 \item{\code{aug_type}}{Augmentation preset applied to training images: \code{"original"}, \code{"hspcs"}, or \code{"normalize_original"}.}
@@ -34,8 +34,8 @@ combined (8 runs, 313 rows). The same runs and row counts appear in
 \item{\code{learning_rate}}{Learning rate used for model optimization (1e-4, 5e-4, or 1e-3).}
 \item{\code{epochs}}{Requested maximum number of training epochs.}
 \item{\code{epochs_completed}}{Actual number of epochs completed (can be less than \code{epochs} due to early stopping).}
-\item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
-\item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
+\item{\code{fract_cell_threshold}}{Legacy unitless cell/CHT overlap-fraction argument, recorded but unused by the inspected trainer; not a training-sample filter. See \code{unet_training_hyperparams_df}.}
+\item{\code{needs_interpol}}{Legacy interpolation flag recorded by the trainer; unused in the inspected training loop. Actual resizing is controlled by dataset transforms.}
 \item{\code{mask_type}}{Segmentation target type; \code{"hspc"} in every row.}
 \item{\code{weighted_BCEWithLogitsLoss}}{Whether positive-class weighting was enabled for BCEWithLogits loss.}
 \item{\code{loss_function}}{Primary loss function name used for training: \code{"tversky"}, \code{"soft_dice"}, \code{"weighted_bce"}, or \code{"dice_bce"}.}
@@ -73,10 +73,30 @@ data(own_hspc_metrics_all)
 \description{
 Training and validation loss and Dice for every epoch of the
 own-method (U-Net) HSPC segmentation training runs, with each run's settings and
-best-model summary repeated on every row. It covers the sweep over loss
-functions, augmentation, learning rate, and batch size.
+best-model summary repeated on every row. The 46 runs comprise 24
+augmentation/preprocessing runs, 10 weighted-BCE runs, and 12 alternative-loss
+runs. The configuration directory, grid parameters and output-folder mapping
+are given in Details below.
 }
 \details{
+The HSPC inventory contains 46 retained runs across three datasets.
+Counts below are in Keyence / chem_screen / combined order:
+\itemize{
+\item Augmentation sweep (\code{*_aug}): 12 / 8 / 4.
+\item Weighted-BCE sweep (\code{*_wbc}): 8 / 1 / 1.
+\item Other-loss sweep (\code{*_other}): 6 / 3 / 3.
+}
+These are individual run records, not replicate seeds. Eight is the
+combined-dataset subtotal, not the overall total.
+
+The augmentation sweep varies augmentation type, learning rate, and
+number of augmentations per image. The weighted-BCE sweep varies learning rate,
+\code{loss_cht_only}, and \code{loss_weightmap_use}. The other-loss sweep
+compares \code{soft_dice}, \code{tversky}, and \code{dice_bce} across
+learning rates. \code{cht_final_dim} specifies geometry, not a sweep axis.
+
+The specs define 52 configurations, but six weighted-BCE configurations
+were not run: three each for chem_screen and combined.
 Combined training summary for HSPC experiments generated from per-run JSON and metric CSV outputs, by
 \code{inst/data-raw/add_in_hspc_runs.R}. The \code{user}, \code{date}, \code{time}, and
 \code{mach_date_time} columns are run metadata. The loss-function comparison figure uses the

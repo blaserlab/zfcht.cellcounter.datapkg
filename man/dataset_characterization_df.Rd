@@ -39,10 +39,13 @@ images in the split.}
 in the split.}
 \item{\code{hspc_instances_mean_sd}}{Mean and standard deviation of
 annotated HSPC instances per image.}
-\item{\code{cell_size_mean_sd}}{Mean and standard deviation of
-annotated cell size in pixels. The values (about 9 to 10 for Keyence
-and Chem Screen, about 173 for UW) look like cell area rather than
-diameter; this is inferred and not confirmed.}
+\item{\code{cell_size_mean_sd}}{Mean and standard deviation of annotated instance area in square pixels (px²), pooled over cells in
+the split. \code{dataset_characterization.py} counts mask pixels for each
+positive instance ID; a binary 0/1 mask is first split into connected
+components with connectivity 1. The summary uses the cell-wise mean
+and sample SD (\code{pandas.Series.std}, \code{ddof = 1}), not cell diameter.
+The legacy field name and rendered label "Cell size (px)" are retained;
+their verified measurement is area in px².}
 \item{\code{height_mean_sd}}{Mean and standard deviation of image
 height in pixels (SD is 0 for Keyence at 480 px and UW at 512 px,
 which have fixed image sizes).}

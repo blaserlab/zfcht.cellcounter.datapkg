@@ -14,8 +14,8 @@ Identifiers:
 \item{\code{method}}{Character. \code{"cellpose_sam"}, \code{"micro_sam"}, \code{"stardist"}, or \code{"interhuman"}.}
 \item{\code{dataset}}{Character. Image set evaluated: \code{"keyence"} (10 images), \code{"chem_screen"} (23 images, 22 for interhuman), or \code{"combined"} (33 images, the union of the two, run through a model trained or evaluated on both).}
 \item{\code{variant}}{Character. Input handling: \code{"full_img"} (full image, rescaled), \code{"cht"} (cropped to the caudal hematopoietic tissue), or \code{"patchwise"} (cropped and tiled into patches). Interhuman rows are all \code{"full_img"}.}
-\item{\code{train_test}}{Character. Split label from the source CSV: \code{"test"} or \code{"validation"} for \code{"full_img"} and \code{"cht"} rows, \code{"train"} for \code{"patchwise"} rows (together with \code{epoch} = 0, apparently placeholder values from the patch pipeline). \code{NA} for interhuman rows.}
-\item{\code{epoch}}{Numeric. Training epoch of the evaluated checkpoint. \code{NA} for interhuman rows.}
+\item{\code{train_test}}{Character. Split label from the source CSV: \code{"test"} or \code{"validation"} for \code{"full_img"} and \code{"cht"} rows, \code{"train"} for \code{"patchwise"} rows. The stitching evaluator hard-codes this label with \code{epoch = 0}; these rows evaluate held-out \code{validation} images (the independent test partition), not training patches. \code{NA} for interhuman rows.}
+\item{\code{epoch}}{Numeric. Epoch metadata from the source evaluator. For stitched patchwise rows, 0 is hard-coded and does not identify the checkpoint epoch; recover that from the run configuration/checkpoint. \code{NA} for interhuman rows.}
 \item{\code{threshold}}{Numeric. IoU threshold for matching predictions to annotations; 0.5 in every row.}
 }
 

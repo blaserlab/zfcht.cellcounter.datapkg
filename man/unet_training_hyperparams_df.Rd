@@ -10,7 +10,7 @@ A data frame with 6 rows and 23 variables:
 \item{\code{dataset}}{Character. \code{"keyence"}, \code{"chem_screen"} (Opera Phenix), or \code{"combined"}. The combined dataset has an HSPC model only.}
 \item{\code{model_key}}{Character. Configuration identifier: \code{"model_hspc"}, \code{"model_cht"}, or \code{"model_cht_large"}. \code{dataset} and \code{model_key} together identify a row.}
 \item{\code{model_family}}{Character. \code{"hspc"}, \code{"cht"}, or \code{"cht_large"}; the \code{model_key} without the \code{model_} prefix.}
-\item{\code{train_size}}{Integer. Size of the training set. The unit (images or patches) is not recorded in the object; the HSPC models train on patches (\code{train_dim} 64 or 128 px) and the CHT models on whole images or crops (\code{train_dim} 640 or 1024 px), so the counts are presumably patches and images, respectively.}
+\item{\code{train_size}}{Integer. Number of matched input/mask file pairs before augmentation: the trainer saves \code{len(train_dataset) / train_aug_multiply}. HSPC inputs are patch files; CHT inputs are source images/crops. This is not the number of original microscopy images for HSPC training.}
 \item{\code{test_size}}{Integer. Size of the held-out set used during training (for early stopping and model selection), in the same unit as \code{train_size}.}
 \item{\code{train_dim}}{Integer. Side length in pixels of the model input: the patch size for HSPC models (64 Keyence; 128 Opera Phenix and combined) and the input image size for CHT models (640 Keyence; 1024 Opera Phenix).}
 \item{\code{starting_model}}{Character. Checkpoint used to initialize training. NA (random initialization) in every row except \code{model_cht_large}, where it is the file path of the best checkpoint of the Opera Phenix CHT run \code{chem_screen_cht__combo_007} (the 2048 px cutoff run in \code{cs_cutoff_metrics}). This path is a machine-specific internal reference.}
@@ -21,8 +21,8 @@ A data frame with 6 rows and 23 variables:
 \item{\code{batch_size}}{Integer. Training batch size.}
 \item{\code{learning_rate}}{Numeric. Learning rate of the optimizer.}
 \item{\code{epochs}}{Integer. Maximum number of training epochs (120 to 500); training can stop earlier (see \code{number_non_improve}).}
-\item{\code{fract_cell_threshold}}{Numeric. Threshold on the fraction of cell (foreground) content, 0.7 in every row. Its exact role in sample selection is not recorded in the object.}
-\item{\code{needs_interpol}}{Logical. TRUE for the HSPC rows and FALSE for the CHT rows. Presumably indicates that HSPC inputs are interpolated (resized) during preprocessing; the meaning is inferred.}
+\item{\code{fract_cell_threshold}}{Numeric. Legacy cell/CHT overlap-fraction argument (unitless; 0.7 in every row). The inspected trainer accepts and records it but does not use it for sample selection. Its docstring marks the overlap rule deprecated in favor of cell-center inclusion in the CHT.}
+\item{\code{needs_interpol}}{Logical. Legacy interpolation flag, TRUE for HSPC and FALSE for CHT rows. It is recorded but unused by the inspected training loop; it does not establish whether inputs or masks were resized. Resizing is controlled by dataset transforms.}
 \item{\code{mask_type}}{Character. Training target: \code{"hspc"} for HSPC models or \code{"tail"} for CHT (tail) masks.}
 \item{\code{weighted_BCEWithLogitsLoss}}{Logical. TRUE for the CHT rows (class-weighted BCE with \code{pos_weight}) and FALSE for the HSPC rows.}
 \item{\code{loss_function}}{Character. \code{"weighted_bce"} in every row.}

@@ -9,7 +9,7 @@ A tibble with 9 rows (3 datasets x 3 components) and 4 variables:
 \describe{
 \item{\code{strategy}}{Character. \code{"own_method"} in every row.}
 \item{\code{dataset_name}}{Character. \code{"keyence"}, \code{"chem_screen"} (Opera Phenix), or \code{"combined"}.}
-\item{\code{latency_component}}{Factor with levels \code{"CHT segmentation"}, \code{"CHT preprocessing"}, \code{"HSPC segmentation"} (this order). CHT preprocessing is the rotation and crop step that precedes CHT segmentation.}
+\item{\code{latency_component}}{Factor with levels \code{"CHT segmentation"}, \code{"CHT preprocessing"}, \code{"HSPC segmentation"} (this order). CHT preprocessing follows CHT localization/segmentation and performs CHT-guided cropping, rotation and patch extraction before HSPC segmentation. It is distinct from input preparation for the CHT model.}
 \item{\code{component_latency_s}}{Numeric. Mean latency of the component in seconds per full image (\code{ms_per_full_img_equiv / 1000} from \code{own_method_latency_df}); HSPC values are the per-patch time scaled up to a whole image.}
 }
 }

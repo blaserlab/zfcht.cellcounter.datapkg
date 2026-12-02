@@ -32,8 +32,18 @@ Per-image F1 of three instance-construction strategies (Cellpose, connected comp
 \details{
 Each dataset has 24 parameter combinations: \code{aug_type} (\code{original}, \code{normalize_original}) x \code{thr_relative} (3 values: 0.1, 0.3, 0.5 for Keyence and Opera Phenix; 0.1, 0.2, 0.4 for \code{uw}) x \code{minsize_frac_area} (0.25, 0.5) x \code{min_distance_frac_radius} (0.25, 0.5), with \code{rgb_to_grey} fixed per dataset (\code{pick_red} for Keyence and Opera Phenix, \code{pick_green} for \code{uw}). In \code{sum_df} the mean per-image F1 of cc, fps and recop is 0.93, 0.94 and 0.47 for Opera Phenix, 0.71, 0.93 and 0.32 for Keyence, and 0.85, 0.94 and 0.98 for \code{uw}. The rounded mean cell area (\code{mean_cell_size}) is 10 px for Opera Phenix, 9 for Keyence and 173 for \code{uw}, so the Keyence and Opera Phenix cells are much smaller than the \code{uw} cells; the low \code{recop} scores on those two datasets are in line with the improvement after resizing (see \code{inst_comparision_obj_goal_fifteen}), but the cause was not tested here.
 
-\code{inst_type} codes follow \code{inst_label_map} in the analysis project: \code{recop} = Cellpose, \code{cc} = CC, \code{fps} = Watershed. The meaning of the five parameters is not documented here (\code{thr_relative}, \code{minsize_frac_area} and \code{min_distance_frac_radius} appear to be instance-construction settings; \code{rgb_to_grey} is the channel used, \code{pick_red} or \code{pick_green}).
+\code{inst_type}: \code{recop} is Cellpose flow reconstruction,
+\code{cc} is connected components, and \code{fps} is watershed with
+farthest-point-sampling refinement. The five recorded settings are:
+\describe{
+\item{\code{rgb_to_grey}}{Channel selection: \code{pick_red} or \code{pick_green}; no physical units.}
+\item{\code{aug_type}}{Intensity preprocessing recipe, \code{original} or \code{normalize_original}; not an instance-size parameter.}
+\item{\code{thr_relative}}{Unitless component-local peak-threshold factor. For each connected component in the Gaussian-smoothed image, let b be its \code{100 * thr_relative} intensity percentile and m its maximum; peaks are selected with \code{threshold_abs = b + thr_relative * (m - b)} and \code{threshold_rel = NULL}. If no peak is found, the brightest component pixel is used. This is distinct from the semantic probability and evaluation IoU thresholds.}
+\item{\code{minsize_frac_area}}{Unitless multiplier of median cell area. Semantic components smaller than \code{max(4, round(minsize_frac_area * med_cell_area))} pixels are removed before instance splitting.}
+\item{\code{min_distance_frac_radius}}{Unitless multiplier of \code{sqrt(med_cell_area / pi)}. Peak spacing is at least \code{max(1, round(multiplier * radius))} pixels, further bounded below by half the component's equivalent radius (rounded).}
+}
 
+All runs used in the final paper used legacy instance segmentation: intensity peaks seed the initial watershed, and eligible large regions are further split using randomized farthest-point sampling (FPS).
 \code{inst_met$f1} was corrected after the first build of this object; earlier builds computed it from \code{ap} instead of \eqn{2TP/(2TP+FP+FN)}. \code{per_image} and everything downstream were not affected.
 }
 \keyword{datasets}

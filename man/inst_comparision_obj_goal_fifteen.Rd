@@ -17,7 +17,7 @@ A named list of 11 elements. All tables are tibbles. Covers 104 Keyence and 227 
 \item{\code{paired_tests}}{One row per \code{img_type}: \code{n} (paired images) and two-sided paired Wilcoxon signed-rank p-values (normal approximation, unadjusted) \code{p_cc_vs_recop}, \code{p_cc_vs_fps} and \code{p_recop_vs_fps}.}
 \item{\code{paired_tests_long}}{The same p-values in long form (\code{img_type}, \code{n}, \code{comparison}, \code{p}) plus \code{p_adj}, Benjamini-Hochberg adjusted within each \code{img_type} (3 comparisons).}
 \item{\code{p_annot}}{\code{paired_tests_long} plus plotting columns for significance brackets: \code{group1}, \code{group2}, \code{label} (\code{"ns"}, or \code{"*"}, \code{"**"}, \code{"***"} for \code{p_adj} at most 0.05, 0.01, 0.001), \code{ymax} (highest mean + SE within the \code{img_type}) and \code{y.position} (bracket height).}
-\item{\code{sum_df}}{One row per \code{img_type} and \code{inst_type}: \code{n} images, \code{mean_f1_img}, \code{se_f1} (standard error), and \code{mean_cell_size} (mean cell area in pixels, rounded, from \code{own_dbs_cell_simplemetrics_df}).}
+\item{\code{sum_df}}{One row per \code{img_type} and \code{inst_type}: \code{n} images, \code{mean_f1_img}, \code{se_f1} (standard error), and \code{mean_cell_size} (mean cell area in px², rounded, from \code{own_dbs_cell_simplemetrics_df}).}
 }
 }
 \source{

@@ -7,8 +7,10 @@
 \format{
 A data frame with 2011 rows and 72 variables. Each row is one training
 epoch record, and run-level columns are repeated on every row of the run. There
-are 8 training runs (Keyence 1350 rows, Opera Phenix 348, combined 313), 46
-distinct best-model JSON paths, and 4 loss functions (\code{weighted_bce},
+are 46 run records identified by distinct \code{best_json_path} values:
+Keyence 26 (1350 rows), Opera Phenix 12 (348 rows), combined 8 (313 rows).
+Counts use the same run key as \code{own_hspc_metrics_all}; a run-name label
+or source group is not a unique run identifier. There are 4 loss functions (\code{weighted_bce},
 \code{soft_dice}, \code{tversky}, \code{dice_bce}). \code{variant} is
 \code{"own_method"} in every row, \code{stop_reason} is \code{"f1_early_stopping"},
 and patch sizes are \code{"64x64"} (Keyence) or \code{"128x128"} (Opera Phenix and
@@ -16,7 +18,7 @@ combined). \code{epoch_of_best}, \code{steps_to_best}, and \code{seconds_to_best
 are \code{NA} in 30 rows, and \code{gpu_query_note} in 692 rows.
 
 \describe{
-\item{\code{source_group}}{character label for the run family or ingestion source (for example, grouped benchmark source).}
+\item{\code{source_group}}{Ingestion group combining dataset (\code{key}, \code{cs}, \code{cbd}) and sweep family (\code{aug}, \code{wbc}, \code{other}). See \code{own_hspc_metrics_all} for folder mappings, configured parameters and retained-run counts.}
 \item{\code{epoch}}{integer epoch index represented by the row for epoch-level records.}
 \item{\code{epoch_span}}{integer number of logical epochs covered by a summarized epoch record.}
 \item{\code{epoch_seconds}}{double elapsed wall-clock seconds for the epoch record.}
@@ -52,18 +54,18 @@ are \code{NA} in 30 rows, and \code{gpu_query_note} in 692 rows.
 \item{\code{mach_date_time}}{character machine-readable datetime stamp for the run.}
 \item{\code{user}}{character user or account associated with the run.}
 \item{\code{dataset_source}}{character upstream dataset source identifier.}
-\item{\code{train_size}}{double size of the training set (often pre-augmentation image count).}
+\item{\code{train_size}}{double number of matched training input/mask file pairs before augmentation (HSPC patches), computed as dataset length divided by augmentation multiplier.}
 \item{\code{test_size}}{integer number of test/validation samples used for evaluation.}
 \item{\code{mask_suffix}}{character mask filename suffix convention used for labels.}
-\item{\code{train_dim}}{integer training dimensionality indicator (for example, 2 for 2D).}
+\item{\code{train_dim}}{integer target input side length in pixels (64 for Keyence, 128 for Opera Phenix and combined); not the number of spatial axes.}
 \item{\code{aug_type}}{character augmentation recipe/type used to create training variants.}
 \item{\code{rgb_to_grey}}{character/flag indicating whether RGB channels were converted to grayscale.}
 \item{\code{train_aug_multiply}}{integer augmentation multiplier applied to each training image.}
 \item{\code{learning_rate}}{double optimizer learning rate.}
 \item{\code{epochs}}{integer configured maximum number of training epochs.}
 \item{\code{epochs_completed}}{integer number of epochs completed before stopping.}
-\item{\code{fract_cell_threshold}}{double minimum cell-area fraction threshold used in sample filtering/label handling.}
-\item{\code{needs_interpol}}{logical whether interpolation was required for input/mask alignment.}
+\item{\code{fract_cell_threshold}}{Legacy unitless cell/CHT overlap-fraction argument, recorded but unused by the inspected trainer; not a training-sample filter. See \code{unet_training_hyperparams_df}.}
+\item{\code{needs_interpol}}{Legacy interpolation flag recorded by the trainer; unused in the inspected training loop. Actual resizing is controlled by dataset transforms.}
 \item{\code{mask_type}}{character mask representation type used for supervision.}
 \item{\code{weighted_BCEWithLogitsLoss}}{logical whether weighted BCE-with-logits loss was enabled.}
 \item{\code{loss_function}}{character primary training loss function name.}
@@ -100,6 +102,18 @@ for the configs :\code{zf_cht_cell_counter_project/python/experiments/training/c
 data(own_hspc_runtime_all)
 }
 \description{
-Consolidated runtime for gpu measuring etc across many different own_methods hspc
+Per-epoch runtime and resource measurements for 46 retained HSPC U-Net
+training runs: 24 augmentation/preprocessing runs, 10 weighted-BCE runs,
+and 12 alternative-loss runs. Dataset totals are 26 Keyence, 12 Opera
+Phenix (\code{chem_screen}), and 8 combined runs. Each run is identified
+by \code{best_json_path}; the 2011 rows are epoch records, not separate runs.
+
+Configurations are in the \code{zf_cht_cell_counter_project} repository at
+\code{python/experiments/training/configs/hspc/<dataset>/id_sweep_train/specs/}:
+\code{aug_rgb_sweep.json}, \code{weighted_bce_fxn_hspc.json}, and
+\code{other_fxn_hspc.json}, respectively. Replace \code{<dataset>} with
+\code{keyence}, \code{chem_screen}, or \code{combined}. See
+\code{own_hspc_metrics_all} for the grids, output folders, and the six
+planned weighted-BCE configurations that the experiment author did not run.
 }
 \keyword{datasets}

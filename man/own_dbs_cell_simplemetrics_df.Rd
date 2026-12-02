@@ -14,7 +14,7 @@ author's machine (\code{/home/OSUMC.EDU/vesc06/...}); not portable.}
 (e.g., \code{*_seg.npy}); not portable.}
 \item{\code{cell_index}}{Numeric (whole-valued). Instance ID within the segmentation mask;
 runs from 1 to the number of cells in each image.}
-\item{\code{area}}{Numeric (whole-valued). Cell area in pixels of the original image for
+\item{\code{area}}{Numeric (whole-valued). Cell area in square pixels (px²) of the original image for
 \code{cell_index}. Median (range) by \code{img_type}: chem_screen 9 (5-50),
 keyence 8 (4-29), uw 164 (39-380).}
 \item{\code{img_type}}{Character. Image source: \code{"uw"} (387 cells),

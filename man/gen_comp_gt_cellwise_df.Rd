@@ -10,15 +10,15 @@ A tibble with 539470 rows (one per ROI) and 21 variables:
 \item{dataset_id}{Character. Dataset source name provided by the loader, either a bare name (e.g. \code{"keyence"}) or \code{"<family>:<subdataset>"} (e.g. \code{"livecell:A172"}).}
 \item{image_id}{Numeric (whole-valued) identifier within \code{dataset_id}.}
 \item{roi_id}{Numeric (whole-valued). ROI label value in the source mask.}
-\item{area_px}{Numeric (whole-valued). ROI area in pixels.}
-\item{equiv_diam_px}{Numeric. Equivalent circular diameter from \code{area_px}.}
+\item{area_px}{Numeric (whole-valued). ROI area in square pixels (px²) of the processed loader output.}
+\item{equiv_diam_px}{Numeric. \code{2 * sqrt(area_px / pi)}, in pixels of the processed loader output.}
 \item{centroid_x, centroid_y}{Numeric. ROI centroid coordinates in pixels.}
-\item{r_band}{Integer. Size-scaled boundary band radius used for ROI-local operations.}
-\item{r_outer}{Integer. Size-scaled outer-ring radius used for local background sampling.}
+\item{r_band}{Integer. \code{clip(round(0.10 * equiv_diam_px), 1, 6)}, in pixels. Recorded but unused: the actual inner boundary is always ROI minus its erosion by \code{disk(1)}.}
+\item{r_outer}{Integer. \code{clip(round(0.20 * equiv_diam_px), 1, 10)}, in pixels; disk dilation radius for the outer ring.}
 \item{nn1_dist_px}{Numeric. Distance to nearest other ROI centroid. \code{NA} for single-ROI images.}
 \item{nn5_dist_px}{Numeric. Distance to the 5th nearest other ROI centroid. \code{NA} for images with 5 or fewer ROIs.}
 \item{roi_med}{Numeric. Median baseline-corrected intensity inside ROI.}
-\item{outer_med}{Numeric. Median baseline-corrected intensity in local outer ring.}
+\item{outer_med}{Numeric. Median baseline-corrected intensity in the dilated ROI minus the ROI itself. Other labeled cells are not excluded. If this ring is empty, all \code{labels == 0} pixels are used instead.}
 \item{outer_mad}{Numeric. Robust MAD of baseline-corrected intensity in local outer ring.}
 \item{roi_vs_bg_z}{Numeric. Robust contrast Z-score: \code{(roi_med - outer_med) / (outer_mad + eps)}.}
 \item{edge_g}{Numeric. Median Sobel gradient magnitude at ROI boundary pixels.}
@@ -26,8 +26,11 @@ A tibble with 539470 rows (one per ROI) and 21 variables:
 \item{bg_g_mad}{Numeric. Robust MAD of Sobel gradient magnitude in local outer ring.}
 \item{S_edge}{Numeric. Edge-to-background gradient ratio: \code{edge_g / (bg_g + eps)}.}
 \item{S_gsnr}{Numeric. Gradient SNR-like score: \code{edge_g / (bg_g_mad + eps)}.}
-\item{S_dI}{Numeric. Smoothed mean intensity contrast Z-score across ROI vs. local outer ring.}
+\item{S_dI}{Numeric. \code{(mean(Is[roi]) - mean(Is[outer])) / (std(Is[outer]) + eps)}, where \code{Is} is the Gaussian-smoothed baseline-corrected image and \code{std} uses population normalization (\code{ddof = 0}).}
 }
+Intensity preprocessing and coordinate units are described in
+\link{gen_comp_gt_imagewise_df}. The current source default is \code{eps = 1e-8}
+for score denominators, distinct from the \code{1e-12} added inside each MAD.
 }
 \source{
 \code{a02_dataset_metrics_calc.py} (not part of this package)
@@ -56,12 +59,30 @@ Missing values:
 (two ROIs sharing a centroid).
 }
 
-\code{outer_mad} is floored at 1e-12 (5284 rows, about 1\%, in 25 datasets;
-probably rings with constant intensity, inferred). In those rows the stored \code{roi_vs_bg_z}
-(which adds \code{eps} to the denominator) is very large, up to about 2.4e10 in
-magnitude, and is about half the value of \code{(roi_med - outer_med) / outer_mad}.
-Otherwise the two agree. The heatmap figure script recomputes \code{roi_vs_bg_z}
-without \code{eps} rather than using the stored column, and trims the extreme 1\% tails.
+\code{robust_mad()} removes non-finite values, then calculates
+\code{1.4826 * median(abs(x - median(x))) + 1e-12}.
+In the supplied CSV, 5,284 ROIs (0.9795\% of all rows, spanning 25 datasets)
+have an MAD at this numerical floor. Floating-point precision accounts
+for the stored value of approximately 9.99999996e-13.
+These rings have zero MAD before regularization, but that does not mean
+every pixel has the same intensity. Explaining any individual case
+requires looking at the original image and mask.
+
+With round-trip parsing of the CSV values, all 539,470 rows exactly match
+the stored score when calculated as
+\code{(roi_med - outer_med) / (outer_mad + 1e-8)}.
+This confirms that the stored scores include the additional 1e-8
+denominator term, consistent with the checked-in \code{process_image()}
+default. This term is separate from the 1e-12 added by \code{robust_mad()}.
+Stored scores range from about -2.4198e10 to 2.3564e10.
+
+Of the ROIs at the MAD floor, 2,293 have zero contrast and a score of zero.
+For the remaining 2,991, adding 1e-8 reduces the score to approximately
+1/10001 of the value calculated without it. The earlier statement that
+it halves the score was incorrect.
+Removing this term therefore makes a substantial difference for these
+ROIs. The heatmap script recalculates the ratio without it and trims
+the extreme 1\% tails, so the plotted values differ from the stored scores.
 
 The metrics CSV (\code{all_roi_metrics_ms.csv}, in the
 \code{found_model_comparision/torchem_dataset_download} folder of the shared

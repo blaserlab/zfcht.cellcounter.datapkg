@@ -228,7 +228,7 @@
 #'   \item{img_dynamic_range}{Numeric. `img_p99 - img_p01`.}
 #'   \item{bg_grad_median}{Numeric. Median Sobel gradient magnitude in background pixels.}
 #'   \item{bg_grad_mad}{Numeric. Robust MAD of Sobel gradient magnitude in background pixels.}
-#'   \item{roi_pos_frac_z3}{Numeric in [0, 1]. Unweighted fraction of ROIs with `roi_vs_bg_z > 3` (strict inequality); undefined ROI scores compare as FALSE. NA if there are no ROIs.}
+#'   \item{roi_pos_frac_z3}{Numeric between 0 and 1. Unweighted fraction of ROIs with `roi_vs_bg_z > 3` (strict inequality); undefined ROI scores compare as FALSE. NA if there are no ROIs.}
 #'   \item{bg_px}{Integer. Count of background pixels.}
 #'   \item{fg_px}{Integer. Count of foreground pixels.}
 #'   \item{bg_frac}{Numeric. `bg_px / (bg_px + fg_px + eps)`.}
@@ -1102,6 +1102,8 @@
 #'   \item{\code{thr_relative}}{Unitless component-local peak-threshold factor. For each connected component in the Gaussian-smoothed image, let b be its \code{100 * thr_relative} intensity percentile and m its maximum; peaks are selected with \code{threshold_abs = b + thr_relative * (m - b)} and \code{threshold_rel = NULL}. If no peak is found, the brightest component pixel is used. This is distinct from the semantic probability and evaluation IoU thresholds.}
 #'   \item{\code{minsize_frac_area}}{Unitless multiplier of median cell area. Semantic components smaller than \code{max(4, round(minsize_frac_area * med_cell_area))} pixels are removed before instance splitting.}
 #'   \item{\code{min_distance_frac_radius}}{Unitless multiplier of \code{sqrt(med_cell_area / pi)}. Peak spacing is at least \code{max(1, round(multiplier * radius))} pixels, further bounded below by half the component's equivalent radius (rounded).}
+#' }
+#'
 #' All runs used in the final paper used legacy instance segmentation: intensity peaks seed the initial watershed, and eligible large regions are further split using randomized farthest-point sampling (FPS).
 #' \code{inst_met$f1} was corrected after the first build of this object; earlier builds computed it from \code{ap} instead of \eqn{2TP/(2TP+FP+FN)}. \code{per_image} and everything downstream were not affected.
 #' @source Metric CSVs from the instance segmentation comparison scripts in \code{zf_cht_cell_counter_project/python/experiments/analysis/} (\code{instance_seg_comparision_constrained.py}); tests and summaries built in \code{inst/data-raw/inst_seg_loader.R}.

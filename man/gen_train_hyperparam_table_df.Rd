@@ -28,6 +28,12 @@ starting models, the input sizes, the StarDist batch size (8, matching
 \code{config.json}), and the microSAM learning rate (1e-5) and weight decay
 (1e-2). The microSAM learning rate and weight decay are labeled defaults and
 are not recorded in the configuration files, so they were not checked here.
+microSAM uses an initial learning rate of 1e-5 (0.00001) and AdamW
+weight decay of 1e-2 (0.01). These are the defaults for microSAM 1.6.2
+and PyTorch 2.7.1, listed in \code{envs/micro-sam_env.yml}, and are
+not overridden in \code{python/experiments/micro_sam/ms_train.py}.
+The default \code{ReduceLROnPlateau} scheduler adjusts the learning
+rate during training (\code{mode="min", factor=0.9, patience=3}).
 }
 \seealso{
 \link{generalist_training_settings}

@@ -7,13 +7,13 @@
 \format{
 A data frame with 33480 rows and 54 variables, one row per run x validation image x probability threshold x post-processing type:
 \describe{
-\item{\code{source_group}}{Sweep the run belongs to: \code{key_}, \code{cs_} or \code{cbd_} (Keyence, chem_screen, combined) followed by \code{aug} (augmentation sweep), \code{wbc} (weighted-BCE sweep, Keyence only) or \code{other} (Tversky, Dice and Dice+BCE losses).}
+\item{\code{source_group}}{Sweep the run belongs to: \code{key_}, \code{cs_} or \code{cbd_} (Keyence, chem_screen, combined) followed by \code{aug} (augmentation sweep), \code{wbc} (weighted-BCE sweep) or \code{other} (Tversky, Dice and Dice+BCE losses).}
 \item{\code{file}}{Held-out validation image name (10 Keyence, 23 chem_screen or 33 combined images per run).}
 \item{\code{threshold}}{Probability threshold (15 values from 0.20 to 0.90) applied to the model output to make the predicted mask for this row; every run, image and \code{inst_seg_type} has one row per value. Not an IoU threshold.}
 \item{\code{cellprob_threshold}}{Probability threshold selected for the run on the tuning set. Constant within a run and equal to \code{best_threshold} (0.25 to 0.80 across runs). Compare with \code{threshold} to find the rows at the tuned value.}
-\item{\code{epoch}}{Placeholder; always 0 in this object.}
+\item{\code{epoch}}{Legacy value hard-coded by \code{assemble_probs_per_dir()} when calling \code{compare_instance_seg()}; always 0 here, not the checkpoint training epoch.}
 \item{\code{inst_seg_type}}{Post-processing used to turn the thresholded probability map into instances: \code{connected_comp}, \code{fps} or \code{watershed_min_4}.}
-\item{\code{train_test}}{Placeholder; always "train" in this object. The rows are evaluated on the held-out validation images.}
+\item{\code{train_test}}{Legacy label hard-coded as "train" by the stitching evaluator. These rows use held-out \code{validation} images, the independent test partition; \code{test} in the training metadata instead denotes the tuning partition. The original label is retained for source-CSV traceability.}
 \item{\code{ap}}{Per-image \code{tp / (tp + fp + fn)} (not average precision), rounded in the source CSVs.}
 \item{\code{tp}}{True-positive instance count at the stated threshold configuration.}
 \item{\code{fp}}{False-positive instance count at the stated threshold configuration.}
@@ -24,7 +24,7 @@ A data frame with 33480 rows and 54 variables, one row per run x validation imag
 \item{\code{mach_date_time}}{Machine-readable datetime for the run (ISO-like timestamp).}
 \item{\code{user}}{System username that launched the run (constant, \code{vesc06}).}
 \item{\code{dataset_source}}{Directory of the patch-level train/test split used for training (\code{shared_splits/<dataset>/patches}; machine-specific prefix).}
-\item{\code{train_size}}{Number of training items before augmentation, as recorded at training time (patches, inferred from \code{dataset_source}; 1092, 2534 or 3122 for Keyence, chem_screen and combined).}
+\item{\code{train_size}}{Number of matched training patch/mask file pairs before augmentation, saved as dataset length divided by augmentation multiplier (1092, 2534 or 3122 for Keyence, chem_screen and combined).}
 \item{\code{test_size}}{Number of tuning items recorded at training time (130, 322 or 392 for Keyence, chem_screen and combined); not the number of validation images in \code{file}.}
 \item{\code{mask_suffix}}{Filename suffix/pattern used to identify segmentation masks.}
 \item{\code{train_dim}}{Model training patch/image dimension used for resizing/interpolation.}
@@ -35,8 +35,8 @@ A data frame with 33480 rows and 54 variables, one row per run x validation imag
 \item{\code{learning_rate}}{Learning rate used for model optimization.}
 \item{\code{epochs}}{Requested maximum number of training epochs (120 or 200).}
 \item{\code{epochs_completed}}{Epochs actually run; every run stopped early (10 to 141).}
-\item{\code{fract_cell_threshold}}{Minimum predicted cell-area fraction threshold used in HSPC post-processing/filtering.}
-\item{\code{needs_interpol}}{Whether interpolation/resizing was applied in the training/inference pipeline.}
+\item{\code{fract_cell_threshold}}{Legacy unitless cell/CHT overlap-fraction argument, recorded but unused by the inspected trainer; not a training-sample filter. See \code{unet_training_hyperparams_df}.}
+\item{\code{needs_interpol}}{Legacy interpolation flag recorded by the trainer; unused in the inspected training loop. Actual resizing is controlled by dataset transforms.}
 \item{\code{mask_type}}{Segmentation target type, e.g. HSPC instance mask vs tail mask workflow.}
 \item{\code{weighted_BCEWithLogitsLoss}}{Whether positive-class weighting was enabled for BCEWithLogits loss.}
 \item{\code{loss_function}}{Primary loss function name used for training.}

@@ -23,10 +23,10 @@ and uw (1024); varies by image within chem_screen.}
 instance mask including background (0).}
 \item{\code{n_cells}}{Numeric (whole-valued). Number of cell instances in the image (unique labels
 excluding background); equals \code{n_unique_labels_including_bg - 1}.}
-\item{\code{area_mean}}{Numeric. Mean cell area (pixels) across instances in the image.}
-\item{\code{area_median}}{Numeric. Median cell area (pixels) across instances in the image.}
-\item{\code{area_min}}{Numeric. Minimum cell area (pixels) across instances in the image.}
-\item{\code{area_max}}{Numeric. Maximum cell area (pixels) across instances in the image.}
+\item{\code{area_mean}}{Numeric. Mean cell area (px²) across instances in the image.}
+\item{\code{area_median}}{Numeric. Median cell area (px²) across instances in the image.}
+\item{\code{area_min}}{Numeric. Minimum cell area (px²) across instances in the image.}
+\item{\code{area_max}}{Numeric. Maximum cell area (px²) across instances in the image.}
 \item{\code{img_type}}{Character. Image source: \code{"uw"}, \code{"chem_screen"}, or \code{"keyence"}.}
 }
 }
